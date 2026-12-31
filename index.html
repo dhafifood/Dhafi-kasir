@@ -763,6 +763,7 @@ input,select,textarea{color-scheme:dark}
     <div class="sumgrid" id="sumGrid"></div>
     <div id="laporanExtra"></div>
     <h2>Transaksi</h2>
+    <div class="status" id="txActionStatus"></div>
     <div class="card txlist" id="txList"></div>
     <button class="btn-line" id="btnCopyReport">📋 Salin Laporan</button>
   </section>
@@ -771,7 +772,7 @@ input,select,textarea{color-scheme:dark}
   <section id="tab-atur" class="section">
     <div class="update-card">
       <h3>⬆️ Update Aplikasi</h3>
-      <p>Versi terpasang: <b id="appVersionLabel">Dhafi Kasir v1.1</b></p>
+      <p>Versi terpasang: <b id="appVersionLabel">Dhafi Kasir v1.3</b></p>
       <button class="btn-primary" id="btnCheckUpdate" type="button">⬆️ Cek &amp; Update Aplikasi</button>
       <div class="status" id="updateStatus"></div>
       <div class="update-owner-fields">
@@ -814,6 +815,27 @@ input,select,textarea{color-scheme:dark}
       <button class="btn-line" id="btnRecoveryCode" type="button">🛟 OTP Pemulihan Lupa PIN</button>
       <button class="btn-line" id="btnCentralPin" type="button">📌 PIN Terpusat (satu PIN semua HP)</button>
       <p id="centralPinInfo" style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:10px"></p>
+      <div id="mainDeviceBox">
+        <h3 style="font-size:15px;font-weight:800;margin-bottom:6px">⭐ HP Utama</h3>
+        <p class="pin-note" style="margin-bottom:8px">Hanya HP utama yang bisa membatasi/mengeluarkan perangkat lain. Klaim sekali dari HP ini selagi belum ada HP utama.</p>
+        <div id="mainDeviceInfo"></div>
+        <button class="btn-line" id="btnClaimMainDevice" type="button">⭐ Jadikan HP Ini HP Utama</button>
+        <div class="status" id="mainDeviceStatus"></div>
+      </div>
+      <div id="ownerDevicesBox" style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px">
+        <h3 style="font-size:15px;font-weight:800;margin-bottom:6px">📱 Perangkat yang Pernah Masuk Owner</h3>
+        <p class="pin-note" style="margin-bottom:8px">Tercatat otomatis tiap perangkat berhasil masuk Mode Owner, tersinkron privat bertoken. Hanya tampil di Mode Owner.</p>
+        <div id="ownerDevicesList"></div>
+        <button class="btn-line" id="btnRefreshOwnerDevices" type="button">🔄 Muat Daftar Perangkat</button>
+        <div class="status" id="ownerDevicesStatus"></div>
+      </div>
+      <div id="employeeDevicesBox" style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px">
+        <h3 style="font-size:15px;font-weight:800;margin-bottom:6px">🧑‍🤝‍🧑 Perangkat Karyawan</h3>
+        <p class="pin-note" style="margin-bottom:8px">Tercatat otomatis tiap perangkat membuka aplikasi, tersinkron privat bertoken. Hanya tampil di Mode Owner; karyawan tidak bisa melihat daftar ini.</p>
+        <div id="employeeDevicesList"></div>
+        <button class="btn-line" id="btnRefreshEmployeeDevices" type="button">🔄 Muat Daftar Perangkat Karyawan</button>
+        <div class="status" id="employeeDevicesStatus"></div>
+      </div>
       <button class="btn-line" id="btnLockOwner" type="button">🔒 Keluar Mode Owner</button>
     </div>
     <h2>Undo / Redo Transaksi</h2>
@@ -927,6 +949,12 @@ input,select,textarea{color-scheme:dark}
   <div class="body" id="closingBody"></div>
 </div>
 
+<!-- ===== Sheet: Hapus Transaksi (Owner, dialog dalam aplikasi) ===== -->
+<div class="sheet" id="deleteTxSheet">
+  <div class="head"><b>🗑️ Hapus Transaksi?</b><button data-close>✕</button></div>
+  <div class="body" id="deleteTxBody"></div>
+</div>
+
 <!-- ===== Modal: Struk ===== -->
 <div id="receiptModal">
   <div class="receipt-wrap">
@@ -941,6 +969,30 @@ input,select,textarea{color-scheme:dark}
     <button class="btn-line no-print" data-close>Selesai</button>
   </div>
 </div>
+
+<style>
+/* v39: hapus transaksi Owner + daftar perangkat Owner */
+.txlist .tx .tx-del-btn{flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:#451a1a;border:1px solid #7f2d2d;color:#fca5a5;font-size:17px;display:flex;align-items:center;justify-content:center}
+.txlist .tx .tx-del-btn:active{transform:scale(.94)}
+.delete-tx-warn{background:#451a1a;border:1px solid #7f2d2d;color:#fecaca;border-radius:14px;padding:13px 14px;font-size:13.5px;line-height:1.65;margin:12px 0}
+.delete-tx-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.delete-tx-actions button{margin-top:0!important;padding:14px 10px;font-weight:800;border-radius:14px}
+.btn-delete-confirm{background:#b4232a!important;border:1px solid #7f2d2d;color:#fff!important}
+.owner-device-row{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--border);font-size:14px}
+.owner-device-row small{display:block;color:var(--muted);font-size:12px;line-height:1.55;margin-top:2px}
+.owner-device-row .amt{white-space:nowrap;text-align:right;font-size:12.5px;color:var(--muted)}
+/* v41: HP utama + batasi perangkat, keranjang minimalis */
+.device-main-badge{display:inline-block;background:#0f766e;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;margin-left:6px;vertical-align:middle}
+.device-restricted-badge{display:inline-block;background:#7f2d2d;color:#fecaca;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;margin-left:6px;vertical-align:middle}
+.device-admin-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.device-admin-btns button{border:1px solid var(--border);background:transparent;color:inherit;border-radius:9px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.device-admin-btns button.danger{border-color:#7f2d2d;color:#fca5a5}
+#mainDeviceBox{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+.cart-orders-btn{padding:7px 10px!important;font-size:12.5px!important;margin-bottom:6px!important;border-radius:10px!important}
+.meta-inputs{grid-template-columns:1fr 1fr!important;gap:6px!important;padding:0 0 8px!important;margin-bottom:2px!important}
+.meta-inputs input{padding:7px 10px!important;font-size:13px!important;border-radius:9px!important}
+@media(max-width:420px){.meta-inputs{grid-template-columns:1fr 1fr!important}}
+</style>
 
 <!-- ===== Print area ===== -->
 <div id="printArea"></div>
@@ -992,13 +1044,13 @@ function kategoriBenar(nama, kategori){
   return KATEGORI_PRODUK[base] || kategori || "Cumi & Lainnya";
 }
 function perbaikiKategori(list){ list.forEach(p=>{ p.kategori=kategoriBenar(p.nama,p.kategori); }); return list; }
-const APP_VERSION="v38";
-const APP_VERSION_CODE=29;
-const APP_VERSION_NAME="1.2";
+const APP_VERSION="v41";
+const APP_VERSION_CODE=32;
+const APP_VERSION_NAME="1.5";
 /* Alamat tetap update (GitHub Pages): tombol Update langsung jalan di HP karyawan. */
 const UPDATE_MANIFEST_URL="https://dhafifood.github.io/Dhafi-kasir/versi.json";
 const UPDATE_APK_URL="https://dhafifood.github.io/Dhafi-kasir/Dhafi-Kasir.apk";
-const LS = {prod:"df_products_v2", tx:"df_tx_v2", cfg:"df_cfg_v3", queue:"df_tx_queue_v1", sync:"df_sync_v1", pin:"df_owner_pin_v1", orders:"df_orders_v1", cartSave:"df_cart_v1", stockIn:"df_stockin_v1", stockOut:"df_stockout_v1", expenses:"df_expenses_v1", redo:"df_tx_redo_v1", undoCount:"df_tx_undo_count_v1", stockPending:"df_stock_pending_v1", device:"df_device_v1", txSync:"df_tx_sync_v1", recovery:"df_owner_recovery_v1", central:"df_owner_pin_central_v1", pinAttempts:"df_owner_pin_attempts_v1", modalSync:"df_modal_sync_v1"};
+const LS = {prod:"df_products_v2", tx:"df_tx_v2", cfg:"df_cfg_v3", queue:"df_tx_queue_v1", sync:"df_sync_v1", pin:"df_owner_pin_v1", orders:"df_orders_v1", cartSave:"df_cart_v1", stockIn:"df_stockin_v1", stockOut:"df_stockout_v1", expenses:"df_expenses_v1", redo:"df_tx_redo_v1", undoCount:"df_tx_undo_count_v1", stockPending:"df_stock_pending_v1", device:"df_device_v1", txSync:"df_tx_sync_v1", recovery:"df_owner_recovery_v1", central:"df_owner_pin_central_v1", pinAttempts:"df_owner_pin_attempts_v1", modalSync:"df_modal_sync_v1", stockPendingCleared:"df_stock_pending_cleared_v1", ownerSession:"df_owner_session_v1", deviceAdmin:"df_device_admin_v1"};
 
 let products  = loadLS(LS.prod) || DEFAULT_PRODUCTS.slice();
 if(!Array.isArray(products) || !products.length) products = DEFAULT_PRODUCTS.slice();
@@ -1009,7 +1061,7 @@ let selectedCart = new Set();
 let catFilter = "Semua";
 let searchQuery = "";
 let lastReceipt = null;
-let isOwner = false;               /* sesi saja: terkunci lagi saat aplikasi dimuat ulang */
+let isOwner = loadLS(LS.ownerSession)===true; /* v41: persisten sampai Keluar Mode Owner sendiri */
 let orderMeta = {nama:"", catatan:""};
 let diskonPersen = 0, diskonRp = 0;
 let diskonDariPesanan = false; /* hanya pesanan tersimpan yang boleh membawa diskonnya sendiri */
@@ -1018,6 +1070,7 @@ let laporanFilter = "hari";
 
 function loadLS(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
 function saveLS(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+function setOwnerSession(v){ isOwner=!!v; saveLS(LS.ownerSession,isOwner); }
 function rp(n){ return "Rp " + Math.round(n).toLocaleString("id-ID"); }
 /* v28: kolom nominal otomatis berformat titik saat mengetik (200.000) */
 function fmtRpInput(n){ const v=Math.max(0,Math.round(Number(n)||0)); return v?v.toLocaleString("id-ID"):"0"; }
@@ -1376,8 +1429,8 @@ function renderCartBody(){
     if(c) setNumberFlow(sp, c.qty*c.harga, "sub-"+c.id);
   });
   setNumberFlow(document.getElementById("cartSheetTotal"), payableTotal(), "cartSheet");
-  el.querySelectorAll("[data-m]").forEach(b=> b.onclick=()=> setQty(b.dataset.m, cart.find(c=>c.id===b.dataset.m).qty - stepOf(cart.find(c=>c.id===b.dataset.m).satuan)) );
-  el.querySelectorAll("[data-p]").forEach(b=> b.onclick=()=> setQty(b.dataset.p, cart.find(c=>c.id===b.dataset.p).qty + stepOf(cart.find(c=>c.id===b.dataset.p).satuan)) );
+  el.querySelectorAll("[data-m]").forEach(b=> b.onclick=()=>{ const c=cart.find(x=>x.id===b.dataset.m); if(c) setQty(c.id, qtyStepNext(c.qty,-1,c.satuan)); } );
+  el.querySelectorAll("[data-p]").forEach(b=> b.onclick=()=>{ const c=cart.find(x=>x.id===b.dataset.p); if(c) setQty(c.id, qtyStepNext(c.qty,1,c.satuan)); } );
   el.querySelectorAll("[data-q]").forEach(i=> i.onchange=()=> setQty(i.dataset.q, i.value) );
   el.querySelectorAll("[data-set-qty]").forEach(b=> b.onclick=()=> setQty(b.dataset.setQty, b.dataset.qty) );
 }
@@ -1686,11 +1739,13 @@ function renderHistory(){
   el.innerHTML = list.length? list.slice().reverse().map(t=>{
     const d=new Date(t.ts);
     return `<div class="tx"><div class="t"><b>${esc(t.no)}</b><small>${d.toLocaleDateString("id-ID",{day:"numeric",month:"short"})} ${d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})} · ${esc(t.method||"Tunai")}${t.namaPembeli?" · "+esc(t.namaPembeli):""} · ${esc(t.items.map(i=>i.nama).join(", "))} · ${esc(sendStatusLabel(t))}</small></div>
-      <div class="amt">${rp(t.total)}</div><button data-reprint="${t.id}">🖨️</button></div>`;
+      <div class="amt">${rp(t.total)}</div><button data-reprint="${t.id}" aria-label="Cetak ulang struk ${esc(t.no)}" title="Cetak ulang struk">🖨️</button><button data-del-tx="${t.id}" class="tx-del-btn" aria-label="Hapus transaksi ${esc(t.no)}" title="Hapus transaksi">🗑️</button></div>`;
   }).join("") : `<div class="empty">Belum ada transaksi pada periode ini.</div>`;
   el.querySelectorAll("[data-reprint]").forEach(b=> b.onclick=()=>{
     lastReceipt = (loadLS(LS.tx)||[]).find(t=>t.id===b.dataset.reprint); showReceipt(lastReceipt);
   });
+  /* v39: ikon hapus hanya dirender di Laporan Owner; Riwayat Karyawan tidak punya ikon ini */
+  el.querySelectorAll("[data-del-tx]").forEach(b=> b.onclick=()=>openDeleteTxSheet(b.dataset.delTx));
 }
 function closingData(){
   const list=todayTx();
@@ -1815,6 +1870,18 @@ renderSyncChip();
 /* v32: pending pengurangan stok (lihat applyPendingStock) */
 function loadPendingStock(){ const v=loadLS(LS.stockPending); return Array.isArray(v)?v:[]; }
 function savePendingStock(list){ saveLS(LS.stockPending, list||[]); }
+/* v39: id pending yang sudah dibersihkan tarik manual Owner. Tanpa ini,
+   ensurePendingFromQueue akan membuat lagi penahan dari antrean lama
+   pada tarik otomatis berikutnya dan stok lokal lama menahan Sheet lagi. */
+function loadClearedPendingIds(){ const v=loadLS(LS.stockPendingCleared); return Array.isArray(v)?v.filter(x=>typeof x==="string"):[]; }
+function rememberClearedPendingIds(ids){
+  const merged=[...new Set([...loadClearedPendingIds(), ...(ids||[])])].slice(-300);
+  saveLS(LS.stockPendingCleared, merged);
+}
+function forgetClearedPendingId(id){
+  const list=loadClearedPendingIds();
+  if(list.includes(id)) saveLS(LS.stockPendingCleared, list.filter(x=>x!==id));
+}
 function addPendingStock(tx){
   const items=(tx.items||[]).filter(i=>!i.dadakan).map(i=>{
     const p=products.find(x=>x.nama===i.nama && x.satuan===i.satuan);
@@ -1822,6 +1889,7 @@ function addPendingStock(tx){
             target:p?Math.max(0,Number(p.stok)||0):null};
   }).filter(i=>i.qty>0);
   if(!items.length) return;
+  forgetClearedPendingId(tx.id);
   const list=loadPendingStock().filter(e=>e.id!==tx.id);
   list.push({id:tx.id, ts:tx.ts||Date.now(),
              confirmedAt:tx.sendStatus==="terkirim"?Date.now():null, items});
@@ -1839,6 +1907,7 @@ function addRestorePendingStock(tx){
   }).filter(i=>i.qty>0);
   if(!items.length) return;
   const rid=tx.id+":restore";
+  forgetClearedPendingId(rid);
   const list=loadPendingStock().filter(e=>e.id!==rid);
   list.push({id:rid, kind:"restore", ts:Date.now(), confirmedAt:null, items});
   savePendingStock(list);
@@ -1875,11 +1944,12 @@ function ensurePendingFromQueue(){
      pending; buat dari antrean agar stoknya tidak balik lagi */
   const list=loadPendingStock();
   const ids=new Set(list.map(e=>e.id));
+  const cleared=new Set(loadClearedPendingIds());
   let changed=false;
   loadQueue().forEach(raw=>{
     const entry=normalizeQueueEntry(raw); if(!entry || entry.kind==="void") return;
     const tx=entry.tx;
-    if(ids.has(tx.id)) return;
+    if(ids.has(tx.id) || cleared.has(tx.id)) return;
     const items=(tx.items||[]).filter(i=>!i.dadakan)
       .map(i=>({nama:i.nama,satuan:i.satuan,qty:Number(i.qty)||0,target:null}))
       .filter(i=>i.qty>0);
@@ -1967,20 +2037,26 @@ async function pullSheetInner(auto){
       rows.splice(0, rows.length, ...applied.products);
     }
     perbaikiKategori(rows);
-    /* v32: jangan timpa pengurangan stok yang belum terkonfirmasi Sheet */
-    const pendingApplied=applyPendingStock(rows, ensurePendingFromQueue(), Date.now());
-    rows.splice(0, rows.length, ...pendingApplied.rows);
-    savePendingStock(pendingApplied.pending);
+    /* v39: tarik MANUAL (tombol Owner) menimpa stok lokal + pending lama:
+       hasil persis Sheet termasuk stok 0, penahan df_stock_pending_v1
+       dibersihkan. Tarik OTOMATIS tetap menjaga pending transaksi yang
+       belum terkonfirmasi (perilaku v32) agar stok tidak balik lagi. */
+    const manual=!auto;
+    const resolved=resolveSheetPull(rows, ensurePendingFromQueue(), manual, Date.now());
+    rows.splice(0, rows.length, ...resolved.rows);
+    savePendingStock(resolved.pending);
+    if(manual && resolved.clearedIds.length) rememberClearedPendingIds(resolved.clearedIds);
     const sig=list=>JSON.stringify(list.map(p=>[p.nama,p.satuan,p.kategori,p.harga,p.stok,p.modal==null?null:p.modal]));
-    if(sig(rows)===sig(products)){
+    const changed=sig(rows)!==sig(products);
+    if(!changed && !resolved.clearedCount){
       saveLS(LS.sync,{status:"ok",at:Date.now(),count:rows.length}); renderSyncChip();
-      if(!auto){ st.className="status ok"; st.textContent="✅ Data Sheet sama, tidak ada perubahan."; setBtnSuccess(pullBtn,"✅ Sudah sama","⬇️ Tarik Harga & Stok dari Sheet"); }
+      if(!auto){ st.className="status ok"; st.textContent=pullSheetResultText(changed, resolved.clearedCount, rows.length, ""); setBtnSuccess(pullBtn,"✅ Sudah sama","⬇️ Tarik Harga & Stok dari Sheet"); }
       return true;
     }
     products = rows; saveLS(LS.prod, products); renderGrid(); renderHGrid(); renderStok();
     saveLS(LS.sync,{status:"ok",at:Date.now(),count:rows.length}); renderSyncChip();
     if(!auto){
-      st.className="status ok"; st.textContent="✅ "+rows.length+" produk ter-update dari Sheet pukul "+new Date().toLocaleTimeString("id-ID")+". (Harga versi Sheet dianggap resmi.)";
+      st.className="status ok"; st.textContent=pullSheetResultText(changed, resolved.clearedCount, rows.length, new Date().toLocaleTimeString("id-ID"));
       setBtnSuccess(pullBtn,"✅ Berhasil ditarik","⬇️ Tarik Harga & Stok dari Sheet");
     }
     return true;
@@ -2005,8 +2081,8 @@ document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState==="visible"){ pullSheet(true); pullTransactions(true); startAutoPull(); }
   else stopAutoPull();
 });
-window.addEventListener("focus",()=>{ pullSheet(true); pullTransactions(true); });
-window.addEventListener("online",()=>{ pullSheet(true); pullTransactions(true); });
+window.addEventListener("focus",()=>{ pullSheet(true); pullTransactions(true); registerEmployeeDevice(); });
+window.addEventListener("online",()=>{ pullSheet(true); pullTransactions(true); registerEmployeeDevice(true); });
 pullSheet(true);   /* tarik saat aplikasi dibuka */
 /* pullTransactions dipanggil di init (fungsi didefinisikan di bawah) */
 startAutoPull();
@@ -2086,7 +2162,7 @@ function renderTxSyncStatus(){
   const st=loadLS(LS.txSync)||{}; const c=loadLS(LS.cfg)||cfg;
   if(!c.scriptUrl || !c.scriptToken){ el.className="status err"; el.textContent="⚠️ Sinkron antar-HP belum aktif: URL/token Apps Script belum diatur di perangkat ini (Mode Owner)."; }
   else if(st.status==="ok" && st.at){ el.className="status ok"; el.textContent="✅ Transaksi sinkron antar-HP terakhir "+new Date(st.at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+"."; }
-  else if(st.status==="err"){ el.className="status err"; el.textContent="❌ Sinkron transaksi gagal: "+(st.error||"")+" — perbarui Apps Script ke template v4 lalu deploy ulang."; }
+  else if(st.status==="err"){ el.className="status err"; el.textContent="❌ Sinkron transaksi gagal: "+(st.error||"")+" — perbarui Apps Script ke template v7 lalu deploy ulang."; }
   else { el.className="status"; el.textContent="⏳ Sinkron transaksi antar-HP belum pernah jalan di perangkat ini."; }
 }
 async function pullTransactions(auto, force){
@@ -2103,7 +2179,7 @@ async function pullTransactions(auto, force){
       body:JSON.stringify({action:"list", token:c.scriptToken, since:Date.now()-31*86400000, appVersion:APP_VERSION})});
     const data=await resp.json().catch(()=>null);
     if(!data || !data.ok || !Array.isArray(data.transactions))
-      throw new Error((data&&(data.message||data.error))||"Server belum mendukung sinkron transaksi (perbarui Apps Script v4)");
+      throw new Error((data&&(data.message||data.error))||"Server belum mendukung sinkron transaksi (perbarui Apps Script v7)");
     const merged=mergeServerTx(loadLS(LS.tx)||[], data.transactions);
     saveLS(LS.tx, merged.list);
     /* status berubah dari perangkat lain: jaga stok lokal dari tarik Sheet */
@@ -2136,7 +2212,7 @@ function renderModalSyncStatus(){
   const st=loadLS(LS.modalSync)||{}; const c=loadLS(LS.cfg)||cfg;
   if(!c.scriptUrl || !c.scriptToken){ el.className="status err"; el.textContent="⚠️ Modal belum sinkron: URL/token Apps Script belum diatur."; }
   else if(st.status==="ok" && st.at){ el.className="status ok"; el.textContent="✅ Modal sinkron terakhir "+new Date(st.at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+"."; }
-  else if(st.status==="err"){ el.className="status err"; el.textContent="❌ Sinkron modal gagal: "+(st.error||"")+" — perbarui Apps Script ke template v4 lalu deploy ulang."; }
+  else if(st.status==="err"){ el.className="status err"; el.textContent="❌ Sinkron modal gagal: "+(st.error||"")+" — perbarui Apps Script ke template v7 lalu deploy ulang."; }
   else { el.className="status"; el.textContent="⏳ Modal belum pernah disinkronkan di perangkat ini."; }
 }
 async function modalServerCall(payload){
@@ -2161,7 +2237,7 @@ async function pullModal(auto, force){
   try{
     const r=await modalServerCall({action:"modal_list"});
     if(!r.ok || !Array.isArray(r.data.modal))
-      throw new Error(r.error||"Server belum mendukung sinkron modal (perbarui Apps Script v4)");
+      throw new Error(r.error||"Server belum mendukung sinkron modal (perbarui Apps Script v7)");
     modalRowsCache=normalizeModalRows(r.data.modal);
     const applied=applyModalRows(products, modalRowsCache, true);
     if(applied.changed){ products=applied.products; saveLS(LS.prod, products); }
@@ -2190,6 +2266,249 @@ async function saveModalToServer(items){
   renderModalSyncStatus();
   return r.ok;
 }
+/* ===== v39: perangkat yang pernah masuk Mode Owner =====
+   Tercatat saat PIN Owner benar (owner_device_ping), daftar dibaca
+   (owner_devices) hanya di Mode Owner. Jalurnya aksi bertoken yang sama
+   dengan modal privat ke tab privat "PerangkatOwner" (Apps Script v7);
+   payload tidak memuat token/modal, dan Karyawan tidak pernah menarik
+   atau menampilkan daftar ini. Server v4 lama menolak aksi ini dengan
+   "aksi tidak dikenal" — aplikasi tetap jalan, status di bawah yang
+   memberi tahu Owner untuk deploy ulang template v7. */
+let ownerDevicesCache=[];
+let ownerDevicesBusy=false;
+function currentOwnerDevice(){
+  const info=deviceInfoFromUA(navigator.userAgent||"", navigator.platform||"", isNativeApp());
+  return {id:deviceId(), nama:info.nama, jenis:info.jenis, appVersion:APP_VERSION_NAME};
+}
+
+/* ===== v41: HP utama & batasi perangkat =====
+   Penanda HP utama + daftar dibatasi tersimpan server privat bertoken
+   (Apps Script v7, tab PengaturanPerangkat). Klaim hanya sekali selagi
+   belum ada utama dan hanya dari perangkat yang sedang Mode Owner;
+   sesudah ada utama, hanya HP utama yang bisa batasi/bebaskan/
+   keluarkan perangkat dan memindahkan status utama. Perangkat Owner
+   lain hanya melihat daftar. */
+let mainDeviceId="";
+let restrictedDeviceIds=new Set();
+(function(){ const a=loadLS(LS.deviceAdmin)||{}; mainDeviceId=String(a.utamaId||""); restrictedDeviceIds=new Set(Array.isArray(a.dibatasi)?a.dibatasi:[]); })();
+function saveDeviceAdmin(){ saveLS(LS.deviceAdmin,{utamaId:mainDeviceId,dibatasi:[...restrictedDeviceIds]}); }
+function isMainDevice(){ return !!mainDeviceId && mainDeviceId===deviceId(); }
+function applyDeviceAdminState(data){
+  if(!data || typeof data!=="object") return;
+  if("utamaId" in data) mainDeviceId=String(data.utamaId||"");
+  if(Array.isArray(data.dibatasi)) restrictedDeviceIds=new Set(data.dibatasi.map(String));
+  saveDeviceAdmin();
+  renderMainDevice();
+  if(restrictedDeviceIds.has(deviceId()) && !isMainDevice()){
+    if(isOwner){ lockOwner(); }
+    const st=document.getElementById("mainDeviceStatus");
+    if(st){ st.className="status err"; st.textContent="⛔ Perangkat ini dibatasi oleh HP utama."; }
+  }
+}
+function renderMainDevice(){
+  const info=document.getElementById("mainDeviceInfo");
+  const btn=document.getElementById("btnClaimMainDevice");
+  if(!info) return;
+  if(!isOwner){ info.innerHTML=""; if(btn) btn.style.display="none"; return; }
+  if(btn) btn.style.display=mainDeviceId?"none":"";
+  info.innerHTML = !mainDeviceId
+    ? `<div class="empty">Belum ada HP utama. Klaim dari HP Saladin.</div>`
+    : isMainDevice()
+      ? `<div class="status ok">✅ HP ini adalah HP utama.</div>`
+      : `<div class="status">⭐ HP utama adalah perangkat lain. Perangkat ini tidak bisa membatasi perangkat.</div>`;
+}
+function deviceAdminBtnsHTML(d, kind){
+  if(!isMainDevice() || d.id===deviceId()) return "";
+  const restricted=restrictedDeviceIds.has(d.id);
+  return `<div class="device-admin-btns">
+    ${restricted
+      ? `<button type="button" data-dev-op="bebaskan" data-dev-id="${esc(d.id)}" data-dev-nama="${esc(d.nama)}">✅ Bebaskan</button>`
+      : `<button type="button" data-dev-op="batasi" data-dev-id="${esc(d.id)}" data-dev-nama="${esc(d.nama)}">⛔ Batasi</button>`}
+    <button type="button" class="danger" data-dev-op="keluarkan" data-dev-id="${esc(d.id)}" data-dev-nama="${esc(d.nama)}">🚪 Keluarkan</button>
+    ${kind==="owner"?`<button type="button" data-dev-op="jadikan_utama" data-dev-id="${esc(d.id)}" data-dev-nama="${esc(d.nama)}">⭐ Jadikan Utama</button>`:""}
+  </div>`;
+}
+function deviceBadgesHTML(d){
+  return (d.id===mainDeviceId?`<span class="device-main-badge">⭐ HP Utama</span>`:"")
+    + (restrictedDeviceIds.has(d.id)?`<span class="device-restricted-badge">⛔ Dibatasi</span>`:"");
+}
+function bindDeviceAdminBtns(el){
+  if(!el) return;
+  el.querySelectorAll("[data-dev-op]").forEach(b=> b.onclick=()=>deviceAdminAction(b.dataset.devOp,b.dataset.devId,b.dataset.devNama));
+}
+async function deviceAdminAction(op,targetId,nama){
+  if(!isOwner || !isMainDevice()) return;
+  const label={batasi:"Batasi",bebaskan:"Bebaskan",keluarkan:"Keluarkan",jadikan_utama:"Jadikan HP utama"}[op]||op;
+  if(!confirm(label+" perangkat "+(nama||targetId)+"?")) return;
+  const st=document.getElementById("mainDeviceStatus");
+  const r=await modalServerCall({action:"device_admin", actorId:deviceId(), targetId, op});
+  if(r.ok){
+    applyDeviceAdminState(r.data);
+    if(Array.isArray(r.data.ownerDevices)) ownerDevicesCache=normalizeOwnerDevices(r.data.ownerDevices,true);
+    if(Array.isArray(r.data.employeeDevices)) employeeDevicesCache=normalizeOwnerDevices(r.data.employeeDevices,true);
+    renderOwnerDevices(); renderEmployeeDevices(); renderMainDevice();
+    if(st){ st.className="status ok"; st.textContent="✅ "+label+" perangkat berhasil."; }
+  }else if(st){ st.className="status err"; st.textContent="❌ "+(r.error||"Gagal")+" — pastikan server Apps Script template v7 sudah ter-deploy."; }
+}
+function renderOwnerDevices(){
+  const listEl=document.getElementById("ownerDevicesList");
+  const st=document.getElementById("ownerDevicesStatus");
+  if(!listEl) return;
+  if(!isOwner){ listEl.innerHTML=""; if(st){ st.textContent=""; st.className="status"; } return; }
+  const devices=normalizeOwnerDevices(ownerDevicesCache, true);
+  if(!devices.length){
+    listEl.innerHTML=`<div class="empty">Belum ada daftar perangkat dari server.</div>`;
+    return;
+  }
+  const mine=deviceId();
+  listEl.innerHTML=devices.map(d=>{
+    const when=d.lastSeen?new Date(d.lastSeen).toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"-";
+    return `<div class="owner-device-row"><div><b>${esc(d.nama)}</b>${d.id===mine?" · perangkat ini":""}${deviceBadgesHTML(d)}<small>${esc(d.jenis)}${d.appVersion?" · Dhafi Kasir v"+esc(d.appVersion):""}</small>${deviceAdminBtnsHTML(d,"owner")}</div><div class="amt">Terakhir masuk<br><b>${esc(when)}</b></div></div>`;
+  }).join("");
+  bindDeviceAdminBtns(listEl);
+}
+function ownerDevicesErrorText(r){
+  const err=String((r&&r.error)||"");
+  if(r && r.configured===false) return "⚠️ Daftar perangkat belum aktif: URL/token Apps Script belum diatur di perangkat ini.";
+  if(/tidak dikenal|unknown/i.test(err)) return "⚠️ Server masih versi lama: deploy ulang Apps Script template v7 agar daftar perangkat Owner aktif. Fitur lain tetap jalan.";
+  return "❌ Daftar perangkat gagal dimuat: "+(err||"respons server tidak terkonfirmasi")+" — perbarui Apps Script ke template v7 lalu deploy ulang.";
+}
+async function registerOwnerDevice(){
+  if(!isOwner || ownerDevicesBusy) return false;
+  ownerDevicesBusy=true;
+  try{
+    const r=await modalServerCall({action:"owner_device_ping", device:currentOwnerDevice()});
+    const st=document.getElementById("ownerDevicesStatus");
+    if(r.ok && Array.isArray(r.data.devices)){
+      ownerDevicesCache=normalizeOwnerDevices(r.data.devices, true);
+      applyDeviceAdminState(r.data);
+      renderOwnerDevices(); renderEmployeeDevices();
+      if(st){ st.className="status ok"; st.textContent="✅ Perangkat ini tercatat masuk Owner; daftar tersinkron privat."; }
+      return true;
+    }
+    renderOwnerDevices();
+    if(st){ st.className="status err"; st.textContent=ownerDevicesErrorText(r); }
+    return false;
+  }finally{ ownerDevicesBusy=false; }
+}
+async function pullOwnerDevices(){
+  if(!isOwner){ ownerDevicesCache=[]; renderOwnerDevices(); return false; }
+  if(ownerDevicesBusy) return false;
+  ownerDevicesBusy=true;
+  try{
+    const r=await modalServerCall({action:"owner_devices"});
+    const st=document.getElementById("ownerDevicesStatus");
+    if(r.ok && Array.isArray(r.data.devices)){
+      ownerDevicesCache=normalizeOwnerDevices(r.data.devices, true);
+      applyDeviceAdminState(r.data);
+      renderOwnerDevices(); renderEmployeeDevices();
+      if(st){ st.className="status ok"; st.textContent="✅ Daftar perangkat Owner tersinkron privat."; }
+      return true;
+    }
+    renderOwnerDevices();
+    if(st){ st.className="status err"; st.textContent=ownerDevicesErrorText(r); }
+    return false;
+  }finally{ ownerDevicesBusy=false; }
+}
+
+/* ===== v40: perangkat karyawan =====
+   Setiap perangkat yang membuka aplikasi tercatat (device_ping) lewat
+   server privat bertoken ke tab privat "PerangkatKaryawan" (Apps Script
+   v6). Balasan ping TIDAK memuat daftar, dan daftar (devices) hanya
+   ditarik/ditampilkan di Mode Owner — karyawan tidak pernah melihatnya.
+   Daftar Owner tetap terpisah (PerangkatOwner). Payload hanya
+   id/nama/jenis/versi perangkat; tanpa token/modal. */
+let employeeDevicesCache=[];
+let employeeDevicesBusy=false;
+let lastEmployeePingAt=0;
+function renderEmployeeDevices(){
+  const listEl=document.getElementById("employeeDevicesList");
+  const st=document.getElementById("employeeDevicesStatus");
+  if(!listEl) return;
+  if(!isOwner){ listEl.innerHTML=""; if(st){ st.textContent=""; st.className="status"; } return; }
+  const devices=filterEmployeeDevices(normalizeOwnerDevices(employeeDevicesCache, true), normalizeOwnerDevices(ownerDevicesCache, true));
+  if(!devices.length){
+    listEl.innerHTML=`<div class="empty">Belum ada perangkat karyawan (perangkat Owner tidak ditampilkan di sini).</div>`;
+    return;
+  }
+  const mine=deviceId();
+  listEl.innerHTML=devices.map(d=>{
+    const when=d.lastSeen?new Date(d.lastSeen).toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"-";
+    return `<div class="owner-device-row"><div><b>${esc(d.nama)}</b>${d.id===mine?" · perangkat ini":""}${deviceBadgesHTML(d)}<small>${esc(d.jenis)}${d.appVersion?" · Dhafi Kasir v"+esc(d.appVersion):""}</small>${deviceAdminBtnsHTML(d,"karyawan")}</div><div class="amt">Terakhir aktif<br><b>${esc(when)}</b></div></div>`;
+  }).join("");
+  bindDeviceAdminBtns(listEl);
+}
+function employeeDevicesErrorText(r){
+  const err=String((r&&r.error)||"");
+  if(r && r.configured===false) return "⚠️ Daftar perangkat karyawan belum aktif: URL/token Apps Script belum diatur di perangkat ini.";
+  if(/tidak dikenal|unknown/i.test(err)) return "⚠️ Server masih versi lama: deploy ulang Apps Script template v7 agar daftar perangkat karyawan aktif. Fitur lain tetap jalan.";
+  return "❌ Daftar perangkat karyawan gagal dimuat: "+(err||"respons server tidak terkonfirmasi")+" — perbarui Apps Script ke template v7 lalu deploy ulang.";
+}
+async function registerEmployeeDevice(force){
+  if(employeeDevicesBusy) return false;
+  if(!force && Date.now()-lastEmployeePingAt<5*60*1000) return false;
+  employeeDevicesBusy=true;
+  try{
+    const r=await modalServerCall({action:"device_ping", device:currentOwnerDevice()});
+    if(r.ok){ lastEmployeePingAt=Date.now(); applyDeviceAdminState(r.data); return true; }
+    return false;
+  }finally{ employeeDevicesBusy=false; }
+}
+async function pullEmployeeDevices(){
+  if(!isOwner){ employeeDevicesCache=[]; renderEmployeeDevices(); return false; }
+  if(employeeDevicesBusy) return false;
+  employeeDevicesBusy=true;
+  try{
+    const r=await modalServerCall({action:"devices"});
+    const st=document.getElementById("employeeDevicesStatus");
+    if(r.ok && Array.isArray(r.data.devices)){
+      employeeDevicesCache=normalizeOwnerDevices(r.data.devices, true);
+      applyDeviceAdminState(r.data);
+      renderEmployeeDevices();
+      if(st){ st.className="status ok"; st.textContent="✅ Daftar perangkat karyawan tersinkron privat."; }
+      return true;
+    }
+    renderEmployeeDevices();
+    if(st){ st.className="status err"; st.textContent=employeeDevicesErrorText(r); }
+    return false;
+  }finally{ employeeDevicesBusy=false; }
+}
+const btnRefreshEmployeeDevicesEl=document.getElementById("btnRefreshEmployeeDevices");
+if(btnRefreshEmployeeDevicesEl) btnRefreshEmployeeDevicesEl.onclick=async ()=>{
+  if(!isOwner) return;
+  setBtnLoading(btnRefreshEmployeeDevicesEl,"Memuat daftar perangkat karyawan…");
+  await pullOwnerDevices();
+  await registerEmployeeDevice(true);
+  const ok=await pullEmployeeDevices();
+  if(ok) setBtnSuccess(btnRefreshEmployeeDevicesEl,"✅ Daftar perangkat karyawan termuat","🔄 Muat Daftar Perangkat Karyawan");
+  else restoreBtn(btnRefreshEmployeeDevicesEl,"🔄 Muat Daftar Perangkat Karyawan");
+};
+const btnRefreshOwnerDevicesEl=document.getElementById("btnRefreshOwnerDevices");
+if(btnRefreshOwnerDevicesEl) btnRefreshOwnerDevicesEl.onclick=async ()=>{
+  if(!isOwner) return;
+  setBtnLoading(btnRefreshOwnerDevicesEl,"Memuat daftar perangkat…");
+  const ok=await registerOwnerDevice();
+  if(ok) setBtnSuccess(btnRefreshOwnerDevicesEl,"✅ Daftar perangkat termuat","🔄 Muat Daftar Perangkat");
+  else restoreBtn(btnRefreshOwnerDevicesEl,"🔄 Muat Daftar Perangkat");
+};
+
+const btnClaimMainEl=document.getElementById("btnClaimMainDevice");
+if(btnClaimMainEl) btnClaimMainEl.onclick=async ()=>{
+  if(!isOwner) return;
+  if(mainDeviceId){ renderMainDevice(); return; }
+  if(!confirm("Jadikan HP ini HP utama? Hanya HP ini yang nanti bisa membatasi/mengeluarkan perangkat lain.")) return;
+  setBtnLoading(btnClaimMainEl,"Mengklaim HP utama…");
+  const r=await modalServerCall({action:"device_claim_main", device:currentOwnerDevice()});
+  const st=document.getElementById("mainDeviceStatus");
+  if(r.ok){
+    applyDeviceAdminState(r.data);
+    if(Array.isArray(r.data.devices)) ownerDevicesCache=normalizeOwnerDevices(r.data.devices,true);
+    renderOwnerDevices(); renderEmployeeDevices(); renderMainDevice();
+    if(st){ st.className="status ok"; st.textContent="✅ HP ini sekarang HP utama."; }
+  }else if(st){ st.className="status err"; st.textContent="❌ "+(r.error||"Klaim gagal")+" — pastikan server Apps Script template v7 sudah ter-deploy."; }
+  restoreBtn(btnClaimMainEl,"⭐ Jadikan HP Ini HP Utama");
+  renderMainDevice();
+};
 const btnSyncModalEl=document.getElementById("btnSyncModal");
 if(btnSyncModalEl) btnSyncModalEl.onclick=async ()=>{
   if(!isOwner) return;
@@ -2209,7 +2528,7 @@ document.getElementById("btnRetryQueue").onclick=async ()=>{
 };
 window.addEventListener("online",()=>processQueue());
 const btnSyncTxEl=document.getElementById("btnSyncTx");
-if(btnSyncTxEl) btnSyncTxEl.onclick=async ()=>{ if(!isOwner) return; await processQueue(); await pullTransactions(false,true); await pullModal(false,true); renderTxSyncStatus(); };
+if(btnSyncTxEl) btnSyncTxEl.onclick=async ()=>{ if(!isOwner) return; await processQueue(); await pullTransactions(false,true); await pullModal(false,true); await pullOwnerDevices(); renderTxSyncStatus(); };
 
 
 /* ================= v23: LOGIKA MURNI (bisa diuji di Node) ================= */
@@ -2731,6 +3050,119 @@ function assembleIndexChunks(chunks, expectedLength){
   const t=(chunks||[]).join("");
   return (expectedLength>0 && t.length!==expectedLength) ? null : t;
 }
+/* ===== v39: tarik manual vs otomatis, hapus transaksi, perangkat Owner (pure) ===== */
+/* Tarik manual Owner: baris Sheet persis (termasuk stok 0), semua pending
+   lama dibersihkan dan id-nya dikembalikan agar tidak dibuat lagi dari
+   antrean. Tarik otomatis: pending yang belum terkonfirmasi tetap dijaga
+   lewat applyPendingStock (v32). */
+function resolveSheetPull(rows, pending, manual, nowTs){
+  const list=Array.isArray(pending)?pending:[];
+  if(manual){
+    return {rows:(rows||[]).map(r=>({...r})), pending:[],
+      clearedIds:list.map(e=>e&&e.id).filter(Boolean), clearedCount:list.length};
+  }
+  const applied=applyPendingStock(rows, list, nowTs);
+  return {rows:applied.rows, pending:applied.pending, clearedIds:[], clearedCount:0};
+}
+/* Pesan hasil tarik: tidak boleh bilang "sama" bila stok lokal berubah
+   atau penahan stok lama dibersihkan. */
+function pullSheetResultText(changed, clearedCount, count, timeText){
+  const cleared=Number(clearedCount)||0;
+  if(cleared>0) return "✅ "+count+" produk mengikuti Sheet persis"+(timeText?" pukul "+timeText:"")+". Stok lokal lama ditimpa & "+cleared+" penahan stok lama dibersihkan (stok 0 dari Sheet ikut tampil).";
+  if(changed) return "✅ "+count+" produk ter-update dari Sheet"+(timeText?" pukul "+timeText:"")+". (Harga versi Sheet dianggap resmi.)";
+  return "✅ Data Sheet sama, tidak ada perubahan.";
+}
+/* Hapus transaksi hanya Owner dan hanya transaksi aktif. Hasilnya status
+   "batal" (aksi void server v4 yang sudah ada): stok kembali di server,
+   transaksi tidak dihitung dan hilang dari laporan/riwayat semua HP.
+   deletedAt membedakan hapus dari undo; tidak masuk tumpukan redo. */
+function canDeleteTx(owner, tx){
+  return !!(owner && tx && tx.id && txStatus(tx)==="aktif");
+}
+function markTxDeleted(tx, nowTs){
+  const now=nowTs||Date.now();
+  return {...tx, status:"batal", deletedAt:now, updatedAt:now, rev:(Number(tx&&tx.rev)||1)+1};
+}
+function deleteTxVoidEntry(tx, nowTs){
+  return {kind:"void", tx:markTxDeleted(tx, nowTs)};
+}
+/* Delta stok murni: sign +1 stok kembali (hapus/undo), -1 berkurang. */
+function stockDeltaProducts(prods, tx, sign){
+  const out=(prods||[]).map(p=>({...p}));
+  ((tx&&tx.items)||[]).forEach(i=>{
+    if(i.dadakan) return;
+    const p=out.find(x=>x.nama===i.nama && x.satuan===i.satuan);
+    if(p) p.stok=Math.max(0,+(((Number(p.stok)||0)+sign*(Number(i.qty)||0))).toFixed(2));
+  });
+  return out;
+}
+/* Nama/jenis perangkat dari user agent, tanpa data pribadi. */
+function deviceInfoFromUA(ua, platform, nativeApp){
+  const u=String(ua||""), plat=String(platform||"");
+  let os="Perangkat", model="";
+  if(/iPhone/i.test(u)){ os="iPhone"; model="iPhone"; }
+  else if(/iPad/i.test(u) || (/Macintosh/i.test(u) && /Mobile/i.test(u))){ os="iPad"; model="iPad"; }
+  else if(/Android/i.test(u)){
+    os="Android";
+    const m=u.match(/Android[^;)]*;\s*([^;)]+?)(?:\s+Build\/|\))/i);
+    if(m) model=m[1].trim().replace(/\s+/g," ");
+    if(/^(wv|Mobile)$/i.test(model)) model="";
+  }
+  else if(/Windows/i.test(u)) os="Windows";
+  else if(/Macintosh|Mac OS/i.test(u)) os="Mac";
+  else if(/Linux/i.test(u)) os="Linux";
+  else if(plat) os=plat;
+  let browser="";
+  if(/Edg\//i.test(u)) browser="Edge";
+  else if(/SamsungBrowser/i.test(u)) browser="Samsung Internet";
+  else if(/Firefox\//i.test(u)) browser="Firefox";
+  else if(/CriOS/i.test(u) || /Chrome\//i.test(u)) browser="Chrome";
+  else if(/Safari\//i.test(u)) browser="Safari";
+  const jenis=nativeApp ? (os+" (APK Dhafi Kasir)") : (os+(browser?" · "+browser:" (Web)"));
+  const nama=model && model.toLowerCase()!==os.toLowerCase() ? model : os;
+  return {nama:String(nama).slice(0,80), jenis:String(jenis).slice(0,80)};
+}
+/* Daftar perangkat hanya untuk Owner; Karyawan selalu dapat daftar kosong.
+   Field disaring (token/modal tidak pernah ikut), dedupe per id, terbaru dulu. */
+function normalizeOwnerDevices(list, owner){
+  if(!owner) return [];
+  const map=new Map();
+  (list||[]).forEach(d=>{
+    if(!d) return;
+    const id=String(d.id||"").trim();
+    if(!id) return;
+    const lastSeen=Number(d.lastSeen!=null?d.lastSeen:d.terakhirMasuk)||0;
+    const prev=map.get(id);
+    if(prev && prev.lastSeen>=lastSeen) return;
+    map.set(id,{id,
+      nama:String(d.nama||"Perangkat").trim().slice(0,80)||"Perangkat",
+      jenis:String(d.jenis||"").trim().slice(0,80),
+      appVersion:String(d.appVersion||"").trim().slice(0,20),
+      firstSeen:Number(d.firstSeen!=null?d.firstSeen:d.pertamaMasuk)||lastSeen||0,
+      lastSeen});
+  });
+  return [...map.values()].sort((a,b)=>b.lastSeen-a.lastSeen);
+}
+
+/* v41: langkah +/- keranjang. Per kg: naik dari >=1 langkah 1 kg,
+   di bawah 1 langkah 0,25 kg (0,25→0,5→0,75→1→2); turun dari >1
+   langkah 1 kg, dari <=1 langkah 0,25 kg (1→0,75→0,5→0,25→0 =
+   peringatan hapus di setQty). Satuan lain langkah 1. */
+function qtyStepNext(qty, dir, satuan){
+  const q=Number(qty)||0;
+  if(!/kg/i.test(String(satuan||""))) return +(q + (dir<0?-1:1)).toFixed(2);
+  if(dir>0) return +(q + (q>=1?1:0.25)).toFixed(2);
+  return +(q - (q>1?1:0.25)).toFixed(2);
+}
+/* v41: perangkat yang sudah masuk daftar Owner tidak tampil di Karyawan. */
+function filterEmployeeDevices(employee, owner){
+  const ownerIds=new Set((owner||[]).map(d=>String(d&&d.id||"")).filter(Boolean));
+  return (employee||[]).filter(d=>d && !ownerIds.has(String(d.id||"")));
+}
+/* v41: hanya HP utama yang boleh mengelola perangkat lain. */
+function deviceAdminAllowed(actorId, utamaId){
+  return !!utamaId && String(actorId||"")===String(utamaId);
+}
 /*PURE-END*/
 
 /* ================= v23+v29: PERAN & PIN OWNER TERPUSAT =================
@@ -2814,7 +3246,7 @@ function switchTab(name){
   const aturBtn=document.getElementById("aturBtn"); if(aturBtn) aturBtn.classList.toggle("on",name==="atur");
   document.querySelectorAll(".section").forEach(s=>s.classList.toggle("on",s.id==="tab-"+name));
   if(name==="riwayat") renderHistory();
-  if(name==="atur"){ renderHGrid(); renderUpdateCfg(); renderUndoRedo(); renderCentralPinInfo(); renderScriptCfgStatus(); fetchCentralPin(); }
+  if(name==="atur"){ renderHGrid(); renderUpdateCfg(); renderUndoRedo(); renderCentralPinInfo(); renderScriptCfgStatus(); fetchCentralPin(); renderMainDevice(); if(isOwner){ pullOwnerDevices().then(()=>pullEmployeeDevices()); } }
   if(name==="stok") renderStok();
 }
 function renderCentralPinInfo(){
@@ -2850,6 +3282,15 @@ function applyRole(){
   }
   renderStok();
   renderHistory();
+  if(!isOwner){
+    ownerDevicesCache=[];
+    employeeDevicesCache=[];
+    const txSt=document.getElementById("txActionStatus");
+    if(txSt){ txSt.textContent=""; txSt.className="status"; }
+  }
+  renderOwnerDevices();
+  renderEmployeeDevices();
+  renderMainDevice();
   renderScriptCfgStatus();
   if(isOwner){ renderHGrid(); renderModalSyncStatus(); pullModal(true,true); }
   else renderModalSyncStatus();
@@ -2862,7 +3303,7 @@ function applyRole(){
   tabsEl.dataset.active=pill.active;
 }
 function lockOwner(){
-  isOwner=false;
+  setOwnerSession(false);
   modalRowsCache=[];
   applyRole();
   switchTab("kasir");
@@ -2982,8 +3423,9 @@ function renderPinSheet(mode){
       const pinVal=document.getElementById("pinEnter").value;
       if(await verifyPinRecord(pinVal, effectivePinRecord())){
         notePinSuccess(); await applyScriptCfgFromPin(pinVal);
-        isOwner=true; applyRole(); closeAll();
+        setOwnerSession(true); applyRole(); closeAll();
         if(cfg.scriptUrl && cfg.scriptToken){ syncTransactions(true); pullModal(true,true); }
+        registerOwnerDevice(); pullEmployeeDevices();
       }else{ notePinFail(); st.className="status err"; st.textContent="PIN salah."; }
     };
     document.getElementById("pinSubmit").onclick=submit;
@@ -3068,7 +3510,7 @@ function renderPinSheet(mode){
           showManifestOutput(el, centralManifest(newPin, centralRecoveryRecord()),
             "PIN baru siap dipasang terpusat.");
         }else{
-          saveLS(LS.pin,newPin); isOwner=true; applyRole(); closeAll();
+          saveLS(LS.pin,newPin); setOwnerSession(true); applyRole(); closeAll(); registerOwnerDevice();
         }
         return;
       }
@@ -3554,6 +3996,59 @@ function undoTx(){
     afterUndoRedo("✅ Transaksi "+tx.no+" dibatalkan, stok kembali, sinkron ke semua HP.");
   }catch(e){ undoRedoArm=null; undoRedoStatusErr("❌ Undo gagal: "+e.message); renderUndoRedo(); }
 }
+/* ===== v39: hapus transaksi tertentu dari Laporan Owner =====
+   Konfirmasi dialog dalam aplikasi (confirm() tidak tampil di WebView):
+   ketuk ikon 🗑️ -> dialog peringatan -> ketuk "Ya, Hapus Transaksi".
+   Stok lokal kembali, lalu aksi void yang sudah ada dikirim/antre ke
+   server (kompatibel Apps Script v4): server mengembalikan stok Sheet
+   dan status batal membuat transaksi hilang dari laporan/riwayat
+   semua HP. Tidak masuk redo dan tidak memakai jatah undo. */
+let deleteTxCandidateId=null;
+function openDeleteTxSheet(id){
+  if(!isOwner) return;
+  const tx=(loadLS(LS.tx)||[]).find(t=>t.id===id);
+  if(!canDeleteTx(isOwner, tx)) return;
+  deleteTxCandidateId=id;
+  const d=new Date(tx.ts);
+  const items=(tx.items||[]).map(i=>esc(i.nama)+" "+i.qty+" "+esc(i.satuan)).join(", ");
+  document.getElementById("deleteTxBody").innerHTML=
+    `<p class="pin-note"><b>${esc(tx.no)}</b> · ${d.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})} ${d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}<br>${items}<br>Total <b>${rp(tx.total)}</b> · ${esc(tx.method||"Tunai")}</p>
+     <div class="delete-tx-warn">⚠️ <b>Yakin hapus transaksi ini?</b><br>
+     Stok barangnya kembali, dan transaksi hilang dari Laporan Owner serta Riwayat Karyawan di semua HP sesudah sinkron. Tindakan ini tidak bisa di-redo.</div>
+     <div class="delete-tx-actions">
+       <button class="btn-line" id="btnCancelDeleteTx" type="button">Batal</button>
+       <button class="btn-delete-confirm" id="btnConfirmDeleteTx" type="button">Ya, Hapus Transaksi</button>
+     </div>`;
+  document.getElementById("btnCancelDeleteTx").onclick=()=>{ deleteTxCandidateId=null; closeAll(); };
+  document.getElementById("btnConfirmDeleteTx").onclick=()=>{
+    const targetId=deleteTxCandidateId;
+    deleteTxCandidateId=null;
+    closeAll();
+    deleteTxById(targetId);
+  };
+  openSheet("deleteTxSheet");
+}
+function deleteTxById(id){
+  if(!isOwner || !id) return false;
+  const allTxs=loadLS(LS.tx)||[];
+  const idx=allTxs.findIndex(t=>t.id===id);
+  if(idx<0 || !canDeleteTx(isOwner, allTxs[idx])) return false;
+  const entry=deleteTxVoidEntry(allTxs[idx], Date.now());
+  const deleted=entry.tx;
+  allTxs[idx]=deleted;
+  saveLS(LS.tx, allTxs);
+  saveLS(LS.redo, loadRedo().filter(t=>t.id!==id));
+  removePendingStock(id);
+  products=stockDeltaProducts(products, deleted, +1);
+  saveLS(LS.prod, products);
+  addRestorePendingStock(deleted);
+  if(lastReceipt && lastReceipt.id===id) lastReceipt=null;
+  enqueueTx(deleted, entry.kind);
+  renderGrid(); renderCartBar(); renderStok(); renderHistory(); renderUndoRedo(); renderHGrid();
+  const st=document.getElementById("txActionStatus");
+  if(st){ st.className="status ok"; st.textContent="✅ Transaksi "+deleted.no+" dihapus, stok kembali. Sinkron hapus ke semua HP dikirim/antre aman."; }
+  return true;
+}
 function redoTx(){
   try{
     if(!isOwner){ undoRedoStatusErr("Redo hanya bisa dari Mode Owner."); return; }
@@ -3950,6 +4445,8 @@ renderGrid(); renderCartBar(); updateOrdersBtn();
 renderTxSyncStatus();
 processQueue();
 pullTransactions(true,true);
+registerEmployeeDevice(true);
+if(isOwner){ registerOwnerDevice().then(()=>pullEmployeeDevices()); }
 
 </script>
 </body>
