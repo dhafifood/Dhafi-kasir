@@ -107,6 +107,12 @@ h2{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.6px;text-tr
 .receipt td{padding:1.5px 0;vertical-align:top}
 .receipt .r{text-align:right;white-space:nowrap}
 .receipt .wide{word-break:break-word}
+.receipt-status{display:none;font-size:13px;line-height:1.45;padding:9px 12px;border-radius:10px;margin-top:10px;background:#eef6fb;color:#0e5a8a}
+.receipt-status.err{display:block;background:#fdeaea;color:#b3261e}
+.receipt-status.ok{display:block;background:#e7f6ee;color:#137333}
+.receipt-fallback{display:none;gap:8px;margin-top:8px}
+.receipt-fallback.on{display:flex}
+.receipt-fallback button{flex:1}
 
 /* ===== Riwayat ===== */
 .sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
@@ -154,7 +160,7 @@ code.block{display:block;background:var(--bg);border:1px solid var(--border);bor
   body{padding:0;background:#fff}
   body>*:not(#receiptModal) ~ #receiptModal{position:static;display:block!important;background:none;padding:0}
   #receiptModal.on{position:static;display:block!important;background:none;padding:0}
-  .receipt-wrap{max-width:none;width:58mm;border-radius:0;padding:0}
+  .receipt-wrap{max-width:none;width:58mm;border-radius:0;padding:0;animation:none!important;box-shadow:none!important;overflow:visible!important;max-height:none!important}
   .receipt-wrap .no-print{display:none!important}
   .receipt{font-size:11px}
   @page{size:58mm auto;margin:1.5mm}
@@ -676,6 +682,13 @@ input,select,textarea{color-scheme:dark}
 #ptrArrow svg{width:23px;height:23px;display:block}
 #ptrIndicator.ready{border-color:#14b8a6;box-shadow:0 10px 26px rgba(20,184,166,.45)}
 .push-box{margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+/* v32: baris produk di Pembayaran sebagai kartu pembeda agar menonjol */
+.payitem{background:linear-gradient(135deg,#0d3a4a,#0b2b42);border:1.5px solid #1d5a7a;border-radius:16px;padding:11px 13px;margin:9px 0;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.payitem .foto-kecil{width:48px;height:48px;object-fit:cover;border-radius:11px;flex:0 0 auto;background:#0b2b42}
+.payitem .payrow{margin:0;align-items:center;gap:10px}
+.payitem .pay-nama{font-weight:800;color:#fff;font-size:15.5px;line-height:1.35}
+.payitem .pay-nama small{display:block;font-weight:700;color:#99f6e4;font-size:12.5px;margin-top:2px}
+.payitem .pay-amt{font-weight:900;color:#2dd4bf;font-size:16.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .push-box h4{font-size:14px;font-weight:800;margin-bottom:6px}
 .push-box .hint{font-size:12.5px;color:var(--muted);line-height:1.65;margin-bottom:10px}
 .push-box input[type=file]{width:100%;font-size:13px;color:var(--muted);padding:10px;border:1px dashed #1d5a7a;border-radius:12px;background:#0b2b42}
@@ -750,24 +763,23 @@ input,select,textarea{color-scheme:dark}
   <section id="tab-atur" class="section">
     <div class="update-card">
       <h3>⬆️ Update Aplikasi</h3>
-      <p>Versi terpasang: <b id="appVersionLabel">Dhafi Kasir v3.8</b>. Tekan tombol di bawah untuk mengecek versi terbaru dan mengunduhnya langsung dari aplikasi.</p>
+      <p>Versi terpasang: <b id="appVersionLabel">Dhafi Kasir v1.1</b></p>
       <button class="btn-primary" id="btnCheckUpdate" type="button">⬆️ Cek &amp; Update Aplikasi</button>
       <div class="status" id="updateStatus"></div>
       <div class="update-owner-fields">
         <div class="field">
-          <label>Alamat file versi (JSON) — alamat tetap update</label>
+          <label>Alamat file versi (JSON)</label>
           <input id="updateManifestUrl" placeholder="https://…/dhafi-kasir-versi.json" inputmode="url">
         </div>
         <div class="field">
-          <label>Tautan APK terbaru (cadangan bila belum ada file versi)</label>
+          <label>Tautan APK terbaru</label>
           <input id="updateApkUrl" placeholder="https://…/Dhafi-Kasir.apk" inputmode="url">
         </div>
         <button class="btn-line" id="btnSaveUpdateCfg" type="button">💾 Simpan Alamat Update</button>
         <div class="push-box">
           <h4>🚀 Push Update ke GitHub (satu tombol)</h4>
-          <p class="hint">Tanpa bolak-balik menimpa file di web GitHub. Aplikasi mendorong <b>Dhafi-Kasir.apk</b>, <b>index.html</b>, lalu <b>versi.json</b> terakhir ke repo <b>dhafifood/Dhafi-kasir</b>. Isi <b>ownerPin</b> di versi.json yang sudah ada <b>dipertahankan</b>. Token dibuat Owner sendiri di GitHub (Settings → Developer settings → Fine-grained tokens → hanya repo Dhafi-kasir → Contents: Read and write), ditempel di sini, tersimpan hanya di HP ini dan hanya dikirim ke api.github.com. Jangan kirim token lewat chat.</p>
           <div class="field">
-            <label>Token GitHub Owner (rahasia, hanya di HP ini)</label>
+            <label>Token GitHub Owner</label>
             <input id="githubToken" type="password" placeholder="github_pat_…" autocomplete="off">
           </div>
           <div class="share-row">
@@ -775,36 +787,29 @@ input,select,textarea{color-scheme:dark}
             <button class="btn-line" id="btnDeleteGithubToken" type="button">🗑️ Hapus Token</button>
           </div>
           <div class="field" style="margin-top:10px">
-            <label>File APK versi ini (Dhafi-Kasir.apk) — APK tidak bisa diambil dari aplikasi yang sedang jalan, jadi pilih filenya sekali</label>
+            <label>File APK versi ini (Dhafi-Kasir.apk)</label>
             <input id="pushApkFile" type="file" accept=".apk,application/vnd.android.package-archive">
           </div>
-          <div class="field">
-            <label>File index.html versi ini (opsional — kosongkan bila aplikasi bisa mengambil halamannya sendiri)</label>
-            <input id="pushIndexFile" type="file" accept=".html,text/html">
-          </div>
+          <div class="status ok" id="pushIndexStatus">✅ index.html diambil otomatis dari aplikasi ini.</div>
           <button class="btn-primary" id="btnPushGithub" type="button">🚀 Push Update ke GitHub</button>
           <div class="status" id="pushStatus"></div>
         </div>
-        <p style="margin-top:8px">File versi JSON berisi <code>{"versionCode":24,"versionName":"3.8","apkUrl":"https://dhafifood.github.io/Dhafi-kasir/Dhafi-Kasir.apk"}</code>. Alamat bawaan sudah terpasang; kolom di atas hanya untuk mengganti alamat bila perlu.</p>
       </div>
     </div>
     <div class="warnbanner" id="priceBanner" style="display:none">
-      ✅ <b>Harga resmi sudah terpasang.</b> ⚠️ Stok harian belum diisi — isi kolom stok di bawah lalu tekan
-      <b>Simpan Harga &amp; Stok</b>, atau otomatis via Google Sheet. Produk dengan stok 0 tampil Habis dan tidak bisa dijual.
+      ⚠️ <b>Stok harian belum diisi.</b>
     </div>
 
     <h2>Mode Owner</h2>
     <div class="card" style="padding:14px 16px;margin-bottom:16px">
-      <p style="font-size:13px;color:var(--muted);line-height:1.6">Mode Owner terbuka hanya selama aplikasi berjalan. Tutup aplikasi atau tekan Keluar, aplikasi kembali ke Mode Karyawan dan meminta PIN lagi.</p>
       <button class="btn-line" id="btnChangePin" type="button">🔑 Ganti PIN Owner</button>
       <button class="btn-line" id="btnRecoveryCode" type="button">🛟 OTP Pemulihan Lupa PIN</button>
       <button class="btn-line" id="btnCentralPin" type="button">📌 PIN Terpusat (satu PIN semua HP)</button>
-      <p id="centralPinInfo" style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:10px">PIN terpusat: hash PIN tersimpan di file versi.json GitHub Pages. Semua HP memakai PIN yang sama; karyawan tidak bisa membuat/mengubahnya. Lupa PIN dipulihkan dengan kode OTP yang dibuat &amp; diverifikasi server Apps Script Owner dan dikirim ke email Owner.</p>
+      <p id="centralPinInfo" style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:10px"></p>
       <button class="btn-line" id="btnLockOwner" type="button">🔒 Keluar Mode Owner</button>
     </div>
     <h2>Undo / Redo Transaksi</h2>
     <div class="card" style="padding:14px 16px;margin-bottom:16px">
-      <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:10px"><b>Undo</b> membatalkan transaksi terakhir dan stok kembali, <b>maksimal 3 transaksi</b>. <b>Redo</b> mengulang transaksi yang dibatalkan dan stok berkurang lagi, <b>maksimal 3 transaksi</b>. Transaksi baru mengosongkan redo dan hitungan undo. Transaksi yang sudah terkirim ke Sheet tidak ikut berubah di Sheet.</p>
       <div class="undo-redo">
         <button id="btnUndoTx" type="button">↩️ Undo Transaksi</button>
         <button id="btnRedoTx" type="button">↪️ Redo Transaksi</button>
@@ -818,13 +823,12 @@ input,select,textarea{color-scheme:dark}
 
     <h2 style="margin-top:22px">Sambungan Google Sheets</h2>
     <div class="card" style="padding:14px 16px">
-      <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:10px">Tarik harga &amp; stok produk dari Google Sheet Produk. Modal yang sudah tercatat di HP ini tetap dipertahankan.</p>
       <div class="field">
         <label>Link penuh atau ID Google Sheet Produk</label>
         <input id="sheetId" placeholder="Tempel link spreadsheets/d/…/edit atau ID saja" inputmode="url">
       </div>
       <div class="field">
-        <label>Nama sheet produk (default: <code>Produk</code>)</label>
+        <label>Nama sheet produk</label>
         <input id="sheetName" value="Produk">
       </div>
       <button class="btn-primary" id="btnPullSheet" style="margin-top:0">⬇️ Tarik Harga & Stok dari Sheet</button>
@@ -833,19 +837,19 @@ input,select,textarea{color-scheme:dark}
 
     <h2 style="margin-top:22px">Kirim Transaksi ke Sheet (laporan otomatis)</h2>
     <div class="card" style="padding:14px 16px">
-      <p style="font-size:13px;color:var(--muted);line-height:1.6">
-        Transaksi dikirim ke <b>spreadsheet Transaksi privat terpisah</b> lewat Apps Script baru yang memakai token rahasia,
-        anti-dobel, dan penolakan stok tidak cukup. Workbook Produk tetap hanya berisi produk.
-      </p>
       <div class="field" style="margin-top:12px">
         <label>URL Apps Script baru (…/exec)</label>
         <input id="scriptUrl" placeholder="https://script.google.com/macros/s/…/exec" inputmode="url">
       </div>
       <div class="field">
-        <label>Token Apps Script (rahasia, tersimpan hanya di HP ini)</label>
+        <label>Token Apps Script</label>
         <input id="scriptToken" type="password" placeholder="Tempel token dari file privat" autocomplete="off">
       </div>
       <button class="btn-line" id="btnRetryQueue" type="button">🔁 Kirim Ulang Antrean Transaksi</button>
+      <button class="btn-line" id="btnSyncTx" type="button">🔄 Sinkronkan Transaksi Antar-HP</button>
+      <button class="btn-line" id="btnSyncModal" type="button">🔄 Sinkronkan Modal</button>
+      <div class="status" id="modalSyncStatus"></div>
+      <div class="status" id="txSyncStatus"></div>
       <div class="status" id="queueStatus"></div>
       <div class="status" id="sendTestStatus"></div>
     </div>
@@ -919,6 +923,11 @@ input,select,textarea{color-scheme:dark}
     <div class="success-check no-print" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div>
     <div class="receipt" id="receiptContent"></div>
     <button class="btn-primary no-print" id="btnPrint">🖨️ Cetak Struk</button>
+    <div class="receipt-status no-print" id="receiptStatus" role="status"></div>
+    <div class="receipt-fallback no-print" id="receiptFallback">
+      <button class="btn-line" id="btnShareReceipt">📤 Bagikan Struk</button>
+      <button class="btn-line" id="btnSaveReceipt">💾 Simpan Gambar</button>
+    </div>
     <button class="btn-line no-print" data-close>Selesai</button>
   </div>
 </div>
@@ -958,13 +967,13 @@ function kategoriBenar(nama, kategori){
   return KATEGORI_PRODUK[base] || kategori || "Cumi & Lainnya";
 }
 function perbaikiKategori(list){ list.forEach(p=>{ p.kategori=kategoriBenar(p.nama,p.kategori); }); return list; }
-const APP_VERSION="v31";
-const APP_VERSION_CODE=24;
-const APP_VERSION_NAME="3.8";
+const APP_VERSION="v36";
+const APP_VERSION_CODE=27;
+const APP_VERSION_NAME="1.1";
 /* Alamat tetap update (GitHub Pages): tombol Update langsung jalan di HP karyawan. */
 const UPDATE_MANIFEST_URL="https://dhafifood.github.io/Dhafi-kasir/versi.json";
 const UPDATE_APK_URL="https://dhafifood.github.io/Dhafi-kasir/Dhafi-Kasir.apk";
-const LS = {prod:"df_products_v2", tx:"df_tx_v2", cfg:"df_cfg_v3", queue:"df_tx_queue_v1", sync:"df_sync_v1", pin:"df_owner_pin_v1", orders:"df_orders_v1", cartSave:"df_cart_v1", stockIn:"df_stockin_v1", stockOut:"df_stockout_v1", expenses:"df_expenses_v1", redo:"df_tx_redo_v1", undoCount:"df_tx_undo_count_v1", recovery:"df_owner_recovery_v1", central:"df_owner_pin_central_v1", pinAttempts:"df_owner_pin_attempts_v1"};
+const LS = {prod:"df_products_v2", tx:"df_tx_v2", cfg:"df_cfg_v3", queue:"df_tx_queue_v1", sync:"df_sync_v1", pin:"df_owner_pin_v1", orders:"df_orders_v1", cartSave:"df_cart_v1", stockIn:"df_stockin_v1", stockOut:"df_stockout_v1", expenses:"df_expenses_v1", redo:"df_tx_redo_v1", undoCount:"df_tx_undo_count_v1", stockPending:"df_stock_pending_v1", device:"df_device_v1", txSync:"df_tx_sync_v1", recovery:"df_owner_recovery_v1", central:"df_owner_pin_central_v1", pinAttempts:"df_owner_pin_attempts_v1", modalSync:"df_modal_sync_v1"};
 
 let products  = loadLS(LS.prod) || DEFAULT_PRODUCTS.slice();
 if(!Array.isArray(products) || !products.length) products = DEFAULT_PRODUCTS.slice();
@@ -978,6 +987,7 @@ let lastReceipt = null;
 let isOwner = false;               /* sesi saja: terkunci lagi saat aplikasi dimuat ulang */
 let orderMeta = {nama:"", catatan:""};
 let diskonPersen = 0, diskonRp = 0;
+let diskonDariPesanan = false; /* hanya pesanan tersimpan yang boleh membawa diskonnya sendiri */
 let currentOrderId = null;
 let laporanFilter = "hari";
 
@@ -1287,6 +1297,7 @@ function removeCartItemsNow(ids){
   const removeIds = new Set(ids);
   if(!removeIds.size) return;
   cart = cart.filter(c=>!removeIds.has(c.id));
+  if(!cart.length){ diskonPersen=0; diskonRp=0; diskonDariPesanan=false; currentOrderId=null; }
   selectedCart = new Set([...selectedCart].filter(id=>!removeIds.has(id)));
   renderGrid(); renderCartBar(); renderCartBody();
   if(document.getElementById("paySheet").classList.contains("on")){
@@ -1345,7 +1356,7 @@ function renderCartBody(){
   el.querySelectorAll("[data-q]").forEach(i=> i.onchange=()=> setQty(i.dataset.q, i.value) );
   el.querySelectorAll("[data-set-qty]").forEach(b=> b.onclick=()=> setQty(b.dataset.setQty, b.dataset.qty) );
 }
-function openPay(){ closeAll(); renderPay(); openSheet("paySheet"); }
+function openPay(){ if(!diskonDariPesanan){ diskonPersen=0; diskonRp=0; } closeAll(); renderPay(); openSheet("paySheet"); }
 
 /* ================= PEMBAYARAN ================= */
 function renderPay(){
@@ -1353,12 +1364,11 @@ function renderPay(){
   document.getElementById("payBody").innerHTML = `
     ${metaInputsHTML()}
     ${cartToolsHTML()}
-    ${cart.map(c=>`<div class="payitem"><input type="checkbox" data-select-item="${c.id}" ${selectedCart.has(c.id)?"checked":""} aria-label="Pilih ${esc(c.nama)}"><div class="payrow"><span>${esc(c.nama)}${c.dadakan?" (dadakan)":""} × ${c.qty} ${esc(c.satuan)}</span><span data-pay-amt="${c.id}"></span></div></div>`).join("")}
+    ${cart.map(c=>`<div class="payitem"><input type="checkbox" data-select-item="${c.id}" ${selectedCart.has(c.id)?"checked":""} aria-label="Pilih ${esc(c.nama)}"><img class="foto-kecil" decoding="async" src="${productImage(products.find(p=>p.id===c.id) || c)}" alt="${esc(c.nama)}"><div class="payrow"><span class="pay-nama">${esc(c.nama)}${c.dadakan?" (dadakan)":""}<small>× ${c.qty} ${esc(c.satuan)} · ${rp(c.harga)}/${esc(c.satuan)}</small></span><span class="pay-amt" data-pay-amt="${c.id}"></span></div></div>`).join("")}
     <hr style="border:none;border-top:2px solid var(--border);margin:10px 0">
     <div class="payrow"><span>Metode bayar</span><select id="inpMethod" style="border:1px solid var(--border);border-radius:10px;padding:9px 10px;font-weight:700;background:#fff"><option>Tunai</option><option>QRIS</option><option>Transfer</option></select></div>
-    <div class="payrow"><span>Referensi (opsional)</span><input id="inpRef" placeholder="No. bukti / nama pengirim" style="width:170px;text-align:left"></div>
-    <div class="payrow"><span>Diskon (%)</span><input id="inpDiskonPersen" type="number" min="0" max="100" step="1" value="${diskonPersen||""}" placeholder="0"></div>
-    <div class="payrow"><span>Potongan (Rp)</span><input id="inpPot" type="text" inputmode="numeric" data-rp="1" value="${diskonRp?fmtRpInput(diskonRp):""}" placeholder="0"></div>
+    <div class="payrow"><span>Diskon (%)</span><input id="inpDiskonPersen" type="number" min="0" max="100" step="1" value="${diskonPersen||0}" placeholder="0"></div>
+    <div class="payrow"><span>Potongan (Rp)</span><input id="inpPot" type="text" inputmode="numeric" data-rp="1" value="${fmtRpInput(diskonRp)}" placeholder="0"></div>
     <div class="payrow"><span>Subtotal</span><span id="paySubtotal"></span></div>
     <div class="payrow" id="diskonRow" style="display:none;color:var(--ok);font-weight:700"><span>Total diskon</span><span id="lblDiskon"></span></div>
     <div class="payrow" id="pembulatanRow" style="display:none;color:var(--muted);font-weight:700"><span>Pembulatan (ke Rp500)</span><span id="lblPembulatan"></span></div>
@@ -1417,6 +1427,7 @@ function renderPay(){
     autosaveCart(); renderCartBar();
   };
   inpP.oninput=upd; inpDP.oninput=upd; inpT.oninput=upd; inpM.onchange=upd;
+  [inpP,inpDP].forEach(i=>i.addEventListener("focus",()=>i.select()));
   document.querySelectorAll(".quickchips button").forEach(b=> b.onclick=()=>{ inpT.value = fmtRpInput(b.dataset.v==="pas" ? payableTotal() : Number(b.dataset.v)); upd(); });
   document.getElementById("btnCheckout").onclick = checkout;
   upd();
@@ -1430,7 +1441,7 @@ function checkout(){
   const info = diskonInfo();
   const bayar = info.bayar;
   const method = document.getElementById("inpMethod")?.value||"Tunai";
-  const referensi = (document.getElementById("inpRef")?.value||"").trim();
+  const referensi = ""; /* v32: kolom Referensi dihapus dari Pembayaran */
   const isTunai = method==="Tunai";
   const tunaiInput = parseRpInput(document.getElementById("inpTunai")?.value);
   if(isTunai && bayar>0 && tunaiInput < bayar) return;
@@ -1446,13 +1457,15 @@ function checkout(){
               diskonPersen:info.persen, diskonPersenRp:info.persenRp, diskonRp:info.potRp,
               namaPembeli:orderMeta.nama||"", catatan:orderMeta.catatan||"",
               tunai, kembali:isTunai?Math.max(0,tunai-bayar):0, method, referensi,
-              sendStatus:"antre", sendError:""};
+              sendStatus:"antre", sendError:"", status:"aktif", rev:1, updatedAt:now.getTime(), deviceId:deviceId()};
   txs.push(tx); saveLS(LS.tx, txs); saveLS(LS.redo, []); saveLS(LS.undoCount, 0);
   products.forEach(p=>{ const c=cart.find(x=>x.id===p.id); if(c && (p.stok??0)>0) p.stok = Math.max(0, +( (p.stok??0) - c.qty ).toFixed(2)); });
   saveLS(LS.prod, products);
+  dropRestorePendingFor(tx.items); /* penjualan baru menggantikan pemulihan undo produk yang sama */
+  addPendingStock(tx); /* v32: jaga pengurangan ini dari tarik Sheet otomatis */
   lastReceipt = tx;
   if(currentOrderId) saveOrders(loadOrders().filter(o=>o.id!==currentOrderId));
-  diskonPersen = 0; diskonRp = 0; cart = []; selectedCart.clear();
+  diskonPersen = 0; diskonRp = 0; diskonDariPesanan = false; cart = []; selectedCart.clear();
   orderMeta = {nama:"",catatan:""}; currentOrderId = null;
   renderGrid(); renderCartBar(); closeAll();
   showReceipt(tx);
@@ -1485,20 +1498,125 @@ function showReceipt(tx){
     </table>
     ${tx.catatan?`<hr><div>Catatan: ${esc(tx.catatan)}</div>`:""}
     <hr>
-    <div class="c">COD/DO: Purwokerto · Cilongok · Ajibarang</div>
     <div class="c bold">Terima kasih! 🐟</div>`;
   const sc=document.querySelector(".success-check");
   if(sc){ sc.classList.remove("play"); void sc.offsetWidth; sc.classList.add("play"); }
+  setReceiptStatus(""); document.getElementById("receiptFallback").classList.remove("on");
   document.getElementById("receiptModal").classList.add("on");
 }
-document.getElementById("btnPrint").onclick = ()=>{ if(!lastReceipt) return; showReceipt(lastReceipt); setTimeout(()=>window.print(),50); };
+function setReceiptStatus(msg, kind){
+  const el=document.getElementById("receiptStatus"); if(!el) return;
+  el.textContent=msg||""; el.className="receipt-status no-print"+(msg?" "+(kind||"err"):"");
+}
+function showPrintFallback(msg){
+  setReceiptStatus(msg||"Dialog cetak tidak bisa dibuka. Bagikan atau simpan gambar struk di bawah ini.");
+  document.getElementById("receiptFallback").classList.add("on");
+}
+/* Dipanggil jembatan native bila PrintManager gagal: jangan diam. */
+window.__dhafiPrintError=function(msg){ showPrintFallback(String(msg||"Cetak gagal.")+" Bagikan atau simpan gambar struk di bawah ini."); };
+window.__dhafiReceiptSaved=function(msg){ setReceiptStatus(String(msg||"Gambar struk tersimpan."),"ok"); };
+function receiptText(tx){
+  const W=32, garis="-".repeat(W);
+  const tengah=t=>{ t=String(t); const pad=Math.max(0,Math.floor((W-t.length)/2)); return " ".repeat(pad)+t; };
+  const kanan=(kiri,kanan)=>{ kiri=String(kiri); kanan=String(kanan);
+    if(kiri.length+1+kanan.length>W) return kiri+"\n"+" ".repeat(Math.max(0,W-kanan.length))+kanan;
+    return kiri+" ".repeat(W-kiri.length-kanan.length)+kanan; };
+  const dt=new Date(tx.ts), L=[];
+  L.push(tengah("DHAFFI FRESH FOOD"),tengah("Seafood Segar & Frozen Food"),
+    tengah("Sambirata, Banyumas"),tengah("WA 0858-7846-3517"),garis);
+  L.push(dt.toLocaleDateString("id-ID",{day:"2-digit",month:"2-digit",year:"numeric"})+" "+
+    dt.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+"  "+tx.no);
+  if(tx.namaPembeli) L.push("Pembeli: "+tx.namaPembeli);
+  L.push(garis);
+  (tx.items||[]).forEach(i=>L.push(kanan(i.nama+" "+i.qty+i.satuan, rp(i.qty*i.harga))));
+  L.push(garis, kanan("Subtotal", rp(tx.subtotal!=null?tx.subtotal:tx.total+(tx.potongan||0))));
+  if(tx.diskonPersen) L.push(kanan("Diskon "+tx.diskonPersen+"%", "-"+rp(tx.diskonPersenRp||0)));
+  if(tx.diskonRp) L.push(kanan("Potongan", "-"+rp(tx.diskonRp)));
+  if(!tx.diskonPersen && !tx.diskonRp && tx.potongan) L.push(kanan("Potongan", "-"+rp(tx.potongan)));
+  if(tx.pembulatan) L.push(kanan("Pembulatan", (tx.pembulatan>0?"+":"-")+rp(Math.abs(tx.pembulatan))));
+  L.push(kanan("TOTAL", rp(tx.total)), kanan(tx.method||"Tunai", rp(tx.tunai)));
+  if((tx.method||"Tunai")==="Tunai") L.push(kanan("Kembali", rp(tx.kembali)));
+  if(tx.catatan) L.push(garis,"Catatan: "+tx.catatan);
+  L.push(garis,tengah("Terima kasih!"));
+  return L.join("\n");
+}
+function receiptPngDataUrl(){
+  const lines=receiptText(lastReceipt).split("\n");
+  const W=576, lh=30, pad=28, cv=document.createElement("canvas");
+  cv.width=W; cv.height=pad*2+lines.length*lh;
+  const c=cv.getContext("2d");
+  c.fillStyle="#fff"; c.fillRect(0,0,cv.width,cv.height);
+  c.fillStyle="#000"; c.font="700 22px 'Courier New',monospace"; c.textBaseline="top";
+  lines.forEach((t,i)=>c.fillText(t,pad,pad+i*lh));
+  return cv.toDataURL("image/png");
+}
+function receiptFileName(){ return "struk-"+String(lastReceipt&&lastReceipt.no||"dhafi")+".png"; }
+async function bagikanStruk(){
+  if(!lastReceipt) return;
+  const teks=receiptText(lastReceipt);
+  try{
+    const dataUrl=receiptPngDataUrl(), b64=dataUrl.split(",")[1];
+    if(navigator.canShare && window.File){
+      const blob=await (await fetch(dataUrl)).blob();
+      const file=new File([blob],receiptFileName(),{type:"image/png"});
+      if(navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:"Struk Dhafi Fresh Food"}); return; }
+    }
+    if(window.DhafiPrint && typeof window.DhafiPrint.shareReceiptImage==="function"
+        && window.DhafiPrint.shareReceiptImage(b64,receiptFileName())) return;
+    if(window.DhafiPrint && typeof window.DhafiPrint.shareReceiptText==="function"
+        && window.DhafiPrint.shareReceiptText(teks)) return;
+    if(navigator.share){ await navigator.share({title:"Struk Dhafi Fresh Food",text:teks}); return; }
+    await navigator.clipboard.writeText(teks);
+    setReceiptStatus("Teks struk tersalin, tempel ke WhatsApp/chat tujuan.","ok");
+  }catch(e){ if(e && e.name==="AbortError") return;
+    showPrintFallback("Bagikan struk gagal: "+(e&&e.message||e)); }
+}
+function simpanGambarStruk(){
+  if(!lastReceipt) return;
+  try{
+    const dataUrl=receiptPngDataUrl(), b64=dataUrl.split(",")[1];
+    if(window.DhafiPrint && typeof window.DhafiPrint.saveReceiptImage==="function"
+        && window.DhafiPrint.saveReceiptImage(b64,receiptFileName())){
+      setReceiptStatus("Menyimpan gambar struk…","ok"); return;
+    }
+    const a=document.createElement("a"); a.href=dataUrl; a.download=receiptFileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setReceiptStatus("Gambar struk diunduh.","ok");
+  }catch(e){ showPrintFallback("Simpan gambar struk gagal: "+(e&&e.message||e)); }
+}
+function cetakStruk(){
+  if(!lastReceipt) return;
+  showReceipt(lastReceipt);
+  setTimeout(()=>{
+    /* window.print() tidak bekerja di WebView APK Android; jembatan
+       native DhafiPrint membuka dialog cetak Android (PrintManager)
+       di UI thread. Bila gagal, native memanggil __dhafiPrintError
+       dan tombol Bagikan/Simpan Gambar muncul (tidak diam).
+       Di web/iOS tidak ada jembatan, pakai window.print() biasa. */
+    const adaJembatan=!!(window.DhafiPrint && typeof window.DhafiPrint.printReceipt==="function");
+    if(adaJembatan){
+      try{
+        if(window.DhafiPrint.printReceipt()){
+          setReceiptStatus("Membuka dialog cetak…","ok"); return;
+        }
+        showPrintFallback("Dialog cetak ditolak aplikasi.");
+      }catch(e){ showPrintFallback("Cetak gagal: "+(e&&e.message||e)); }
+      return;
+    }
+    try{ window.print(); }
+    catch(e){ showPrintFallback("Cetak gagal: "+(e&&e.message||e)); }
+  },80);
+}
+document.getElementById("btnPrint").onclick = cetakStruk;
+document.getElementById("btnShareReceipt").onclick = bagikanStruk;
+document.getElementById("btnSaveReceipt").onclick = simpanGambarStruk;
 
 /* ================= RIWAYAT ================= */
-function todayTx(){ const t=todayKey(); return (loadLS(LS.tx)||[]).filter(x=>todayKey(new Date(x.ts))===t); }
+function todayTx(){ const t=todayKey(); return txAktifSaja(loadLS(LS.tx)||[]).filter(x=>todayKey(new Date(x.ts))===t); }
 function renderHistory(){
   if(!isOwner){ renderHistoryKaryawan(); return; }
   const allTx = loadLS(LS.tx)||[];
-  const list = filterByRange(allTx, laporanFilter);
+  const list = enrichTxModal(filterByRange(allTx, laporanFilter), products);
   const expenses = filterByRange(loadHist(LS.expenses), laporanFilter);
   const heading=document.getElementById("laporanHeading");
   if(heading) heading.textContent = "Laporan " + (laporanFilter==="hari"?"Hari Ini":laporanFilter==="7"?"7 Hari Terakhir":"Semua");
@@ -1543,10 +1661,10 @@ function renderHistory(){
   el.innerHTML = list.length? list.slice().reverse().map(t=>{
     const d=new Date(t.ts);
     return `<div class="tx"><div class="t"><b>${esc(t.no)}</b><small>${d.toLocaleDateString("id-ID",{day:"numeric",month:"short"})} ${d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})} · ${esc(t.method||"Tunai")}${t.namaPembeli?" · "+esc(t.namaPembeli):""} · ${esc(t.items.map(i=>i.nama).join(", "))} · ${esc(sendStatusLabel(t))}</small></div>
-      <div class="amt">${rp(t.total)}</div><button data-reprint="${t.no}">🖨️</button></div>`;
+      <div class="amt">${rp(t.total)}</div><button data-reprint="${t.id}">🖨️</button></div>`;
   }).join("") : `<div class="empty">Belum ada transaksi pada periode ini.</div>`;
   el.querySelectorAll("[data-reprint]").forEach(b=> b.onclick=()=>{
-    lastReceipt = (loadLS(LS.tx)||[]).find(t=>t.no===b.dataset.reprint); showReceipt(lastReceipt);
+    lastReceipt = (loadLS(LS.tx)||[]).find(t=>t.id===b.dataset.reprint); showReceipt(lastReceipt);
   });
 }
 function closingData(){
@@ -1568,10 +1686,10 @@ function renderHistoryKaryawan(){
   el.innerHTML = list.length? list.slice().reverse().map(t=>{
     const d=new Date(t.ts);
     return `<div class="tx"><div class="t"><b>${esc(t.no)}</b><small>${d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})} · ${esc(t.method||"Tunai")}${t.namaPembeli?" · "+esc(t.namaPembeli):""} · ${esc(t.items.map(i=>i.nama+" "+i.qty+i.satuan).join(", "))}</small></div>
-      <div class="amt">${rp(t.total)}</div><button data-reprint="${t.no}">🖨️</button></div>`;
+      <div class="amt">${rp(t.total)}</div><button data-reprint="${t.id}">🖨️</button></div>`;
   }).join("") : `<div class="empty">Belum ada transaksi hari ini.</div>`;
   el.querySelectorAll("[data-reprint]").forEach(b=> b.onclick=()=>{
-    lastReceipt = (loadLS(LS.tx)||[]).find(t=>t.no===b.dataset.reprint); showReceipt(lastReceipt);
+    lastReceipt = (loadLS(LS.tx)||[]).find(t=>t.id===b.dataset.reprint); showReceipt(lastReceipt);
   });
 }
 function closingText(){
@@ -1643,6 +1761,7 @@ document.getElementById("btnSavePrices").onclick = ()=>{
   const st=document.getElementById("saveStatus"); st.className="status ok"; st.textContent="✅ Tersimpan di HP ini. Aman dipakai jualan.";
   setBtnSuccess(document.getElementById("btnSavePrices"),"✅ Tersimpan","💾 Simpan Harga, Modal & Stok");
   renderGrid(); renderHGrid(); renderStok();
+  saveModalToServer(modalSaveItems(products));
 };
 
 /* ================= ATUR: Google Sheets ================= */
@@ -1667,6 +1786,83 @@ renderSyncChip();
    hanya selagi aplikasi terlihat. Tidak ada polling latar belakang.
    Keranjang/pesanan berjalan tidak disentuh; modal lokal dipertahankan.
    Offline/gagal saat otomatis: diam, data terakhir tetap dipakai. */
+
+/* v32: pending pengurangan stok (lihat applyPendingStock) */
+function loadPendingStock(){ const v=loadLS(LS.stockPending); return Array.isArray(v)?v:[]; }
+function savePendingStock(list){ saveLS(LS.stockPending, list||[]); }
+function addPendingStock(tx){
+  const items=(tx.items||[]).filter(i=>!i.dadakan).map(i=>{
+    const p=products.find(x=>x.nama===i.nama && x.satuan===i.satuan);
+    return {nama:i.nama, satuan:i.satuan, qty:Number(i.qty)||0,
+            target:p?Math.max(0,Number(p.stok)||0):null};
+  }).filter(i=>i.qty>0);
+  if(!items.length) return;
+  const list=loadPendingStock().filter(e=>e.id!==tx.id);
+  list.push({id:tx.id, ts:tx.ts||Date.now(),
+             confirmedAt:tx.sendStatus==="terkirim"?Date.now():null, items});
+  savePendingStock(list);
+}
+function removePendingStock(txId){ savePendingStock(loadPendingStock().filter(e=>e.id!==txId)); }
+function addRestorePendingStock(tx){
+  /* Undo: stok lokal kembali, tetapi Sheet bisa sudah berkurang oleh
+     write-back. Catat pemulihan agar tarik Sheet otomatis tidak
+     menurunkan stok lagi (penyebab undo terasa tidak berfungsi). */
+  const items=(tx.items||[]).filter(i=>!i.dadakan).map(i=>{
+    const p=products.find(x=>x.nama===i.nama && x.satuan===i.satuan);
+    return {nama:i.nama, satuan:i.satuan, qty:Number(i.qty)||0,
+            target:p?Math.max(0,Number(p.stok)||0):null};
+  }).filter(i=>i.qty>0);
+  if(!items.length) return;
+  const rid=tx.id+":restore";
+  const list=loadPendingStock().filter(e=>e.id!==rid);
+  list.push({id:rid, kind:"restore", ts:Date.now(), confirmedAt:null, items});
+  savePendingStock(list);
+}
+function removeRestorePendingStock(txId){
+  savePendingStock(loadPendingStock().filter(e=>e.id!==txId+":restore"));
+}
+function dropRestorePendingFor(items){
+  const keys=new Set((items||[]).filter(i=>!i.dadakan).map(i=>i.nama+"|"+i.satuan));
+  if(!keys.size) return;
+  const list=loadPendingStock().map(e=>{
+    if(e.kind!=="restore") return e;
+    return {...e, items:(e.items||[]).filter(it=>!keys.has(it.nama+"|"+it.satuan))};
+  }).filter(e=>e.items && e.items.length);
+  savePendingStock(list);
+}
+function confirmPendingStock(txId){
+  const list=loadPendingStock();
+  let changed=false;
+  list.forEach(e=>{
+    if(e.id!==txId) return;
+    if(!e.confirmedAt){ e.confirmedAt=Date.now(); changed=true; }
+    (e.items||[]).forEach(it=>{
+      if(it.target==null){
+        const p=products.find(x=>x.nama===it.nama && x.satuan===it.satuan);
+        if(p){ it.target=Math.max(0,Number(p.stok)||0); changed=true; }
+      }
+    });
+  });
+  if(changed) savePendingStock(list);
+}
+function ensurePendingFromQueue(){
+  /* migrasi: transaksi antre dari versi lama (mis. iOS) belum punya
+     pending; buat dari antrean agar stoknya tidak balik lagi */
+  const list=loadPendingStock();
+  const ids=new Set(list.map(e=>e.id));
+  let changed=false;
+  loadQueue().forEach(raw=>{
+    const entry=normalizeQueueEntry(raw); if(!entry || entry.kind==="void") return;
+    const tx=entry.tx;
+    if(ids.has(tx.id)) return;
+    const items=(tx.items||[]).filter(i=>!i.dadakan)
+      .map(i=>({nama:i.nama,satuan:i.satuan,qty:Number(i.qty)||0,target:null}))
+      .filter(i=>i.qty>0);
+    if(items.length){ list.push({id:tx.id, ts:tx.ts||Date.now(), confirmedAt:null, items}); changed=true; }
+  });
+  if(changed) savePendingStock(list);
+  return list;
+}
 let pullInFlight=false, lastAutoPullAt=0;
 async function pullSheet(auto, force){
   if(pullInFlight) return false;
@@ -1741,7 +1937,15 @@ async function pullSheetInner(auto){
     if(!rows.length) throw new Error("Sheet kosong.");
     const seen=new Set(); rows.forEach(r=>{ const k=r.nama+"|"+r.satuan; if(seen.has(k)) throw new Error("Produk dobel di Sheet: "+r.nama+" ("+r.satuan+")"); seen.add(k); });
     rows.forEach(r=>{ const old=products.find(p=>p.nama===r.nama && p.satuan===r.satuan); r.modal=(old && old.modal!=null)?old.modal:null; });
+    if(isOwner && modalRowsCache.length){
+      const applied=applyModalRows(rows, modalRowsCache, true);
+      rows.splice(0, rows.length, ...applied.products);
+    }
     perbaikiKategori(rows);
+    /* v32: jangan timpa pengurangan stok yang belum terkonfirmasi Sheet */
+    const pendingApplied=applyPendingStock(rows, ensurePendingFromQueue(), Date.now());
+    rows.splice(0, rows.length, ...pendingApplied.rows);
+    savePendingStock(pendingApplied.pending);
     const sig=list=>JSON.stringify(list.map(p=>[p.nama,p.satuan,p.kategori,p.harga,p.stok,p.modal==null?null:p.modal]));
     if(sig(rows)===sig(products)){
       saveLS(LS.sync,{status:"ok",at:Date.now(),count:rows.length}); renderSyncChip();
@@ -1770,15 +1974,16 @@ function stopAutoPull(){ if(autoPullTimer){ clearInterval(autoPullTimer); autoPu
 function startAutoPull(){
   stopAutoPull();
   if(document.visibilityState!=="visible") return;
-  autoPullTimer=setInterval(()=>{ if(document.visibilityState==="visible") pullSheet(true); },AUTO_PULL_MS);
+  autoPullTimer=setInterval(()=>{ if(document.visibilityState==="visible"){ pullSheet(true); pullTransactions(true); } },AUTO_PULL_MS);
 }
 document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="visible"){ pullSheet(true); startAutoPull(); }
+  if(document.visibilityState==="visible"){ pullSheet(true); pullTransactions(true); startAutoPull(); }
   else stopAutoPull();
 });
-window.addEventListener("focus",()=>pullSheet(true));
-window.addEventListener("online",()=>pullSheet(true));
+window.addEventListener("focus",()=>{ pullSheet(true); pullTransactions(true); });
+window.addEventListener("online",()=>{ pullSheet(true); pullTransactions(true); });
 pullSheet(true);   /* tarik saat aplikasi dibuka */
+/* pullTransactions dipanggil di init (fungsi didefinisikan di bawah) */
 startAutoPull();
 
 function sendStatusLabel(t){
@@ -1800,28 +2005,45 @@ function renderQueueStatus(){
   else if(q.length){ el.className="status err"; el.textContent="⏳ "+q.length+" transaksi antre/gagal kirim. Tekan Kirim Ulang setelah online."; }
   else { el.className="status ok"; el.textContent="✅ Tidak ada antrean transaksi."; }
 }
-function enqueueTx(tx){
-  const q=loadQueue(); if(!q.some(x=>x.id===tx.id)) q.push(tx); saveQueue(q);
+function deviceId(){
+  let d=loadLS(LS.device);
+  if(!d){ d="dev-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8); saveLS(LS.device,d); }
+  return d;
+}
+function enqueueTx(tx, kind){
+  kind=kind||"sale";
+  const q=loadQueue().map(normalizeQueueEntry).filter(Boolean)
+    .filter(e=>!(e.kind===kind && e.tx.id===tx.id));
+  q.push({kind, tx:{...tx}}); saveQueue(q);
   processQueue();
-fetchCentralPin();
+  fetchCentralPin();
 }
 let queueBusy=false;
 async function processQueue(){
   if(queueBusy) return; queueBusy=true;
   try{
-    let q=loadQueue();
-    for(const tx of [...q]){
-      const res=await sendTxToSheet(tx);
-      if(res.ok){ q=q.filter(x=>x.id!==tx.id); saveQueue(q); markTxSend(tx.id,"terkirim",""); }
-      else { markTxSend(tx.id, res.configured?"gagal":"antre", res.error||""); break; }
+    let q=loadQueue().map(normalizeQueueEntry).filter(Boolean); saveQueue(q);
+    let anyOk=false;
+    for(const entry of [...q]){
+      const res=await sendEventToSheet(entry);
+      if(res.ok){
+        anyOk=true;
+        q=q.filter(x=>!(x.kind===entry.kind && x.tx.id===entry.tx.id)); saveQueue(q);
+        markTxSend(entry.tx.id,"terkirim","");
+        if(entry.kind!=="void") confirmPendingStock(entry.tx.id);
+      }else{ markTxSend(entry.tx.id, res.configured?"gagal":"antre", res.error||""); break; }
     }
+    if(anyOk){ pullSheet(true,true); pullTransactions(true,true); }
   }finally{ queueBusy=false; renderQueueStatus(); renderHistory(); }
 }
-async function sendTxToSheet(tx){
+async function sendEventToSheet(entry){
   const c=Object.assign({},cfg,loadLS(LS.cfg)||{});
   if(!c.scriptUrl || !c.scriptToken) return {ok:false,configured:false,error:"URL/token Apps Script belum diatur"};
   try{
-    const payload={...tx, items:(tx.items||[]).map(i=>{ const {modal, ...rest}=i; return rest; }), token:c.scriptToken, appVersion:APP_VERSION};
+    const tx=entry.tx;
+    const payload={...tx, action:entry.kind,
+      items:(tx.items||[]).map(i=>{ const {modal, ...rest}=i; return rest; }),
+      token:c.scriptToken, appVersion:APP_VERSION};
     const resp=await fetch(c.scriptUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
     const text=await resp.text();
     let data=null; try{ data=JSON.parse(text); }catch(e){}
@@ -1829,6 +2051,128 @@ async function sendTxToSheet(tx){
     return {ok:false,configured:true,error:(data&&(data.message||data.error))||("Respons server tidak terkonfirmasi (HTTP "+resp.status+")")};
   }catch(e){ return {ok:false,configured:true,error:"Jaringan/server: "+e.message}; }
 }
+/* v35: tarik transaksi bersama dari server (31 hari terakhir).
+   Jalan otomatis bersama tarik Sheet; gagal/offline diam memakai data
+   lokal terakhir. Token hanya dari konfigurasi perangkat ini (diatur
+   Owner sekali), tidak ada di kode/versi.json. */
+let txPullInFlight=false, lastTxPullAt=0;
+function renderTxSyncStatus(){
+  const el=document.getElementById("txSyncStatus"); if(!el) return;
+  const st=loadLS(LS.txSync)||{}; const c=loadLS(LS.cfg)||cfg;
+  if(!c.scriptUrl || !c.scriptToken){ el.className="status err"; el.textContent="⚠️ Sinkron antar-HP belum aktif: URL/token Apps Script belum diatur di perangkat ini (Mode Owner)."; }
+  else if(st.status==="ok" && st.at){ el.className="status ok"; el.textContent="✅ Transaksi sinkron antar-HP terakhir "+new Date(st.at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+"."; }
+  else if(st.status==="err"){ el.className="status err"; el.textContent="❌ Sinkron transaksi gagal: "+(st.error||"")+" — perbarui Apps Script ke template v4 lalu deploy ulang."; }
+  else { el.className="status"; el.textContent="⏳ Sinkron transaksi antar-HP belum pernah jalan di perangkat ini."; }
+}
+async function pullTransactions(auto, force){
+  if(txPullInFlight) return false;
+  if(auto && !force){
+    if(!navigator.onLine) return false;
+    if(Date.now()-lastTxPullAt<60000) return false;
+  }
+  const c=Object.assign({},cfg,loadLS(LS.cfg)||{});
+  if(!c.scriptUrl || !c.scriptToken){ renderTxSyncStatus(); return false; }
+  txPullInFlight=true; lastTxPullAt=Date.now();
+  try{
+    const resp=await fetch(c.scriptUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({action:"list", token:c.scriptToken, since:Date.now()-31*86400000, appVersion:APP_VERSION})});
+    const data=await resp.json().catch(()=>null);
+    if(!data || !data.ok || !Array.isArray(data.transactions))
+      throw new Error((data&&(data.message||data.error))||"Server belum mendukung sinkron transaksi (perbarui Apps Script v4)");
+    const merged=mergeServerTx(loadLS(LS.tx)||[], data.transactions);
+    saveLS(LS.tx, merged.list);
+    /* status berubah dari perangkat lain: jaga stok lokal dari tarik Sheet */
+    merged.changes.forEach(ch=>{
+      if(ch.from==="aktif" && ch.to==="batal"){ removePendingStock(ch.id); addRestorePendingStock(ch.tx); }
+      if(ch.from==="batal" && ch.to==="aktif"){ removeRestorePendingStock(ch.id); }
+    });
+    saveLS(LS.txSync,{status:"ok",at:Date.now(),count:data.transactions.length});
+    renderTxSyncStatus(); renderHistory(); renderUndoRedo();
+    if(merged.changes.length) pullSheet(true,true);
+    if(isOwner) pullModal(true);
+    return true;
+  }catch(e){
+    saveLS(LS.txSync,{status:"err",at:Date.now(),error:e.message});
+    renderTxSyncStatus();
+    return false;
+  }finally{ txPullInFlight=false; }
+}
+
+/* ===== v36: sinkron modal privat (Owner saja) =====
+   Modal TIDAK ada di Sheet Produk publik, versi.json, kode, atau payload
+   transaksi. Jalurnya hanya aksi modal_list/modal_save bertoken ke tab
+   privat "Modal" di spreadsheet transaksi privat (Apps Script v4).
+   Tarik hanya saat Mode Owner; Karyawan tidak pernah menarik/menampilkan. */
+let modalRowsCache=[];
+let modalPullInFlight=false, lastModalPullAt=0;
+function renderModalSyncStatus(){
+  const el=document.getElementById("modalSyncStatus"); if(!el) return;
+  if(!isOwner){ el.textContent=""; el.className="status"; return; }
+  const st=loadLS(LS.modalSync)||{}; const c=loadLS(LS.cfg)||cfg;
+  if(!c.scriptUrl || !c.scriptToken){ el.className="status err"; el.textContent="⚠️ Modal belum sinkron: URL/token Apps Script belum diatur."; }
+  else if(st.status==="ok" && st.at){ el.className="status ok"; el.textContent="✅ Modal sinkron terakhir "+new Date(st.at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+"."; }
+  else if(st.status==="err"){ el.className="status err"; el.textContent="❌ Sinkron modal gagal: "+(st.error||"")+" — perbarui Apps Script ke template v4 lalu deploy ulang."; }
+  else { el.className="status"; el.textContent="⏳ Modal belum pernah disinkronkan di perangkat ini."; }
+}
+async function modalServerCall(payload){
+  const c=Object.assign({},cfg,loadLS(LS.cfg)||{});
+  if(!c.scriptUrl || !c.scriptToken) return {ok:false, configured:false, error:"URL/token Apps Script belum diatur"};
+  try{
+    const resp=await fetch(c.scriptUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({...payload, token:c.scriptToken, appVersion:APP_VERSION})});
+    const data=await resp.json().catch(()=>null);
+    if(data && data.ok) return {ok:true, data};
+    return {ok:false, configured:true, error:(data&&(data.message||data.error))||("Respons server tidak terkonfirmasi (HTTP "+resp.status+")")};
+  }catch(e){ return {ok:false, configured:true, error:"Jaringan/server: "+e.message}; }
+}
+async function pullModal(auto, force){
+  if(!isOwner) return false; /* Karyawan: jangan pernah tarik modal */
+  if(modalPullInFlight) return false;
+  if(auto && !force){
+    if(!navigator.onLine) return false;
+    if(Date.now()-lastModalPullAt<60000) return false;
+  }
+  modalPullInFlight=true; lastModalPullAt=Date.now();
+  try{
+    const r=await modalServerCall({action:"modal_list"});
+    if(!r.ok || !Array.isArray(r.data.modal))
+      throw new Error(r.error||"Server belum mendukung sinkron modal (perbarui Apps Script v4)");
+    modalRowsCache=normalizeModalRows(r.data.modal);
+    const applied=applyModalRows(products, modalRowsCache, true);
+    if(applied.changed){ products=applied.products; saveLS(LS.prod, products); }
+    saveLS(LS.modalSync,{status:"ok",at:Date.now(),count:modalRowsCache.length});
+    renderModalSyncStatus(); renderHGrid(); renderStok(); renderHistory();
+    return true;
+  }catch(e){
+    saveLS(LS.modalSync,{status:"err",at:Date.now(),error:e.message});
+    renderModalSyncStatus();
+    return false;
+  }finally{ modalPullInFlight=false; }
+}
+async function saveModalToServer(items){
+  if(!isOwner) return false;
+  const rows=normalizeModalRows(items);
+  if(!rows.length) return false;
+  const r=await modalServerCall({action:"modal_save", items:rows});
+  if(r.ok){
+    const map=new Map(modalRowsCache.map(x=>[modalKey(x.nama,x.satuan),x]));
+    rows.forEach(x=>map.set(modalKey(x.nama,x.satuan),x));
+    modalRowsCache=[...map.values()];
+    saveLS(LS.modalSync,{status:"ok",at:Date.now(),count:modalRowsCache.length});
+  }else{
+    saveLS(LS.modalSync,{status:"err",at:Date.now(),error:r.error||"gagal menyimpan modal"});
+  }
+  renderModalSyncStatus();
+  return r.ok;
+}
+const btnSyncModalEl=document.getElementById("btnSyncModal");
+if(btnSyncModalEl) btnSyncModalEl.onclick=async ()=>{
+  if(!isOwner) return;
+  setBtnLoading(btnSyncModalEl,"Menyinkronkan modal…");
+  const ok=await pullModal(false,true);
+  if(ok) setBtnSuccess(btnSyncModalEl,"✅ Modal sinkron","🔄 Sinkronkan Modal");
+  else restoreBtn(btnSyncModalEl,"🔄 Sinkronkan Modal");
+};
 document.getElementById("btnRetryQueue").onclick=async ()=>{
   if(!isOwner) return;
   const b=document.getElementById("btnRetryQueue");
@@ -1839,6 +2183,8 @@ document.getElementById("btnRetryQueue").onclick=async ()=>{
   else restoreBtn(b,"🔁 Kirim Ulang Antrean Transaksi");
 };
 window.addEventListener("online",()=>processQueue());
+const btnSyncTxEl=document.getElementById("btnSyncTx");
+if(btnSyncTxEl) btnSyncTxEl.onclick=async ()=>{ if(!isOwner) return; await processQueue(); await pullTransactions(false,true); await pullModal(false,true); renderTxSyncStatus(); };
 
 
 /* ================= v23: LOGIKA MURNI (bisa diuji di Node) ================= */
@@ -1885,6 +2231,7 @@ function dadakanItem(nama, satuan, harga, qty, modal){
     modal:(modal==null||modal==="")?null:Math.max(0,Number(modal)||0), dadakan:true};
 }
 function filterByRange(items, range, nowTs){
+  items=(items||[]).filter(x=>txStatus(x)==="aktif");
   const now = nowTs || Date.now();
   const d = new Date(now); const startToday = new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
   if(range==="hari") return (items||[]).filter(x=>x.ts>=startToday);
@@ -1893,7 +2240,7 @@ function filterByRange(items, range, nowTs){
 }
 function hitungLaba(txs){
   let omzet=0, laba=0, unknownItems=0, knownItems=0;
-  (txs||[]).forEach(t=>{
+  txAktifSaja(txs).forEach(t=>{
     omzet += Number(t.total)||0;
     const sub = Number(t.subtotal)||cartItemsTotal(t.items);
     let knownSub=0, margin=0;
@@ -1909,7 +2256,7 @@ function hitungLaba(txs){
 }
 function produkTerlaris(txs){
   const map={};
-  (txs||[]).forEach(t=>(t.items||[]).forEach(i=>{
+  txAktifSaja(txs).forEach(t=>(t.items||[]).forEach(i=>{
     const k=i.nama+"|"+i.satuan;
     if(!map[k]) map[k]={nama:i.nama,satuan:i.satuan,qty:0,omzet:0};
     map[k].qty=+(map[k].qty+i.qty).toFixed(2); map[k].omzet+=i.qty*i.harga;
@@ -1918,7 +2265,7 @@ function produkTerlaris(txs){
 }
 function rincianMetode(txs){
   const map={};
-  (txs||[]).forEach(t=>{
+  txAktifSaja(txs).forEach(t=>{
     const m=t.method||"Tunai";
     if(!map[m]) map[m]={method:m,count:0,total:0};
     map[m].count++; map[m].total+=Number(t.total)||0;
@@ -2156,6 +2503,154 @@ function tabPillState(names, current){
   const idx=(names||[]).indexOf(current);
   return idx<0 ? {index:0, active:"none", visible:false} : {index:idx, active:String(idx), visible:true};
 }
+
+/* ===== v32: pengurangan stok belum terkonfirmasi Sheet (pure) =====
+   Penyebab bug iOS: checkout mengurangi stok lokal, lalu tarik Sheet
+   otomatis (buka/fokus/5 menit/refresh) menimpa products dengan stok
+   Sheet lama karena write-back belum terkonfirmasi (mis. URL/token
+   Apps Script belum diatur di browser iOS, transaksi masih antre).
+   Perbaikan: tiap checkout dicatat sebagai pending; sesudah tarik
+   Sheet, pending diterapkan lagi di atas baris Sheet. Pending baru
+   dilepas bila write-back terkonfirmasi DAN Sheet sudah mencerminkan
+   pengurangannya (stok Sheet <= target), atau 15 menit sesudah
+   terkonfirmasi (server sudah mengurangi Produk sebelum membalas;
+   sesudah itu Sheet yang berwenang, mis. restock manual). */
+const PENDING_CONFIRMED_TTL_MS = 15*60*1000;
+function applyPendingStock(rows, pending, nowTs){
+  const now = nowTs || Date.now();
+  const out = (rows||[]).map(r=>({...r}));
+  const keep = [];
+  const eps = 1e-9;
+  [...(pending||[])].sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(entry=>{
+    if(!entry || !Array.isArray(entry.items) || !entry.items.length) return;
+    if(entry.kind!=="restore" && entry.confirmedAt && now-entry.confirmedAt>PENDING_CONFIRMED_TTL_MS) return;
+    let allDone = true;
+    entry.items.forEach(it=>{
+      const qty = Number(it.qty)||0;
+      if(qty<=0) return;
+      const row = out.find(r=>r.nama===it.nama && r.satuan===it.satuan);
+      if(!row){ if(!entry.confirmedAt) allDone=false; return; }
+      const stok = Number(row.stok)||0;
+      if(entry.kind==="restore"){
+        /* pemulihan undo: naikkan kembali sebesar qty, kecuali Sheet
+           sudah mencerminkan stok sesudah undo (stok >= target) */
+        if(it.target!=null && stok >= Number(it.target)-eps){
+          /* sudah pulih di Sheet, pemulihan selesai */
+        }else{
+          row.stok = Math.max(0, +(stok+qty).toFixed(2));
+          if(it.target!=null && row.stok > Number(it.target)) row.stok = Math.max(0, +Number(it.target).toFixed(2));
+          allDone = false;
+        }
+      }else if(!entry.confirmedAt){
+        /* belum terkonfirmasi: Sheet belum tentu berkurang, kurangi penuh */
+        row.stok = Math.max(0, +(stok-qty).toFixed(2));
+        allDone = false;
+      }else if(it.target==null){
+        /* terkonfirmasi tanpa target: server sudah mengurangi, jangan dobel */
+      }else if(stok <= Number(it.target)+eps){
+        /* Sheet sudah mencerminkan pengurangan */
+      }else if(stok <= Number(it.target)+qty+eps){
+        /* snapshot Sheet masih basi (sebelum penjualan): turunkan ke target */
+        row.stok = Math.max(0, +Number(it.target).toFixed(2));
+        allDone = false;
+      }else{
+        /* stok Sheet jauh di atas target: ada restock/koreksi sesudah
+           penjualan terkonfirmasi, Sheet yang berwenang */
+      }
+    });
+    if(!allDone) keep.push(entry);
+  });
+  return {rows:out, pending:keep};
+}
+
+/* ===== v35: sinkronisasi transaksi antar-perangkat (pure) =====
+   Server Apps Script transaksi privat adalah sumber bersama: sale/void/
+   restore/list bertoken. Payload transaksi TIDAK memuat modal; modal
+   hanya lewat aksi modal_list/modal_save ke tab privat "Modal". Transaksi
+   batal tidak dihitung omzet/laba/closing di perangkat mana pun. */
+function txStatus(t){ return (t && t.status==="batal") ? "batal" : "aktif"; }
+function txAktifSaja(list){ return (list||[]).filter(t=>txStatus(t)==="aktif"); }
+function normalizeQueueEntry(e){
+  if(!e) return null;
+  if(e.kind && e.tx) return {kind:e.kind, tx:e.tx};
+  if(e.id) return {kind:"sale", tx:e};
+  return null;
+}
+function mergeServerTx(local, server){
+  const map=new Map(); const changes=[];
+  (local||[]).forEach(t=>{ if(t && t.id) map.set(t.id, {...t}); });
+  (server||[]).forEach(srv=>{
+    if(!srv || !srv.id) return;
+    const ex=map.get(srv.id);
+    const srvTx={...srv, status:txStatus(srv), rev:Number(srv.rev)||1, sendStatus:"terkirim", sendError:""};
+    if(!ex){ srvTx.items=(srvTx.items||[]).map(it=>({...it, modal:(it.modal==null?null:it.modal)})); map.set(srv.id, srvTx); changes.push({id:srv.id, from:null, to:srvTx.status, tx:srvTx}); return; }
+    if((Number(ex.rev)||1) > srvTx.rev) return;
+    const from=txStatus(ex);
+    srvTx.items=(srvTx.items||[]).map((it,i)=>({...it,
+      modal:(ex.items && ex.items[i] && ex.items[i].modal!=null) ? ex.items[i].modal : (it.modal==null?null:it.modal)}));
+    map.set(srv.id, srvTx);
+    if(from!==srvTx.status) changes.push({id:srv.id, from, to:srvTx.status, tx:srvTx});
+  });
+  const list=[...map.values()].sort((a,b)=>(a.ts||0)-(b.ts||0));
+  return {list, changes};
+}
+function modalKey(nama, satuan){
+  const base=String(nama||"").replace(/\s*\(per (kg|ekor)\)\s*$/i,"").trim().toLowerCase();
+  return base+"|"+String(satuan||"").trim().toLowerCase();
+}
+function normalizeModalRows(rows){
+  const out=[]; const seen=new Set();
+  (rows||[]).forEach(r=>{
+    if(!r) return;
+    const nama=String(r.nama||"").trim(), satuan=String(r.satuan||"").trim();
+    if(!nama || !satuan) return;
+    const k=modalKey(nama,satuan); if(seen.has(k)) return; seen.add(k);
+    let modal=null;
+    if(r.modal!=null && r.modal!==""){
+      const n=Number(r.modal);
+      if(!Number.isFinite(n) || n<0) return;
+      modal=Math.round(n);
+    }
+    out.push({nama, satuan, modal});
+  });
+  return out;
+}
+/* Modal hanya diterapkan di Mode Owner; Karyawan tidak pernah menarik/
+   menampilkan modal dari server privat. */
+function applyModalRows(prods, rows, owner){
+  const list=(prods||[]).map(p=>({...p}));
+  if(!owner) return {products:list, changed:0};
+  const map=new Map(normalizeModalRows(rows).map(r=>[modalKey(r.nama,r.satuan), r.modal]));
+  let changed=0;
+  list.forEach(p=>{
+    const k=modalKey(p.nama,p.satuan);
+    if(map.has(k) && (p.modal==null?null:p.modal)!==map.get(k)){ p.modal=map.get(k); changed++; }
+  });
+  return {products:list, changed};
+}
+function modalSaveItems(prods){
+  return normalizeModalRows((prods||[]).map(p=>({nama:p.nama, satuan:p.satuan, modal:(p.modal==null?null:p.modal)})));
+}
+function enrichTxModal(txs, prods){
+  const map=new Map((prods||[]).filter(p=>p.modal!=null).map(p=>[modalKey(p.nama,p.satuan), p.modal]));
+  return (txs||[]).map(t=>({...t, items:(t.items||[]).map(i=>{
+    if(i.modal!=null) return i;
+    const k=modalKey(i.nama,i.satuan);
+    return {...i, modal:map.has(k)?map.get(k):null};
+  })}));
+}
+/* index.html yang di-push harus HTML utuh versi yang sedang berjalan. */
+function validateOwnIndex(text, code){
+  const t=String(text||"");
+  return t.length>100000
+    && /^<!DOCTYPE html>/i.test(t.trimStart())
+    && /<\/html>\s*$/i.test(t)
+    && parseIndexVersionCode(t)===Number(code);
+}
+function assembleIndexChunks(chunks, expectedLength){
+  const t=(chunks||[]).join("");
+  return (expectedLength>0 && t.length!==expectedLength) ? null : t;
+}
 /*PURE-END*/
 
 /* ================= v23+v29: PERAN & PIN OWNER TERPUSAT =================
@@ -2224,11 +2719,11 @@ function switchTab(name){
 function renderCentralPinInfo(){
   const el=document.getElementById("centralPinInfo"); if(!el) return;
   el.innerHTML = (centralPinRecord()
-    ? "✅ <b>PIN terpusat aktif.</b> Satu PIN yang sama untuk semua HP. Hash-nya ada di versi.json GitHub Pages; karyawan tidak bisa membuat/mengubah PIN. Ganti PIN hanya dengan PIN lama, lalu push versi.json baru ke GitHub dari aplikasi."
-    : "⚠️ <b>PIN terpusat belum terpasang.</b> Masuk Mode Owner di HP Owner, tekan <b>PIN Terpusat</b>, lalu push isi versi.json yang dibuat aplikasi ke GitHub dari aplikasi. HP baru/karyawan tidak bisa membuat PIN sendiri.")
+    ? "✅ <b>PIN terpusat aktif</b>"
+    : "⚠️ <b>PIN terpusat belum aktif</b>")
     + (effectiveOtpUrl()
-      ? "<br>✅ <b>OTP pemulihan aktif.</b> Lupa PIN: kode OTP dibuat &amp; diverifikasi server Apps Script Owner, dikirim ke email Owner."
-      : "<br>⚠️ <b>OTP pemulihan belum aktif.</b> Tekan <b>OTP Pemulihan Lupa PIN</b> untuk memasang alamat server Apps Script Owner.");
+      ? "<br>✅ <b>OTP pemulihan aktif</b>"
+      : "<br>⚠️ <b>OTP pemulihan belum aktif</b>");
 }
 function applyRole(){
   document.body.classList.toggle("is-owner",isOwner);
@@ -2251,7 +2746,8 @@ function applyRole(){
   }
   renderStok();
   renderHistory();
-  if(isOwner) renderHGrid();
+  if(isOwner){ renderHGrid(); renderModalSyncStatus(); pullModal(true,true); }
+  else renderModalSyncStatus();
   const btns=[...document.querySelectorAll(".tabs button")].filter(b=>b.style.display!=="none");
   const cur=document.querySelector(".tabs button.on");
   const pill=tabPillState(btns.map(b=>b.dataset.tab), cur?cur.dataset.tab:"atur");
@@ -2262,6 +2758,7 @@ function applyRole(){
 }
 function lockOwner(){
   isOwner=false;
+  modalRowsCache=[];
   applyRole();
   switchTab("kasir");
   closeAll();
@@ -2666,6 +3163,7 @@ function openStockIn(){
       oleh:isOwner?"owner":"karyawan"};
     const hist=loadHist(LS.stockIn); hist.push(rec); saveLS(LS.stockIn,hist);
     saveLS(LS.prod,products);
+    if(isOwner && hb>0) saveModalToServer([{nama:p.nama, satuan:p.satuan, modal:hb}]);
     closeAll(); renderGrid(); renderStok(); if(isOwner) renderHGrid();
     const st2=document.querySelector("#siStatus");
     if(st2){ st2.className="status ok"; st2.textContent="✅ Stock in tercatat: "+p.nama+" +"+qty+" "+p.satuan+(isOwner?", harga jual "+rp(p.harga)+"/"+p.satuan:"")+"."; }
@@ -2740,8 +3238,7 @@ function restoreCart(){
     return {...c,harga:p.harga,modal:(p.modal==null?null:p.modal),qty:Math.min(Number(c.qty),p.stok??0)};
   }).filter(c=>c && c.qty>0);
   orderMeta={nama:saved.nama||"",catatan:saved.catatan||""};
-  diskonPersen=Number(saved.diskonPersen)||0;
-  diskonRp=Number(saved.diskonRp)||0;
+  diskonPersen=0; diskonRp=0; diskonDariPesanan=false; /* v32: sisa diskon tidak dibawa */
   currentOrderId=saved.currentOrderId||null;
 }
 function snapshotOrder(nama){
@@ -2773,6 +3270,7 @@ function openOrder(id){
   orderMeta={nama:target.nama||"",catatan:target.catatan||""};
   diskonPersen=Number(target.diskonPersen)||0;
   diskonRp=Number(target.diskonRp)||0;
+  diskonDariPesanan = !!(diskonPersen||diskonRp);
   currentOrderId=target.id;
   selectedCart.clear();
   renderGrid(); renderCartBar(); closeAll();
@@ -2866,59 +3364,102 @@ function txStockDelta(tx, sign){
     if(p) p.stok=Math.max(0,+(((Number(p.stok)||0)+sign*(Number(i.qty)||0))).toFixed(2));
   });
 }
+let undoRedoArm=null; /* {kind:"undo"|"redo", id, until} konfirmasi dua ketuk di dalam aplikasi */
+function undoRedoArmed(kind,id){
+  return !!(undoRedoArm && undoRedoArm.kind===kind && undoRedoArm.id===id && Date.now()<undoRedoArm.until);
+}
 function renderUndoRedo(){
-  const txs=loadLS(LS.tx)||[], redo=loadRedo(), uc=undoCount();
+  const txs=txAktifSaja(loadLS(LS.tx)||[]), redo=loadRedo(), uc=undoCount();
   const bu=document.getElementById("btnUndoTx"), br=document.getElementById("btnRedoTx");
   if(bu){
     bu.disabled=!txs.length || !undoAllowed(uc);
+    const last=txs[txs.length-1];
     bu.textContent=!undoAllowed(uc) ? "↩️ Undo (maks 3 tercapai)"
-      : txs.length ? ("↩️ Undo "+txs[txs.length-1].no+" ("+uc+"/"+UNDO_MAX+")") : "↩️ Undo Transaksi";
+      : last ? (undoRedoArmed("undo",last.id)
+          ? ("⚠️ Ketuk lagi untuk Undo "+last.no)
+          : ("↩️ Undo "+last.no+" ("+uc+"/"+UNDO_MAX+")"))
+      : "↩️ Undo Transaksi";
   }
   if(br){
     br.disabled=!redoAllowed(redo);
-    br.textContent=redo.length?("↪️ Redo "+redo[redo.length-1].no+" ("+redo.length+"/"+UNDO_MAX+")"):"↪️ Redo Transaksi";
+    const last=redo[redo.length-1];
+    br.textContent=last ? (undoRedoArmed("redo",last.id)
+        ? ("⚠️ Ketuk lagi untuk Redo "+last.no)
+        : ("↪️ Redo "+last.no+" ("+redo.length+"/"+UNDO_MAX+")"))
+      : "↪️ Redo Transaksi";
   }
 }
 function afterUndoRedo(msg){
+  undoRedoArm=null;
   saveLS(LS.prod,products);
   renderGrid(); renderCartBar(); renderStok(); renderHistory(); renderUndoRedo();
   if(isOwner) renderHGrid();
   const st=document.getElementById("undoStatus");
   if(st){ st.className="status ok"; st.textContent=msg; }
 }
+function undoRedoStatusErr(msg){
+  const st=document.getElementById("undoStatus");
+  if(st){ st.className="status err"; st.textContent=msg; }
+}
 function undoTx(){
-  if(!isOwner) return;
-  const txs=loadLS(LS.tx)||[];
-  if(!txs.length) return;
-  if(!undoAllowed(undoCount())){
-    const st=document.getElementById("undoStatus");
-    if(st){ st.className="status err"; st.textContent="Undo maksimal 3 transaksi. Redo atau buat transaksi baru untuk mengosongkan hitungan."; }
-    renderUndoRedo(); return;
-  }
-  const tx=txs[txs.length-1];
-  const sent=tx.sendStatus==="terkirim";
-  if(!confirm("Undo transaksi "+tx.no+" ("+rp(tx.total)+")? Stok barangnya kembali."
-    +(sent?"\n\n⚠️ Transaksi ini sudah terkirim ke Sheet; undo tidak mengubah Sheet.":""))) return;
-  txs.pop(); saveLS(LS.tx,txs);
-  saveLS(LS.undoCount, undoCount()+1);
-  const redo=capStack([...loadRedo(), tx], UNDO_MAX); saveLS(LS.redo,redo);
-  saveQueue(loadQueue().filter(q=>q.id!==tx.id));
-  txStockDelta(tx,+1);
-  if(lastReceipt && lastReceipt.id===tx.id) lastReceipt=null;
-  afterUndoRedo("✅ Transaksi "+tx.no+" dibatalkan, stok kembali."+(sent?" Catatan di Sheet tidak berubah.":""));
+  try{
+    if(!isOwner){ undoRedoStatusErr("Undo hanya bisa dari Mode Owner."); return; }
+    const allTxs=loadLS(LS.tx)||[];
+    const txs=txAktifSaja(allTxs);
+    if(!txs.length){ undoRedoStatusErr("Tidak ada transaksi untuk di-undo."); renderUndoRedo(); return; }
+    if(!undoAllowed(undoCount())){
+      undoRedoStatusErr("Undo maksimal 3 transaksi. Redo atau buat transaksi baru untuk mengosongkan hitungan.");
+      renderUndoRedo(); return;
+    }
+    const tx=txs[txs.length-1];
+    const sent=tx.sendStatus==="terkirim";
+    if(!undoRedoArmed("undo",tx.id)){
+      undoRedoArm={kind:"undo", id:tx.id, until:Date.now()+15000};
+      undoRedoStatusErr("Undo transaksi "+tx.no+" ("+rp(tx.total)+")? Stok barangnya kembali dan transaksi batal di semua HP."
+        +" Ketuk tombol Undo sekali lagi untuk memastikan.");
+      renderUndoRedo(); return;
+    }
+    undoRedoArm=null;
+    tx.status="batal"; tx.rev=(Number(tx.rev)||1)+1; tx.updatedAt=Date.now();
+    saveLS(LS.tx,allTxs);
+    saveLS(LS.undoCount, undoCount()+1);
+    const redo=capStack([...loadRedo(), {...tx}], UNDO_MAX); saveLS(LS.redo,redo);
+    removePendingStock(tx.id);
+    txStockDelta(tx,+1);
+    addRestorePendingStock(tx);
+    if(lastReceipt && lastReceipt.id===tx.id) lastReceipt=null;
+    enqueueTx(tx,"void");
+    afterUndoRedo("✅ Transaksi "+tx.no+" dibatalkan, stok kembali, sinkron ke semua HP.");
+  }catch(e){ undoRedoArm=null; undoRedoStatusErr("❌ Undo gagal: "+e.message); renderUndoRedo(); }
 }
 function redoTx(){
-  if(!isOwner) return;
-  const redo=loadRedo();
-  if(!redo.length) return;
-  const tx=redo[redo.length-1];
-  if(!confirm("Redo transaksi "+tx.no+" ("+rp(tx.total)+")? Stok berkurang lagi.")) return;
-  redo.pop(); saveLS(LS.redo,capStack(redo,UNDO_MAX));
-  saveLS(LS.undoCount, Math.max(0, undoCount()-1));
-  const txs=loadLS(LS.tx)||[]; txs.push(tx); saveLS(LS.tx,txs);
-  txStockDelta(tx,-1);
-  if(tx.sendStatus!=="terkirim") enqueueTx(tx);
-  afterUndoRedo("✅ Transaksi "+tx.no+" diulang, stok berkurang lagi.");
+  try{
+    if(!isOwner){ undoRedoStatusErr("Redo hanya bisa dari Mode Owner."); return; }
+    const redo=loadRedo();
+    if(!redo.length){ undoRedoStatusErr("Tidak ada transaksi untuk di-redo."); renderUndoRedo(); return; }
+    const tx=redo[redo.length-1];
+    if(!undoRedoArmed("redo",tx.id)){
+      undoRedoArm={kind:"redo", id:tx.id, until:Date.now()+15000};
+      undoRedoStatusErr("Redo transaksi "+tx.no+" ("+rp(tx.total)+")? Stok berkurang lagi dan transaksi aktif lagi di semua HP."
+        +" Ketuk tombol Redo sekali lagi untuk memastikan.");
+      renderUndoRedo(); return;
+    }
+    undoRedoArm=null;
+    redo.pop(); saveLS(LS.redo,capStack(redo,UNDO_MAX));
+    saveLS(LS.undoCount, Math.max(0, undoCount()-1));
+    const txs=loadLS(LS.tx)||[];
+    const existing=txs.find(x=>x.id===tx.id);
+    const live=existing||{...tx};
+    live.status="aktif"; live.rev=(Number(live.rev)||1)+1; live.updatedAt=Date.now();
+    if(!existing) txs.push(live);
+    saveLS(LS.tx,txs);
+    removeRestorePendingStock(live.id);
+    dropRestorePendingFor(live.items);
+    txStockDelta(live,-1);
+    addPendingStock(live);
+    enqueueTx(live,"restore");
+    afterUndoRedo("✅ Transaksi "+live.no+" diulang, stok berkurang lagi, sinkron ke semua HP.");
+  }catch(e){ undoRedoArm=null; undoRedoStatusErr("❌ Redo gagal: "+e.message); renderUndoRedo(); }
 }
 
 /* v23: tombol header & toolbar kasir */
@@ -3016,7 +3557,7 @@ if(btnSaveUpdateCfgEl) btnSaveUpdateCfgEl.onclick=()=>{
 };
 
 
-/* ===== v30: push update ke GitHub dari aplikasi Owner =====
+/* ===== v30+v36: push update ke GitHub dari aplikasi Owner =====
    Token fine-grained Owner tersimpan hanya di HP ini (localStorage cfg),
    hanya dikirim ke api.github.com, tidak ditanam di kode & tidak lewat chat.
    Urutan push: APK, index.html, versi.json terakhir. ownerPin lama dipertahankan. */
@@ -3073,19 +3614,48 @@ async function pushManifestToGitHub(manifest){
     return {ok:true};
   }catch(e){ return {ok:false, message:e.message||String(e)}; }
 }
-function fetchOwnIndexHtml(){
-  return new Promise((resolve)=>{
-    const done=(t)=>resolve(t && parseIndexVersionCode(t)===APP_VERSION_CODE ? t : null);
-    fetch(location.href,{cache:"no-store"}).then(r=>r.ok?r.text():null).then(done).catch(()=>{
-      try{
+/* v36: ambil index.html versi yang sedang berjalan, tanpa pilih file.
+   APK: jembatan native DhafiPrint membaca asset index.html persis
+   (fetch/XHR ke file:///android_asset gagal di WebView). Web: fetch
+   alamat halaman ini. Serialisasi DOM TIDAK dipakai: isinya sudah
+   berubah dan bisa memuat nilai modal/token di kolom. Hasil wajib
+   HTML utuh dengan APP_VERSION_CODE sama dengan aplikasi ini. */
+function fetchOwnIndexNative(){
+  try{
+    const bridge=window.DhafiPrint;
+    if(!bridge || typeof bridge.getIndexHtmlLength!=="function"
+       || typeof bridge.getIndexHtmlChunk!=="function") return null;
+    const total=Number(bridge.getIndexHtmlLength())||0;
+    if(total<=0) return null;
+    const CHUNK=100000, chunks=[];
+    for(let off=0; off<total; off+=CHUNK){
+      const part=bridge.getIndexHtmlChunk(off, Math.min(CHUNK,total-off));
+      if(typeof part!=="string" || !part.length) return null;
+      chunks.push(part);
+    }
+    return assembleIndexChunks(chunks,total);
+  }catch(e){ return null; }
+}
+async function fetchOwnIndexHtml(){
+  const native=fetchOwnIndexNative();
+  if(validateOwnIndex(native,APP_VERSION_CODE)) return native;
+  if(/^https?:$/.test(location.protocol)){
+    try{
+      const r=await fetch(location.href,{cache:"no-store"});
+      if(r.ok){ const t=await r.text(); if(validateOwnIndex(t,APP_VERSION_CODE)) return t; }
+    }catch(e){}
+    try{
+      const t=await new Promise((resolve)=>{
         const xhr=new XMLHttpRequest();
-        xhr.open("GET", location.href, true);
-        xhr.onload=()=>done(xhr.responseText||null);
+        xhr.open("GET",location.href,true);
+        xhr.onload=()=>resolve(xhr.responseText||null);
         xhr.onerror=()=>resolve(null);
         xhr.send();
-      }catch(e){ resolve(null); }
-    });
-  });
+      });
+      if(validateOwnIndex(t,APP_VERSION_CODE)) return t;
+    }catch(e){}
+  }
+  return null;
 }
 function setPushStatus(kind, text){
   const st=document.getElementById("pushStatus");
@@ -3112,16 +3682,10 @@ async function pushUpdateToGitHub(){
     const existing=await githubExistingManifest(cfg.githubToken);
     if(existing && Number(existing.versionCode||0)>APP_VERSION_CODE)
       throw new Error("Repo sudah berisi versi lebih baru (v"+existing.versionName+"). Batalkan agar tidak turun versi.");
-    const indexInput=document.getElementById("pushIndexFile");
-    const indexFile=indexInput && indexInput.files && indexInput.files[0];
-    let indexText=null;
-    if(indexFile) indexText=await indexFile.text();
-    else{
-      setPushStatus("err","⏳ Mengambil index.html versi ini dari aplikasi…");
-      indexText=await fetchOwnIndexHtml();
-    }
-    if(!indexText || parseIndexVersionCode(indexText)!==APP_VERSION_CODE)
-      throw new Error("index.html v"+APP_VERSION_NAME+" tidak bisa diambil dari aplikasi ini. Pilih file index.html versi ini pada kolom di atas, lalu push lagi.");
+    setPushStatus("err","⏳ Mengambil index.html v"+APP_VERSION_NAME+" otomatis dari aplikasi ini…");
+    const indexText=await fetchOwnIndexHtml();
+    if(!validateOwnIndex(indexText,APP_VERSION_CODE))
+      throw new Error("index.html v"+APP_VERSION_NAME+" tidak bisa diambil otomatis dari aplikasi ini. Perbarui aplikasi ke v"+APP_VERSION_NAME+" (APK/web resmi), lalu push lagi.");
     const apkBytes=new Uint8Array(await apkFile.arrayBuffer());
     if(apkBytes.length<100000 || apkBytes[0]!==0x50 || apkBytes[1]!==0x4b)
       throw new Error("File yang dipilih bukan APK yang valid.");
@@ -3209,7 +3773,7 @@ if(btnPushGithubEl) btnPushGithubEl.onclick=pushUpdateToGitHub;
     armed=false; startY=null;
     if(!pulling || dy<THRESHOLD || scrollTop()>0){ pulling=false; setInd(0,false); return; }
     pulling=false; refreshing=true; setInd(THRESHOLD,true);
-    try{ await pullSheet(true,true); fetchCentralPin(); }catch(err){}
+    try{ await pullSheet(true,true); await pullTransactions(true,true); fetchCentralPin(); }catch(err){}
     refreshing=false; setInd(0,false);
   },{passive:true});
   document.addEventListener("touchcancel",()=>{ armed=false; startY=null; pulling=false; if(!refreshing) setInd(0,false); },{passive:true});
@@ -3220,7 +3784,9 @@ restoreCart();
 renderCats();
 applyRole();
 renderGrid(); renderCartBar(); updateOrdersBtn();
+renderTxSyncStatus();
 processQueue();
+pullTransactions(true,true);
 
 </script>
 </body>
