@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://docs.google.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://docs.google.com https://dhafifood.github.io https://api.github.com; font-src 'self' data:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#04121f">
 <title>Dhafi Kasir — Dhafi Fresh Food</title>
@@ -712,6 +713,20 @@ input,select,textarea{color-scheme:dark}
 .pin-note{color:var(--muted);font-size:13px;line-height:1.65;margin-bottom:12px}
 .pin-note b{color:var(--ink)}
 </style>
+
+<style>
+/* ===== v42: kotak status gelap menyatu tema + centang di tombol ===== */
+.status{background:#0b2b42!important;border:1px solid #1d5a7a;color:#d7eef7}
+.status.ok{display:block;background:#07332e!important;border-color:#0f766e;color:#5eead4!important}
+.status.err{display:block;background:#3b1220!important;border-color:#7f2d3d;color:#fca5a5!important}
+.receipt-status{background:#0b2b42!important;color:#99f6e4!important;border:1px solid #1d5a7a}
+.receipt-status.err{background:#3b1220!important;color:#fca5a5!important}
+.receipt-status.ok{background:#07332e!important;color:#5eead4!important}
+.stock-edit-btn,.prod-img-btn{border:1px solid #1d5a7a;background:#0d3a4a;color:#99f6e4;border-radius:9px;padding:6px 10px;font-size:12px;font-weight:800;margin-left:8px;white-space:nowrap}
+.prod-img-btn{margin-left:0;margin-top:6px}
+.foto-preview{width:96px;height:96px;object-fit:cover;border-radius:14px;border:1px solid #1d5a7a;background:#0b2b42;display:block;margin-top:8px}
+.btn-delete-stock{width:100%;margin-top:14px;padding:13px;border-radius:12px;background:#451a1a;border:1px solid #7f2d2d;color:#fecaca;font-weight:800}
+</style>
 </head>
 <body>
 <div id="ptrIndicator" aria-hidden="true"><span id="ptrArrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8"/><path d="M20.6 3.4v4h-4"/></svg></span></div>
@@ -772,7 +787,7 @@ input,select,textarea{color-scheme:dark}
   <section id="tab-atur" class="section">
     <div class="update-card">
       <h3>⬆️ Update Aplikasi</h3>
-      <p>Versi terpasang: <b id="appVersionLabel">Dhafi Kasir v1.3</b></p>
+      <p>Versi terpasang: <b id="appVersionLabel">Dhafi Kasir v1.6</b></p>
       <button class="btn-primary" id="btnCheckUpdate" type="button">⬆️ Cek &amp; Update Aplikasi</button>
       <div class="status" id="updateStatus"></div>
       <div class="update-owner-fields">
@@ -799,7 +814,6 @@ input,select,textarea{color-scheme:dark}
             <label>File APK versi ini (Dhafi-Kasir.apk)</label>
             <input id="pushApkFile" type="file" accept=".apk,application/vnd.android.package-archive">
           </div>
-          <div class="status ok" id="pushIndexStatus">✅ index.html diambil otomatis dari aplikasi ini.</div>
           <button class="btn-primary" id="btnPushGithub" type="button">🚀 Push Update ke GitHub</button>
           <div class="status" id="pushStatus"></div>
         </div>
@@ -816,7 +830,7 @@ input,select,textarea{color-scheme:dark}
       <button class="btn-line" id="btnCentralPin" type="button">📌 PIN Terpusat (satu PIN semua HP)</button>
       <p id="centralPinInfo" style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:10px"></p>
       <div id="mainDeviceBox">
-        <h3 style="font-size:15px;font-weight:800;margin-bottom:6px">⭐ HP Utama</h3>
+        <h3 id="mainDeviceHeading" style="font-size:15px;font-weight:800;margin-bottom:6px">⭐ HP Utama</h3>
         <p class="pin-note" style="margin-bottom:8px">Hanya HP utama yang bisa membatasi/mengeluarkan perangkat lain. Klaim sekali dari HP ini selagi belum ada HP utama.</p>
         <div id="mainDeviceInfo"></div>
         <button class="btn-line" id="btnClaimMainDevice" type="button">⭐ Jadikan HP Ini HP Utama</button>
@@ -955,6 +969,12 @@ input,select,textarea{color-scheme:dark}
   <div class="body" id="deleteTxBody"></div>
 </div>
 
+<!-- ===== Sheet: Edit Riwayat Stock In/Out (v42) ===== -->
+<div class="sheet" id="stockEditSheet">
+  <div class="head"><b id="stockEditTitle">Edit Riwayat Stok</b><button data-close>✕</button></div>
+  <div class="body" id="stockEditBody"></div>
+</div>
+<input id="productImageInput" type="file" accept="image/*" capture="environment" hidden>
 <!-- ===== Modal: Struk ===== -->
 <div id="receiptModal">
   <div class="receipt-wrap">
@@ -1044,16 +1064,23 @@ function kategoriBenar(nama, kategori){
   return KATEGORI_PRODUK[base] || kategori || "Cumi & Lainnya";
 }
 function perbaikiKategori(list){ list.forEach(p=>{ p.kategori=kategoriBenar(p.nama,p.kategori); }); return list; }
-const APP_VERSION="v41";
-const APP_VERSION_CODE=32;
-const APP_VERSION_NAME="1.5";
+const APP_VERSION="v42";
+const APP_VERSION_CODE=33;
+const APP_VERSION_NAME="1.6";
 /* Alamat tetap update (GitHub Pages): tombol Update langsung jalan di HP karyawan. */
 const UPDATE_MANIFEST_URL="https://dhafifood.github.io/Dhafi-kasir/versi.json";
 const UPDATE_APK_URL="https://dhafifood.github.io/Dhafi-kasir/Dhafi-Kasir.apk";
-const LS = {prod:"df_products_v2", tx:"df_tx_v2", cfg:"df_cfg_v3", queue:"df_tx_queue_v1", sync:"df_sync_v1", pin:"df_owner_pin_v1", orders:"df_orders_v1", cartSave:"df_cart_v1", stockIn:"df_stockin_v1", stockOut:"df_stockout_v1", expenses:"df_expenses_v1", redo:"df_tx_redo_v1", undoCount:"df_tx_undo_count_v1", stockPending:"df_stock_pending_v1", device:"df_device_v1", txSync:"df_tx_sync_v1", recovery:"df_owner_recovery_v1", central:"df_owner_pin_central_v1", pinAttempts:"df_owner_pin_attempts_v1", modalSync:"df_modal_sync_v1", stockPendingCleared:"df_stock_pending_cleared_v1", ownerSession:"df_owner_session_v1", deviceAdmin:"df_device_admin_v1"};
+const LS = {prod:"df_products_v2", tx:"df_tx_v2", cfg:"df_cfg_v3", queue:"df_tx_queue_v1", sync:"df_sync_v1", pin:"df_owner_pin_v1", orders:"df_orders_v1", cartSave:"df_cart_v1", stockIn:"df_stockin_v1", stockOut:"df_stockout_v1", expenses:"df_expenses_v1", redo:"df_tx_redo_v1", undoCount:"df_tx_undo_count_v1", stockPending:"df_stock_pending_v1", device:"df_device_v1", txSync:"df_tx_sync_v1", recovery:"df_owner_recovery_v1", central:"df_owner_pin_central_v1", pinAttempts:"df_owner_pin_attempts_v1", modalSync:"df_modal_sync_v1", stockPendingCleared:"df_stock_pending_cleared_v1", ownerSession:"df_owner_session_v1", deviceAdmin:"df_device_admin_v1", deviceSecret:"df_device_secret_v1", productImages:"df_product_images_v1", stockSync:"df_stock_sync_v1"};
 
 let products  = loadLS(LS.prod) || DEFAULT_PRODUCTS.slice();
 if(!Array.isArray(products) || !products.length) products = DEFAULT_PRODUCTS.slice();
+products = products.filter(p=>p && typeof p==="object").map((p,i)=>({...p,
+  id:/^[A-Za-z0-9._:-]{1,80}$/.test(String(p.id||""))?String(p.id):"p-aman-"+i,
+  nama:String(p.nama||"Produk").trim().slice(0,80)||"Produk",
+  satuan:/^[A-Za-z0-9 .\/-]{1,20}$/.test(String(p.satuan||"").trim())?String(p.satuan).trim():"kg",
+  kategori:String(p.kategori||"Cumi & Lainnya").slice(0,40),
+  harga:Math.min(10000000,Math.max(0,Number(p.harga)||0)),
+  stok:Math.min(100000,Math.max(0,Number(p.stok)||0))}));
 perbaikiKategori(products);
 DEFAULT_PRODUCTS.forEach(d=>{ if(!products.some(p=>p.nama===d.nama && p.satuan===d.satuan)) products.push({...d}); });
 let cart      = [];   // {id, nama, satuan, kategori, harga, qty}
@@ -1061,7 +1088,29 @@ let selectedCart = new Set();
 let catFilter = "Semua";
 let searchQuery = "";
 let lastReceipt = null;
-let isOwner = loadLS(LS.ownerSession)===true; /* v41: persisten sampai Keluar Mode Owner sendiri */
+const OWNER_SESSION_MAX_MS=12*60*60*1000, OWNER_IDLE_MAX_MS=30*60*1000;
+let ownerSessionState=(function(){ const s=loadLS(LS.ownerSession); const now=Date.now();
+  if(s===true) return {owner:true,since:now,lastActiveAt:now,expiresAt:now+OWNER_SESSION_MAX_MS,legacy:true};
+  if(s && s.owner && Number(s.expiresAt)>now && now-(Number(s.lastActiveAt)||0)<=OWNER_IDLE_MAX_MS){
+    /* Sesi Owner server v8 hanya di memori: buang sisa token versi lama. */
+    const clean={owner:true,since:Number(s.since)||now,lastActiveAt:Number(s.lastActiveAt)||now,
+      expiresAt:Number(s.expiresAt)||now+OWNER_SESSION_MAX_MS};
+    saveLS(LS.ownerSession,clean); return clean;
+  }
+  return {owner:false}; })();
+let isOwner = !!ownerSessionState.owner; /* v42: persisten maks 12 jam, auto-lock idle 30 menit */
+/* v8: {ownerSession,expiresAt,isMain,pinHashEnrolled} — MEMORI SAJA,
+   tidak pernah ditulis ke localStorage. Hilang saat app ditutup/kunci. */
+let ownerServerSession=null;
+let serverV8Known=false; /* true sesudah device_register/owner_session v8 terbukti */
+function hasOwnerServerSession(){
+  if(!ownerServerSession || !ownerServerSession.ownerSession) return false;
+  if(Number(ownerServerSession.expiresAt||0) && Number(ownerServerSession.expiresAt)<=Date.now()){
+    ownerServerSession=null; return false;
+  }
+  return true;
+}
+function clearOwnerServerSession(){ ownerServerSession=null; }
 let orderMeta = {nama:"", catatan:""};
 let diskonPersen = 0, diskonRp = 0;
 let diskonDariPesanan = false; /* hanya pesanan tersimpan yang boleh membawa diskonnya sendiri */
@@ -1070,7 +1119,16 @@ let laporanFilter = "hari";
 
 function loadLS(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
 function saveLS(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
-function setOwnerSession(v){ isOwner=!!v; saveLS(LS.ownerSession,isOwner); }
+function setOwnerSession(v, extra){ isOwner=!!v; const now=Date.now();
+  if(!isOwner) clearOwnerServerSession();
+  const cleanExtra={};
+  ["since","lastActiveAt","expiresAt","fresh"].forEach(k=>{
+    if(extra && extra[k]!=null) cleanExtra[k]=extra[k];
+  });
+  ownerSessionState = isOwner ? Object.assign({owner:true,since:(ownerSessionState&&ownerSessionState.since)||now,
+    lastActiveAt:now,expiresAt:now+OWNER_SESSION_MAX_MS}, cleanExtra) : {owner:false};
+  if(isOwner && extra && extra.fresh){ ownerSessionState.since=now; ownerSessionState.expiresAt=now+OWNER_SESSION_MAX_MS; delete ownerSessionState.fresh; }
+  saveLS(LS.ownerSession,ownerSessionState); }
 function rp(n){ return "Rp " + Math.round(n).toLocaleString("id-ID"); }
 /* v28: kolom nominal otomatis berformat titik saat mengetik (200.000) */
 function fmtRpInput(n){ const v=Math.max(0,Math.round(Number(n)||0)); return v?v.toLocaleString("id-ID"):"0"; }
@@ -1129,6 +1187,7 @@ function restoreBtn(btn, label){
   btn.disabled = false; btn.classList.remove("btn-loading","btn-success");
   btn.textContent = label || btn.dataset.origLabel || btn.textContent;
   delete btn.dataset.origLabel;
+  if(typeof refreshStatusChecks==="function") refreshStatusChecks();
 }
 function setBtnSuccess(btn, label, restoreLabel, ms){
   if(!btn) return;
@@ -1178,6 +1237,14 @@ const PRODUCT_IMAGES={"Patin":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAA
 PRODUCT_IMAGES["Kembung Layang (per ekor)"]=PRODUCT_IMAGES["Kembung Layang"];
 function baseName(nama){ return String(nama||"").replace(/\s*\((per\s*)?(kg|ekor)\)\s*$/i,"").trim(); }
 function productImage(p){
+  try{
+    if(p && customProductImages){
+      const byKey=customProductImages[modalKey(p.nama,p.satuan)];
+      if(byKey && byKey.image && !byKey.pendingDelete) return byKey.image;
+      const byBase=Object.values(customProductImages).find(x=>x && !x.pendingDelete && baseName(x.nama).toLowerCase()===baseName(p.nama).toLowerCase() && x.image);
+      if(byBase) return byBase.image;
+    }
+  }catch(e){}
   if(PRODUCT_IMAGES[p.nama]) return PRODUCT_IMAGES[p.nama];
   const base=baseName(p.nama);
   if(PRODUCT_IMAGES[base]) return PRODUCT_IMAGES[base];
@@ -1201,7 +1268,7 @@ function groupedProducts(){
 }
 let lastGridKey=null;
 function renderGrid(){
-  const key=catFilter+"|"+searchQuery+"|"+JSON.stringify(products.map(p=>[p.id,p.nama,p.satuan,p.kategori,p.harga,p.stok]))+"|"+JSON.stringify(cart.map(c=>[c.id,c.qty]));
+  const key=catFilter+"|"+searchQuery+"|"+JSON.stringify(products.map(p=>[p.id,p.nama,p.satuan,p.kategori,p.harga,p.stok]))+"|"+JSON.stringify(cart.map(c=>[c.id,c.qty]))+"|"+(typeof customProductImages!=="undefined"?Object.keys(customProductImages).map(k=>k+":"+(customProductImages[k].updatedAt||0)).join(","):"");
   if(key===lastGridKey) return; /* tidak gambar ulang grid bila tidak ada yang berubah */
   lastGridKey=key;
   const g = document.getElementById("prodGrid"); g.innerHTML="";
@@ -1228,7 +1295,7 @@ function renderGrid(){
     d.style.opacity=d.disabled?.45:1;
     d.innerHTML=`<span class="nama">${esc(name)}</span>
       <span class="badge-row">${lowBadge}<span class="incart">${inCartText}</span></span>
-      <img class="foto" decoding="async" src="${productImage(variants[0])}" alt="${esc(name)}">
+      <img class="foto" decoding="async" src="${esc(productImage(variants[0]))}" alt="${esc(name)}">
       <span class="harga-line">${priceLine}</span>
       <span class="meta">${badge}</span>`;
     d.onclick=()=>openQty(variants[0].id);
@@ -1288,11 +1355,12 @@ function openQty(id){
       box.appendChild(b);
     });
     const custom=document.createElement("div");
-    custom.innerHTML=`<label style="display:block;margin:14px 0 6px;font-weight:700">Jumlah lain (${p.satuan})</label><div style="display:flex;gap:8px"><input id="qtyCustom" type="number" min="${isKg?0.25:1}" step="${isKg?0.25:1}" placeholder="Misal: ${isKg?"7,5":"7"}" style="flex:1;padding:12px;border:1px solid var(--border);border-radius:12px;font-size:16px"><button id="qtyCustomBtn" class="btn-primary" style="width:auto;padding:12px 18px">Tambah</button></div>`;
+    custom.innerHTML=`<label style="display:block;margin:14px 0 6px;font-weight:700">Jumlah lain (${esc(p.satuan)})</label><div style="display:flex;gap:8px"><input id="qtyCustom" type="number" min="${isKg?0.25:1}" step="${isKg?0.25:1}" placeholder="Misal: ${isKg?"7,5":"7"}" style="flex:1;padding:12px;border:1px solid var(--border);border-radius:12px;font-size:16px"><button id="qtyCustomBtn" class="btn-primary" style="width:auto;padding:12px 18px">Tambah</button></div>`;
     box.appendChild(custom);
     custom.querySelector("#qtyCustomBtn").onclick=()=>{
       const q=parseFloat(custom.querySelector("#qtyCustom").value.replace(",","."));
-      if(!q||q<=0||q>p.stok){alert("Jumlah harus lebih dari 0 dan tidak melebihi stok "+p.stok+" "+p.satuan);return;}
+      const qMax=/kg/i.test(p.satuan)?100:500;
+      if(!q||q<=0||q>p.stok||q>qMax){alert("Jumlah harus lebih dari 0, tidak melebihi stok "+p.stok+" "+p.satuan+", dan maks "+qMax+" "+p.satuan+" per transaksi.");return;}
       addToCart(p.id,q);closeAll();
     };
   }
@@ -1302,9 +1370,11 @@ function openQty(id){
 function addToCart(id,qty){
   const p = products.find(x=>x.id===id); if(!p || (p.stok??0)<=0) return;
   const c = cart.find(x=>x.id===id);
-  const next = +(((c?c.qty:0)+qty)).toFixed(2);
-  if(next > p.stok) return;
-  if(c) c.qty = next; else cart.push({id:p.id,nama:p.nama,satuan:p.satuan,kategori:p.kategori,harga:p.harga,qty,modal:(p.modal==null?null:p.modal)});
+  const isKg=/kg/i.test(p.satuan);
+  const snap=q=>isKg?Math.round(q*4)/4:Math.round(q);
+  const next = snap((c?c.qty:0)+qty);
+  if(next<=0 || next > p.stok || next > (isKg?100:500)) return;
+  if(c) c.qty = next; else cart.push({id:p.id,nama:p.nama,satuan:p.satuan,kategori:p.kategori,harga:p.harga,qty:next,modal:(p.modal==null?null:p.modal)});
   renderGrid(); renderCartBar();
 }
 function setQty(id,q){
@@ -1320,9 +1390,17 @@ function setQty(id,q){
     cart = cart.filter(x=>x.id!==id);
     selectedCart.delete(id);
   }
-  else if(c.dadakan || !p){ c.qty = +q.toFixed(2); }
+  else if(c.dadakan || !p){
+    const isKg=/kg/i.test(c.satuan);
+    const snapped=isKg?Math.round(q*4)/4:Math.round(q);
+    c.qty = Math.min(c.dadakan?20:(isKg?100:500), Math.max(isKg?0.25:1,snapped));
+  }
   else if((p.stok??0)<=0){ cart = cart.filter(x=>x.id!==id); }
-  else c.qty = Math.min(q, p.stok);
+  else {
+    const isKg=/kg/i.test(c.satuan);
+    const snapped=isKg?Math.round(q*4)/4:Math.round(q);
+    c.qty = Math.min(snapped, p.stok, isKg?100:500);
+  }
   renderGrid(); renderCartBar(); renderCartBody();
   if(document.getElementById("paySheet").classList.contains("on")){
     if(cart.length) renderPay(); else { closeAll(); renderCartBody(); openSheet("cartSheet"); }
@@ -1402,28 +1480,32 @@ function bindCartTools(el){
 }
 function renderCartBody(){
   const el = document.getElementById("cartBody");
-  const ordersBtn = `<button class="btn-secondary cart-orders-btn" type="button" onclick="renderOrders();document.getElementById('cartSheet').classList.remove('on');openSheet('ordersSheet')">🧾 Pesanan Tersimpan (${loadOrders().length})</button>`;
-  if(!cart.length){ selectedCart.clear(); el.innerHTML = ordersBtn + `<div class="empty">Keranjang masih kosong.<br>Pilih produk di halaman Kasir.</div>`; return; }
+  const ordersBtn = `<button class="btn-secondary cart-orders-btn" id="btnCartOrders" type="button">🧾 Pesanan Tersimpan (${loadOrders().length})</button>`;
+  if(!cart.length){ selectedCart.clear(); el.innerHTML = ordersBtn + `<div class="empty">Keranjang masih kosong.<br>Pilih produk di halaman Kasir.</div>`;
+    el.querySelector("#btnCartOrders").onclick=()=>{ renderOrders(); document.getElementById("cartSheet").classList.remove("on"); openSheet("ordersSheet"); }; return; }
   el.innerHTML = ordersBtn + metaInputsHTML() + cartToolsHTML() + cart.map(c=>{
     const st = stepOf(c.satuan);
     const prod = products.find(p=>p.id===c.id);
     const foto = productImage(prod || c);
     return `<div class="citem">
-      <input type="checkbox" data-select-item="${c.id}" ${selectedCart.has(c.id)?"checked":""} aria-label="Pilih ${esc(c.nama)}">
-      <img class="foto-kecil" decoding="async" src="${foto}" alt="${esc(c.nama)}">
-      <div class="nm">${esc(c.nama)}${c.dadakan?' <span class="tag">dadakan</span>':""}<span class="harga-merah">${rp(c.harga)}/${esc(c.satuan)}</span><div class="qty-chips">${(c.satuan==="kg"?[0.25,0.5,1]:[1]).map(q=>`<button data-set-qty="${c.id}" data-qty="${q}" class="${c.qty===q?"on":""}" ${(!c.dadakan && q>(products.find(p=>p.id===c.id)?.stok??0))?"disabled style=\"opacity:.4\"":""}>${c.satuan==="kg"?(q===0.25?"1/4":q===0.5?"1/2":"1")+" kg":"1 "+esc(c.satuan)}</button>`).join("")}</div></div>
+      <input type="checkbox" data-select-item="${esc(c.id)}" ${selectedCart.has(c.id)?"checked":""} aria-label="Pilih ${esc(c.nama)}">
+      <img class="foto-kecil" decoding="async" src="${esc(foto)}" alt="${esc(c.nama)}">
+      <div class="nm">${esc(c.nama)}${c.dadakan?' <span class="tag">dadakan</span>':""}<span class="harga-merah">${rp(c.harga)}/${esc(c.satuan)}</span><div class="qty-chips">${(c.satuan==="kg"?[0.25,0.5,1]:[1]).map(q=>`<button data-set-qty="${esc(c.id)}" data-qty="${q}" class="${c.qty===q?"on":""}" ${(!c.dadakan && q>(products.find(p=>p.id===c.id)?.stok??0))?"disabled style=\"opacity:.4\"":""}>${c.satuan==="kg"?(q===0.25?"1/4":q===0.5?"1/2":"1")+" kg":"1 "+esc(c.satuan)}</button>`).join("")}</div></div>
       <div class="citem-right">
-        <div class="sub" data-sub-id="${c.id}"></div>
+        <div class="sub" data-sub-id="${esc(c.id)}"></div>
         <div class="step">
-          <button data-m="${c.id}" aria-label="Kurangi ${esc(c.nama)}">−</button>
-          <input data-q="${c.id}" type="number" min="0" step="${st}" value="${c.qty}">
-          <button data-p="${c.id}" aria-label="Tambah ${esc(c.nama)}">+</button>
+          <button data-m="${esc(c.id)}" aria-label="Kurangi ${esc(c.nama)}">−</button>
+          <input data-q="${esc(c.id)}" type="number" min="0" step="${st}" value="${esc(c.qty)}">
+          <button data-p="${esc(c.id)}" aria-label="Tambah ${esc(c.nama)}">+</button>
         </div>
       </div>
     </div>`;
-  }).join("") + `${potonganTotal()>0?`<div class="payrow"><span>Subtotal</span><span>${rp(cartTotal())}</span></div><div class="payrow" style="color:var(--ok);font-weight:700"><span>Diskon</span><span>-${rp(potonganTotal())}</span></div>`:""}${diskonInfo().pembulatan?`<div class="payrow" style="color:var(--muted);font-weight:700"><span>Pembulatan (ke Rp500)</span><span>${(diskonInfo().pembulatan>0?"+":"−")+rp(Math.abs(diskonInfo().pembulatan))}</span></div>`:""}<div class="cart-total-row"><span>Total Bayar</span><span id="cartSheetTotal"></span></div><div class="cart-actions"><button class="btn-line" onclick="closeAll()">← Kembali Belanja</button><button class="btn-primary" onclick="openPay()">Bayar →</button></div>`;
+  }).join("") + `${potonganTotal()>0?`<div class="payrow"><span>Subtotal</span><span>${rp(cartTotal())}</span></div><div class="payrow" style="color:var(--ok);font-weight:700"><span>Diskon</span><span>-${rp(potonganTotal())}</span></div>`:""}${diskonInfo().pembulatan?`<div class="payrow" style="color:var(--muted);font-weight:700"><span>Pembulatan (ke Rp500)</span><span>${(diskonInfo().pembulatan>0?"+":"−")+rp(Math.abs(diskonInfo().pembulatan))}</span></div>`:""}<div class="cart-total-row"><span>Total Bayar</span><span id="cartSheetTotal"></span></div><div class="cart-actions"><button class="btn-line" id="btnCartBack" type="button">← Kembali Belanja</button><button class="btn-primary" id="btnCartPay" type="button">Bayar →</button></div>`;
   bindCartTools(el);
   bindOrderMeta(el);
+  const _bo=el.querySelector("#btnCartOrders"); if(_bo) _bo.onclick=()=>{ renderOrders(); document.getElementById("cartSheet").classList.remove("on"); openSheet("ordersSheet"); };
+  const _bb=el.querySelector("#btnCartBack"); if(_bb) _bb.onclick=closeAll;
+  const _bp=el.querySelector("#btnCartPay"); if(_bp) _bp.onclick=openPay;
   el.querySelectorAll("[data-sub-id]").forEach(sp=>{
     const c=cart.find(x=>x.id===sp.dataset.subId);
     if(c) setNumberFlow(sp, c.qty*c.harga, "sub-"+c.id);
@@ -1442,7 +1524,7 @@ function renderPay(){
   document.getElementById("payBody").innerHTML = `
     ${metaInputsHTML()}
     ${cartToolsHTML()}
-    ${cart.map(c=>`<div class="payitem"><input type="checkbox" data-select-item="${c.id}" ${selectedCart.has(c.id)?"checked":""} aria-label="Pilih ${esc(c.nama)}"><img class="foto-kecil" decoding="async" src="${productImage(products.find(p=>p.id===c.id) || c)}" alt="${esc(c.nama)}"><div class="payrow"><span class="pay-nama">${esc(c.nama)}${c.dadakan?" (dadakan)":""}<small>× ${c.qty} ${esc(c.satuan)} · ${rp(c.harga)}/${esc(c.satuan)}</small></span><span class="pay-amt" data-pay-amt="${c.id}"></span></div></div>`).join("")}
+    ${cart.map(c=>`<div class="payitem"><input type="checkbox" data-select-item="${esc(c.id)}" ${selectedCart.has(c.id)?"checked":""} aria-label="Pilih ${esc(c.nama)}"><img class="foto-kecil" decoding="async" src="${esc(productImage(products.find(p=>p.id===c.id) || c))}" alt="${esc(c.nama)}"><div class="payrow"><span class="pay-nama">${esc(c.nama)}${c.dadakan?" (dadakan)":""}<small>× ${c.qty} ${esc(c.satuan)} · ${rp(c.harga)}/${esc(c.satuan)}</small></span><span class="pay-amt" data-pay-amt="${esc(c.id)}"></span></div></div>`).join("")}
     <hr style="border:none;border-top:2px solid var(--border);margin:10px 0">
     <div class="payrow"><span>Metode bayar</span><select id="inpMethod" style="border:1px solid var(--border);border-radius:10px;padding:9px 10px;font-weight:700;background:#fff"><option>Tunai</option><option>QRIS</option><option>Transfer</option></select></div>
     <div class="payrow"><span>Diskon (%)</span><input id="inpDiskonPersen" type="number" min="0" max="100" step="1" value="${diskonPersen||0}" placeholder="0"></div>
@@ -1461,6 +1543,7 @@ function renderPay(){
       <div class="payrow big"><span>Kembalian</span><span class="kembali" id="lblKembali">—</span></div>
       <div class="uang-kurang" id="uangKurang" style="display:none"></div>
     </div>
+    <div class="status err" id="diskonWarn" style="display:none"></div>
     <div class="status" id="nonTunaiNote" style="display:none">Pembayaran non-tunai: tidak ada kembalian; nominal diterima dianggap sama dengan total bayar.</div>
     <button class="btn-primary" id="btnCheckout">✅ Selesaikan &amp; Cetak Struk</button>`;
   bindCartTools(document.getElementById("payBody"));
@@ -1499,7 +1582,11 @@ function renderPay(){
       warn.style.display="block";
       warn.textContent="⚠️ Uang Kurang — isi uang diterima atau tekan Uang Pas.";
     }else warn.style.display="none";
-    const ok = cart.length>0 && (!isTunai || bayar===0 || ch.ok);
+    const diskonLebih = discountLimitExceeded(cartTotal(), info.total, isOwner);
+    const dw=document.getElementById("diskonWarn");
+    if(dw){ dw.style.display=diskonLebih?"block":"none";
+      dw.textContent=diskonLebih?"⛔ Diskon lebih dari 20% hanya boleh di Mode Owner. Kurangi diskon atau masuk Mode Owner.":""; }
+    const ok = cart.length>0 && !diskonLebih && (!isTunai || bayar===0 || ch.ok);
     const btn=document.getElementById("btnCheckout");
     btn.disabled = !ok; btn.style.opacity = ok ? 1 : .45;
     autosaveCart(); renderCartBar();
@@ -1515,6 +1602,9 @@ function renderPay(){
 /* ================= CHECKOUT ================= */
 function checkout(){
   if(!cart.length) return;
+  const saleErr=validateSaleCart(cart);
+  if(saleErr){ alert(saleErr); return; }
+  if(discountLimitExceeded(cartTotal(), diskonInfo().total, isOwner)){ alert("Diskon lebih dari 20% hanya boleh di Mode Owner."); return; }
   const total = cartTotal();
   const info = diskonInfo();
   const bayar = info.bayar;
@@ -1526,8 +1616,8 @@ function checkout(){
   const tunai = isTunai ? Math.max(tunaiInput,bayar) : bayar;
   const now = new Date();
   const txs = loadLS(LS.tx)||[];
-  const no = "DF-" + todayKey(now).replace(/-/g,"").slice(2) + "-" + String(txs.filter(t=>todayKey(new Date(t.ts))===todayKey(now)).length+1).padStart(3,"0");
-  const id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ("tx-"+now.getTime()+"-"+Math.random().toString(36).slice(2,12));
+  const no = nextReceiptNo(txs, now);
+  const id = makeTxId(shortDeviceId(deviceId()), now.getTime(), randomToken(10));
   const tx = {id, no, ts:now.getTime(),
               items:cart.map(c=>({nama:c.nama,kategori:c.kategori,satuan:c.satuan,qty:c.qty,harga:c.harga,
                                   modal:(c.modal==null?null:c.modal),dadakan:!!c.dadakan})),
@@ -1703,7 +1793,7 @@ function renderHistory(){
   list.forEach(t=>{ total+=t.total; t.items.forEach(i=>{ if(sum[i.kategori]!=null) sum[i.kategori]+=i.qty*i.harga; }); });
   document.getElementById("sumGrid").innerHTML =
     `<div class="sum card hero"><small>Omzet</small><div class="val" id="omzetVal"></div><div class="sub">${list.length} transaksi</div></div>` +
-    Object.entries(sum).map(([k,v])=>`<div class="sum card"><small>${k}</small><div class="val" data-sum-key="${k}"></div></div>`).join("");
+    Object.entries(sum).map(([k,v])=>`<div class="sum card"><small>${k}</small><div class="val" data-sum-key="${esc(k)}"></div></div>`).join("");
   setNumberFlow(document.getElementById("omzetVal"), total, "omzet");
   document.querySelectorAll("[data-sum-key]").forEach(el=>setNumberFlow(el, sum[el.dataset.sumKey]||0, "sum-"+el.dataset.sumKey));
   const extra=document.getElementById("laporanExtra");
@@ -1739,7 +1829,7 @@ function renderHistory(){
   el.innerHTML = list.length? list.slice().reverse().map(t=>{
     const d=new Date(t.ts);
     return `<div class="tx"><div class="t"><b>${esc(t.no)}</b><small>${d.toLocaleDateString("id-ID",{day:"numeric",month:"short"})} ${d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})} · ${esc(t.method||"Tunai")}${t.namaPembeli?" · "+esc(t.namaPembeli):""} · ${esc(t.items.map(i=>i.nama).join(", "))} · ${esc(sendStatusLabel(t))}</small></div>
-      <div class="amt">${rp(t.total)}</div><button data-reprint="${t.id}" aria-label="Cetak ulang struk ${esc(t.no)}" title="Cetak ulang struk">🖨️</button><button data-del-tx="${t.id}" class="tx-del-btn" aria-label="Hapus transaksi ${esc(t.no)}" title="Hapus transaksi">🗑️</button></div>`;
+      <div class="amt">${rp(t.total)}</div><button data-reprint="${esc(t.id)}" aria-label="Cetak ulang struk ${esc(t.no)}" title="Cetak ulang struk">🖨️</button><button data-del-tx="${esc(t.id)}" class="tx-del-btn" aria-label="Hapus transaksi ${esc(t.no)}" title="Hapus transaksi">🗑️</button></div>`;
   }).join("") : `<div class="empty">Belum ada transaksi pada periode ini.</div>`;
   el.querySelectorAll("[data-reprint]").forEach(b=> b.onclick=()=>{
     lastReceipt = (loadLS(LS.tx)||[]).find(t=>t.id===b.dataset.reprint); showReceipt(lastReceipt);
@@ -1766,7 +1856,7 @@ function renderHistoryKaryawan(){
   el.innerHTML = list.length? list.slice().reverse().map(t=>{
     const d=new Date(t.ts);
     return `<div class="tx"><div class="t"><b>${esc(t.no)}</b><small>${d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})} · ${esc(t.method||"Tunai")}${t.namaPembeli?" · "+esc(t.namaPembeli):""} · ${esc(t.items.map(i=>i.nama+" "+i.qty+i.satuan).join(", "))}</small></div>
-      <div class="amt">${rp(t.total)}</div><button data-reprint="${t.id}">🖨️</button></div>`;
+      <div class="amt">${rp(t.total)}</div><button data-reprint="${esc(t.id)}">🖨️</button></div>`;
   }).join("") : `<div class="empty">Belum ada transaksi hari ini.</div>`;
   el.querySelectorAll("[data-reprint]").forEach(b=> b.onclick=()=>{
     lastReceipt = (loadLS(LS.tx)||[]).find(t=>t.id===b.dataset.reprint); showReceipt(lastReceipt);
@@ -1826,9 +1916,9 @@ function renderHGrid(){
   </div>`;
   el.innerHTML = head + products.map(p=>`<div class="hrow">
     <div class="nm">${esc(p.nama)}<small>${esc(p.kategori)} · per ${esc(p.satuan)}</small></div>
-    <input data-h="${p.id}" type="text" inputmode="numeric" data-rp="1" value="${fmtRpInput(p.harga)}" aria-label="Harga jual ${esc(p.nama)}">
-    <input data-modal="${p.id}" type="text" inputmode="numeric" data-rp="1" value="${p.modal==null?"":fmtRpInput(p.modal)}" placeholder="–" aria-label="Modal ${esc(p.nama)}">
-    <input data-s="${p.id}" type="number" min="0" step="0.5" value="${p.stok}" placeholder="–" aria-label="Stok ${esc(p.nama)}">
+    <input data-h="${esc(p.id)}" type="text" inputmode="numeric" data-rp="1" value="${fmtRpInput(p.harga)}" aria-label="Harga jual ${esc(p.nama)}">
+    <input data-modal="${esc(p.id)}" type="text" inputmode="numeric" data-rp="1" value="${p.modal==null?"":fmtRpInput(p.modal)}" placeholder="–" aria-label="Modal ${esc(p.nama)}">
+    <input data-s="${esc(p.id)}" type="number" min="0" step="0.5" value="${esc(p.stok)}" placeholder="–" aria-label="Stok ${esc(p.nama)}">
   </div>`).join("");
   document.getElementById("priceBanner").style.display = products.every(p=>(p.stok??0)<=0) ? "block" : "none";
 }
@@ -1838,7 +1928,7 @@ document.getElementById("btnSavePrices").onclick = ()=>{
   document.querySelectorAll("[data-h]").forEach(i=>{ const p=products.find(x=>x.id===i.dataset.h); if(p) p.harga=parseRpInput(i.value); });
   document.querySelectorAll("[data-s]").forEach(i=>{ const p=products.find(x=>x.id===i.dataset.s); if(p) p.stok=Math.max(0,parseFloat(i.value)||0); });
   saveLS(LS.prod, products);
-  const st=document.getElementById("saveStatus"); st.className="status ok"; st.textContent="✅ Tersimpan di HP ini. Aman dipakai jualan.";
+  const st=document.getElementById("saveStatus"); st.className="status"; st.textContent="";
   setBtnSuccess(document.getElementById("btnSavePrices"),"✅ Tersimpan","💾 Simpan Harga, Modal & Stok");
   renderGrid(); renderHGrid(); renderStok();
   saveModalToServer(modalSaveItems(products));
@@ -1850,8 +1940,10 @@ const cfg = Object.assign({}, DEFAULT_SHEET, loadLS(LS.cfg)||{});
 /* URL/token Apps Script baru diisi manual setelah deploy; tidak ada default lama. */
 saveLS(LS.cfg, cfg);
 /* Nilai Sheet ID / URL / token hanya ditampilkan di Mode Owner (lihat applyRole). */
-document.getElementById("scriptUrl").addEventListener("change",e=>{ cfg.scriptUrl=e.target.value.trim(); saveLS(LS.cfg,cfg); renderQueueStatus(); });
-document.getElementById("scriptToken").addEventListener("change",e=>{ cfg.scriptToken=e.target.value.trim(); saveLS(LS.cfg,cfg); renderQueueStatus(); });
+document.getElementById("scriptUrl").addEventListener("change",e=>{ const v=e.target.value.trim(); e.target.value=cfg.scriptUrl||"";
+  requirePinAgain("Ubah URL Apps Script",()=>{ cfg.scriptUrl=v; saveLS(LS.cfg,cfg); e.target.value=v; renderQueueStatus(); refreshStatusChecks(); }); });
+document.getElementById("scriptToken").addEventListener("change",e=>{ const v=e.target.value.trim(); e.target.value=cfg.scriptToken||"";
+  requirePinAgain("Ubah token Apps Script",()=>{ cfg.scriptToken=v; saveLS(LS.cfg,cfg); e.target.value=v; renderQueueStatus(); refreshStatusChecks(); }); });
 function extractSheetId(v){ const t=String(v||"").trim(); const m=t.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]+)/); return m?m[1]:t; }
 function renderSyncChip(){
   const chip=document.getElementById("syncChip"); const sync=loadLS(LS.sync)||{};
@@ -2027,11 +2119,13 @@ async function pullSheetInner(auto){
         if(stok===null && nama && satuan) stok=0;
         if(!nama || !satuan || !Number.isFinite(harga) || !Number.isFinite(stok) || harga<0 || stok<0)
           throw new Error("Baris produk tidak valid: "+(nama||("baris "+(i+2)))+" (satuan/harga/stok harus terisi dan tidak negatif)");
-        return {id:"s"+i, kategori:String(r.c[idx[0]]?.v||"").trim(), nama, satuan, harga:Math.round(harga), stok};
+        const satuanAman=/^[A-Za-z0-9 .\/-]{1,20}$/.test(satuan)?satuan:"kg";
+        return {id:"s"+i, kategori:String(r.c[idx[0]]?.v||"").trim().slice(0,40), nama:nama.slice(0,80), satuan:satuanAman,
+          harga:Math.min(10000000,Math.round(harga)), stok:Math.min(100000,stok)};
       });
     if(!rows.length) throw new Error("Sheet kosong.");
     const seen=new Set(); rows.forEach(r=>{ const k=r.nama+"|"+r.satuan; if(seen.has(k)) throw new Error("Produk dobel di Sheet: "+r.nama+" ("+r.satuan+")"); seen.add(k); });
-    rows.forEach(r=>{ const old=products.find(p=>p.nama===r.nama && p.satuan===r.satuan); r.modal=(old && old.modal!=null)?old.modal:null; });
+    rows.forEach(r=>{ const old=products.find(p=>p.nama===r.nama && p.satuan===r.satuan); r.modal=(isOwner && old && old.modal!=null)?old.modal:null; });
     if(isOwner && modalRowsCache.length){
       const applied=applyModalRows(rows, modalRowsCache, true);
       rows.splice(0, rows.length, ...applied.products);
@@ -2050,13 +2144,13 @@ async function pullSheetInner(auto){
     const changed=sig(rows)!==sig(products);
     if(!changed && !resolved.clearedCount){
       saveLS(LS.sync,{status:"ok",at:Date.now(),count:rows.length}); renderSyncChip();
-      if(!auto){ st.className="status ok"; st.textContent=pullSheetResultText(changed, resolved.clearedCount, rows.length, ""); setBtnSuccess(pullBtn,"✅ Sudah sama","⬇️ Tarik Harga & Stok dari Sheet"); }
+      if(!auto){ st.className="status"; st.textContent=""; setBtnSuccess(pullBtn,"✅ Sudah sama","⬇️ Tarik Harga & Stok dari Sheet"); }
       return true;
     }
     products = rows; saveLS(LS.prod, products); renderGrid(); renderHGrid(); renderStok();
     saveLS(LS.sync,{status:"ok",at:Date.now(),count:rows.length}); renderSyncChip();
     if(!auto){
-      st.className="status ok"; st.textContent=pullSheetResultText(changed, resolved.clearedCount, rows.length, new Date().toLocaleTimeString("id-ID"));
+      st.className="status"; st.textContent="";
       setBtnSuccess(pullBtn,"✅ Berhasil ditarik","⬇️ Tarik Harga & Stok dari Sheet");
     }
     return true;
@@ -2078,10 +2172,12 @@ function startAutoPull(){
   autoPullTimer=setInterval(()=>{ if(document.visibilityState==="visible"){ pullSheet(true); pullTransactions(true); } },AUTO_PULL_MS);
 }
 document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="visible"){ pullSheet(true); pullTransactions(true); startAutoPull(); }
+  if(document.visibilityState==="visible"){ checkOwnerSessionExpiry(); pullSheet(true); pullTransactions(true);
+    pullProductImages(); pullStockEvents(); if(isOwner) registerOwnerDevice(); startAutoPull(); }
   else stopAutoPull();
 });
-window.addEventListener("focus",()=>{ pullSheet(true); pullTransactions(true); registerEmployeeDevice(); });
+window.addEventListener("focus",()=>{ checkOwnerSessionExpiry(); pullSheet(true); pullTransactions(true);
+  pullProductImages(); pullStockEvents(); registerEmployeeDevice(); if(isOwner) registerOwnerDevice(); });
 window.addEventListener("online",()=>{ pullSheet(true); pullTransactions(true); registerEmployeeDevice(true); });
 pullSheet(true);   /* tarik saat aplikasi dibuka */
 /* pullTransactions dipanggil di init (fungsi didefinisikan di bawah) */
@@ -2104,12 +2200,82 @@ function renderQueueStatus(){
   const q=loadQueue(); const c=loadLS(LS.cfg)||cfg;
   if(!c.scriptUrl || !c.scriptToken){ el.className="status err"; el.textContent="⚠️ Apps Script baru belum diatur (URL/token kosong). "+q.length+" transaksi antre aman di HP, belum terkirim."; }
   else if(q.length){ el.className="status err"; el.textContent="⏳ "+q.length+" transaksi antre/gagal kirim. Tekan Kirim Ulang setelah online."; }
-  else { el.className="status ok"; el.textContent="✅ Tidak ada antrean transaksi."; }
+  else { el.className="status"; el.textContent=""; }
+  if(typeof refreshStatusChecks==="function") refreshStatusChecks();
 }
 function deviceId(){
   let d=loadLS(LS.device);
-  if(!d){ d="dev-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8); saveLS(LS.device,d); }
+  /* Server v8: deviceId hanya [A-Za-z0-9_-]{8,80}; ID lama berkarakter
+     lain diganti sekali agar device_register tidak ditolak selamanya. */
+  if(!/^[A-Za-z0-9_-]{8,80}$/.test(String(d||""))){ d="dev-"+Date.now().toString(36)+"-"+randomToken(14); saveLS(LS.device,d); }
   return d;
+}
+function randomToken(n){
+  const chars="abcdefghijklmnopqrstuvwxyz0123456789"; let out="";
+  try{ const a=new Uint8Array(n); crypto.getRandomValues(a); a.forEach(b=>out+=chars[b%chars.length]); }
+  catch(e){ for(let i=0;i<n;i++) out+=chars[Math.floor(Math.random()*chars.length)]; }
+  return out;
+}
+function deviceSecret(){
+  let s=loadLS(LS.deviceSecret);
+  if(!/^[A-Za-z0-9_-]{32,128}$/.test(String(s||""))){ /* v8: secret 32-128 karakter */
+    try{ const a=new Uint8Array(32); crypto.getRandomValues(a);
+      s=btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+    }catch(e){ s=randomToken(43); }
+    saveLS(LS.deviceSecret,s);
+  }
+  return s;
+}
+/* Kontrak server v8: SEMUA POST ke Apps Script kasir membawa
+   token + deviceId + deviceSecret (device_register juga keduanya).
+   Aksi Owner membawa ownerSession (memori saja) — bukan klaim peran,
+   bukan actorId, dan PIN plaintext tidak pernah dikirim.
+   Mode sesi: "required" (aksi Owner), "ifAvailable" (sale diskon>20%
+   yang masih dalam toleransi server), "never" (karyawan/umum). */
+const OWNER_SESSION_ACTIONS={modal_list:1,modal_save:1,void:1,restore:1,
+  owner_devices:1,devices:1,owner_device_ping:1,device_claim_main:1,
+  device_admin:1,product_image_save:1,product_image_delete:1,
+  owner_pin_change:1,owner_session_revoke:1};
+function ownerSessionMode(payload){
+  if(payload && payload.__ownerSessionMode) return payload.__ownerSessionMode;
+  return OWNER_SESSION_ACTIONS[String(payload&&payload.action||"")] ? "required" : "never";
+}
+function serverPayload(payload, opts){
+  const c=Object.assign({},cfg,loadLS(LS.cfg)||{});
+  const out=Object.assign({},payload);
+  delete out.__ownerSessionMode;
+  delete out.pin; delete out.sessionToken;
+  delete out.roleClaim; delete out.actorId;
+  out.token=c.scriptToken;
+  out.deviceId=deviceId();
+  out.deviceSecret=deviceSecret();
+  const mode=(opts&&opts.noOwnerSession)?"never":ownerSessionMode(payload);
+  if(mode!=="never" && !out.ownerSession && hasOwnerServerSession())
+    out.ownerSession=ownerServerSession.ownerSession;
+  if(mode==="never") delete out.ownerSession;
+  return out;
+}
+let deviceRegisterPromise=null, deviceRegisteredKey="";
+async function ensureDeviceRegistered(){
+  const c=Object.assign({},cfg,loadLS(LS.cfg)||{});
+  if(!c.scriptUrl || !c.scriptToken) return {ok:false,configured:false,error:"URL/token Apps Script belum diatur"};
+  const key=String(c.scriptUrl)+"|"+String(c.scriptToken);
+  if(deviceRegisteredKey===key) return {ok:true};
+  if(deviceRegisterPromise) return deviceRegisterPromise;
+  deviceRegisterPromise=(async()=>{
+    let r=await modalServerCall({action:"device_register",device:currentDeviceInfo()},{skipRegister:true});
+    if(r.ok){ serverV8Known=true; saveDeviceAdmin(); }
+    else if(/tidak dikenal|unknown/i.test(String(r.error||""))){
+      /* Server lama: fallback device_ping; fitur v8 pending, tanpa PIN. */
+      r=await modalServerCall({action:"device_ping",device:currentDeviceInfo()},{skipRegister:true});
+      if(!r.ok && /tidak dikenal|unknown/i.test(String(r.error||"")))
+        r={ok:true,legacy:true,data:{}}; /* server sangat lama: token saja */
+    }
+    if(r.ok || r.errorCode==="perangkat_dibatasi") deviceRegisteredKey=key;
+    return r;
+  })();
+  try{ return await deviceRegisterPromise; }
+  finally{ deviceRegisterPromise=null; }
 }
 function enqueueTx(tx, kind){
   kind=kind||"sale";
@@ -2119,6 +2285,17 @@ function enqueueTx(tx, kind){
   processQueue();
   fetchCentralPin();
 }
+function queueEntryNeedsOwnerSession(entry){
+  if(!entry) return false;
+  if(entry.kind==="void" || entry.kind==="restore") return true;
+  if(entry.kind==="sale"){
+    const tx=entry.tx||{};
+    const sub=Number(tx.subtotal)||cartItemsTotal(tx.items||[]);
+    /* Server: diskon karyawan maks 20% + toleransi pembulatan Rp500. */
+    return (Number(tx.potongan)||0) > Math.floor(sub*0.20)+500;
+  }
+  return false;
+}
 let queueBusy=false;
 async function processQueue(){
   if(queueBusy) return; queueBusy=true;
@@ -2126,31 +2303,54 @@ async function processQueue(){
     let q=loadQueue().map(normalizeQueueEntry).filter(Boolean); saveQueue(q);
     let anyOk=false;
     for(const entry of [...q]){
+      if(serverV8Known && queueEntryNeedsOwnerSession(entry) && !hasOwnerServerSession()){
+        /* Pending sesi Owner: antrean aman di HP, transaksi lain tetap jalan. */
+        markTxSend(entry.tx.id,"antre","Menunggu sesi Owner server (masuk PIN Owner).");
+        continue;
+      }
       const res=await sendEventToSheet(entry);
       if(res.ok){
         anyOk=true;
         q=q.filter(x=>!(x.kind===entry.kind && x.tx.id===entry.tx.id)); saveQueue(q);
         markTxSend(entry.tx.id,"terkirim","");
         if(entry.kind!=="void") confirmPendingStock(entry.tx.id);
+      }else if(res.errorCode==="sesi_owner_tidak_valid" || res.errorCode==="sesi_owner_pending"
+          || res.errorCode==="diskon_melebihi_batas"){
+        markTxSend(entry.tx.id,"antre",res.error||"Menunggu sesi Owner server.");
+        continue;
       }else{ markTxSend(entry.tx.id, res.configured?"gagal":"antre", res.error||""); break; }
     }
     if(anyOk){ pullSheet(true,true); pullTransactions(true,true); }
   }finally{ queueBusy=false; renderQueueStatus(); renderHistory(); }
 }
 async function sendEventToSheet(entry){
-  const c=Object.assign({},cfg,loadLS(LS.cfg)||{});
-  if(!c.scriptUrl || !c.scriptToken) return {ok:false,configured:false,error:"URL/token Apps Script belum diatur"};
-  try{
-    const tx=entry.tx;
-    const payload={...tx, action:entry.kind,
-      items:(tx.items||[]).map(i=>{ const {modal, ...rest}=i; return rest; }),
-      token:c.scriptToken, appVersion:APP_VERSION};
-    const resp=await fetch(c.scriptUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
-    const text=await resp.text();
-    let data=null; try{ data=JSON.parse(text); }catch(e){}
-    if(data && data.ok) return {ok:true,duplicate:!!data.duplicate};
-    return {ok:false,configured:true,error:(data&&(data.message||data.error))||("Respons server tidak terkonfirmasi (HTTP "+resp.status+")")};
-  }catch(e){ return {ok:false,configured:true,error:"Jaringan/server: "+e.message}; }
+  const tx=entry.tx||{};
+  let payload;
+  if(entry.kind==="void" || entry.kind==="restore"){
+    /* v8: hanya {ownerSession,id}; item asli diambil server. */
+    payload={action:entry.kind, id:tx.id, __ownerSessionMode:"required"};
+  }else{
+    const items=(tx.items||[]).map(i=>{
+      const item={nama:i.nama,satuan:i.satuan,qty:Number(i.qty),harga:Math.round(Number(i.harga)||0)};
+      if(i.dadakan) item.dadakan=true;
+      return item;
+    });
+    const sub=Number(tx.subtotal)||cartItemsTotal(items);
+    const potongan=Math.round(Number(tx.potongan)||0);
+    payload={action:"sale", id:tx.id, no:tx.no, ts:Number(tx.ts), items,
+      potongan, total:Math.round(Number(tx.total)||0),
+      tunai:Math.round(Number(tx.tunai)||0), kembali:Math.round(Number(tx.kembali)||0),
+      method:tx.method||"Tunai", rev:Math.max(1,Number(tx.rev)||1),
+      updatedAt:Number(tx.updatedAt)||Number(tx.ts)||Date.now(),
+      /* Diskon >20% membawa ownerSession bila ada; wajib bila melewati
+         toleransi server 20%+Rp500. Modal tidak pernah ikut. */
+      __ownerSessionMode: potongan>sub*0.20
+        ? (potongan>Math.floor(sub*0.20)+500 ? "required" : "ifAvailable")
+        : "never"};
+  }
+  const r=await modalServerCall(payload);
+  if(r.ok) return {ok:true,duplicate:!!(r.data&&r.data.duplicate)};
+  return {ok:false,configured:r.configured!==false,error:r.error||"",errorCode:r.errorCode||""};
 }
 /* v35: tarik transaksi bersama dari server (31 hari terakhir).
    Jalan otomatis bersama tarik Sheet; gagal/offline diam memakai data
@@ -2161,9 +2361,10 @@ function renderTxSyncStatus(){
   const el=document.getElementById("txSyncStatus"); if(!el) return;
   const st=loadLS(LS.txSync)||{}; const c=loadLS(LS.cfg)||cfg;
   if(!c.scriptUrl || !c.scriptToken){ el.className="status err"; el.textContent="⚠️ Sinkron antar-HP belum aktif: URL/token Apps Script belum diatur di perangkat ini (Mode Owner)."; }
-  else if(st.status==="ok" && st.at){ el.className="status ok"; el.textContent="✅ Transaksi sinkron antar-HP terakhir "+new Date(st.at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+"."; }
-  else if(st.status==="err"){ el.className="status err"; el.textContent="❌ Sinkron transaksi gagal: "+(st.error||"")+" — perbarui Apps Script ke template v7 lalu deploy ulang."; }
-  else { el.className="status"; el.textContent="⏳ Sinkron transaksi antar-HP belum pernah jalan di perangkat ini."; }
+  else if(st.status==="ok" && st.at){ el.className="status"; el.textContent=""; }
+  else if(st.status==="err"){ el.className="status err"; el.textContent="❌ Sinkron transaksi gagal: "+(st.error||"")+" — periksa koneksi/server Apps Script template v8."; }
+  else { el.className="status"; el.textContent=""; }
+  if(typeof refreshStatusChecks==="function") refreshStatusChecks();
 }
 async function pullTransactions(auto, force){
   if(txPullInFlight) return false;
@@ -2175,11 +2376,10 @@ async function pullTransactions(auto, force){
   if(!c.scriptUrl || !c.scriptToken){ renderTxSyncStatus(); return false; }
   txPullInFlight=true; lastTxPullAt=Date.now();
   try{
-    const resp=await fetch(c.scriptUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify({action:"list", token:c.scriptToken, since:Date.now()-31*86400000, appVersion:APP_VERSION})});
-    const data=await resp.json().catch(()=>null);
-    if(!data || !data.ok || !Array.isArray(data.transactions))
-      throw new Error((data&&(data.message||data.error))||"Server belum mendukung sinkron transaksi (perbarui Apps Script v7)");
+    const r=await modalServerCall({action:"list", since:Date.now()-31*86400000});
+    const data=r.ok?r.data:null;
+    if(!data || !Array.isArray(data.transactions))
+      throw new Error(r.error||"Server belum mendukung sinkron transaksi (perbarui Apps Script v8)");
     const merged=mergeServerTx(loadLS(LS.tx)||[], data.transactions);
     saveLS(LS.tx, merged.list);
     /* status berubah dari perangkat lain: jaga stok lokal dari tarik Sheet */
@@ -2208,22 +2408,47 @@ let modalRowsCache=[];
 let modalPullInFlight=false, lastModalPullAt=0;
 function renderModalSyncStatus(){
   const el=document.getElementById("modalSyncStatus"); if(!el) return;
-  if(!isOwner){ el.textContent=""; el.className="status"; return; }
+  if(!isOwner){ el.textContent=""; el.className="status"; if(typeof refreshStatusChecks==="function") refreshStatusChecks(); return; }
   const st=loadLS(LS.modalSync)||{}; const c=loadLS(LS.cfg)||cfg;
   if(!c.scriptUrl || !c.scriptToken){ el.className="status err"; el.textContent="⚠️ Modal belum sinkron: URL/token Apps Script belum diatur."; }
-  else if(st.status==="ok" && st.at){ el.className="status ok"; el.textContent="✅ Modal sinkron terakhir "+new Date(st.at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+"."; }
-  else if(st.status==="err"){ el.className="status err"; el.textContent="❌ Sinkron modal gagal: "+(st.error||"")+" — perbarui Apps Script ke template v7 lalu deploy ulang."; }
-  else { el.className="status"; el.textContent="⏳ Modal belum pernah disinkronkan di perangkat ini."; }
+  else if(st.status==="ok" && st.at){ el.className="status"; el.textContent=""; }
+  else if(st.status==="err"){ el.className="status err"; el.textContent="❌ Sinkron modal gagal/pending: "+(st.error||""); }
+  else { el.className="status"; el.textContent=""; }
+  if(typeof refreshStatusChecks==="function") refreshStatusChecks();
 }
-async function modalServerCall(payload){
+async function modalServerCall(payload, opts){
   const c=Object.assign({},cfg,loadLS(LS.cfg)||{});
   if(!c.scriptUrl || !c.scriptToken) return {ok:false, configured:false, error:"URL/token Apps Script belum diatur"};
+  const action=String(payload&&payload.action||"");
+  if(action!=="device_register" && !(opts&&opts.skipRegister)){
+    const reg=await ensureDeviceRegistered();
+    if(!reg.ok){
+      if(action==="device_ping" && reg.errorCode!=="perangkat_dibatasi"){
+        /* ping tetap dicoba agar status dibatasi terbaca */
+      }else return {ok:false, configured:true, error:reg.error||"Perangkat belum terdaftar di server.",
+        errorCode:reg.errorCode||""};
+    }
+  }
+  if(ownerSessionMode(payload)==="required" && serverV8Known && !hasOwnerServerSession()
+      && !(payload&&payload.ownerSession)){
+    /* Fitur Owner pending sampai PIN dimasukkan lagi; tidak menebak sesi. */
+    return {ok:false, configured:true, errorCode:"sesi_owner_pending",
+      error:"Sesi Owner server belum aktif (maks 15 menit). Masuk ulang PIN Owner."};
+  }
   try{
     const resp=await fetch(c.scriptUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify({...payload, token:c.scriptToken, appVersion:APP_VERSION})});
+      body:JSON.stringify(serverPayload(payload))});
     const data=await resp.json().catch(()=>null);
+    if(data && typeof data==="object"){
+      if("isMain" in data || "dibatasi" in data || "utamaId" in data)
+        applyDeviceAdminState(data);
+      if(data.error==="sesi_owner_tidak_valid"){ serverV8Known=true; clearOwnerServerSession(); saveDeviceAdmin(); }
+      if(data.error==="perangkat_dibatasi") applyDeviceAdminState({isMain:false,dibatasi:true});
+      if(action==="device_register" && data.ok){ serverV8Known=true; saveDeviceAdmin(); }
+    }
     if(data && data.ok) return {ok:true, data};
-    return {ok:false, configured:true, error:(data&&(data.message||data.error))||("Respons server tidak terkonfirmasi (HTTP "+resp.status+")")};
+    return {ok:false, configured:true, errorCode:(data&&data.error)||"",
+      error:(data&&(data.message||data.error))||("Respons server tidak terkonfirmasi (HTTP "+resp.status+")")};
   }catch(e){ return {ok:false, configured:true, error:"Jaringan/server: "+e.message}; }
 }
 async function pullModal(auto, force){
@@ -2237,7 +2462,7 @@ async function pullModal(auto, force){
   try{
     const r=await modalServerCall({action:"modal_list"});
     if(!r.ok || !Array.isArray(r.data.modal))
-      throw new Error(r.error||"Server belum mendukung sinkron modal (perbarui Apps Script v7)");
+      throw new Error(r.error||"Server belum mendukung sinkron modal (perbarui Apps Script v8)");
     modalRowsCache=normalizeModalRows(r.data.modal);
     const applied=applyModalRows(products, modalRowsCache, true);
     if(applied.changed){ products=applied.products; saveLS(LS.prod, products); }
@@ -2252,9 +2477,13 @@ async function pullModal(auto, force){
 }
 async function saveModalToServer(items){
   if(!isOwner) return false;
-  const rows=normalizeModalRows(items);
+  const rows=normalizeModalRows(items).filter(x=>x.modal==null||x.modal<=5000000);
   if(!rows.length) return false;
-  const r=await modalServerCall({action:"modal_save", items:rows});
+  let r={ok:true};
+  for(let i=0;i<rows.length;i+=100){ /* server: 1-100 item per panggilan */
+    r=await modalServerCall({action:"modal_save", items:rows.slice(i,i+100)});
+    if(!r.ok) break;
+  }
   if(r.ok){
     const map=new Map(modalRowsCache.map(x=>[modalKey(x.nama,x.satuan),x]));
     rows.forEach(x=>map.set(modalKey(x.nama,x.satuan),x));
@@ -2273,12 +2502,14 @@ async function saveModalToServer(items){
    payload tidak memuat token/modal, dan Karyawan tidak pernah menarik
    atau menampilkan daftar ini. Server v4 lama menolak aksi ini dengan
    "aksi tidak dikenal" — aplikasi tetap jalan, status di bawah yang
-   memberi tahu Owner untuk deploy ulang template v7. */
+   memberi tahu Owner untuk deploy ulang template v8. */
 let ownerDevicesCache=[];
 let ownerDevicesBusy=false;
-function currentOwnerDevice(){
+function currentDeviceInfo(){
   const info=deviceInfoFromUA(navigator.userAgent||"", navigator.platform||"", isNativeApp());
-  return {id:deviceId(), nama:info.nama, jenis:info.jenis, appVersion:APP_VERSION_NAME};
+  /* Kontrak v8: device hanya {nama,jenis,appVersion};
+     deviceId+deviceSecret ada di level payload. */
+  return {nama:info.nama, jenis:info.jenis, appVersion:APP_VERSION_NAME};
 }
 
 /* ===== v41: HP utama & batasi perangkat =====
@@ -2290,16 +2521,40 @@ function currentOwnerDevice(){
    lain hanya melihat daftar. */
 let mainDeviceId="";
 let restrictedDeviceIds=new Set();
-(function(){ const a=loadLS(LS.deviceAdmin)||{}; mainDeviceId=String(a.utamaId||""); restrictedDeviceIds=new Set(Array.isArray(a.dibatasi)?a.dibatasi:[]); })();
-function saveDeviceAdmin(){ saveLS(LS.deviceAdmin,{utamaId:mainDeviceId,dibatasi:[...restrictedDeviceIds]}); }
-function isMainDevice(){ return !!mainDeviceId && mainDeviceId===deviceId(); }
+let deviceIsMainSelf=false, deviceRestrictedSelf=false;
+(function(){ const a=loadLS(LS.deviceAdmin)||{}; mainDeviceId=String(a.utamaId||"");
+  restrictedDeviceIds=new Set(Array.isArray(a.dibatasi)?a.dibatasi:[]);
+  deviceIsMainSelf=!!a.isMain || (!!mainDeviceId && mainDeviceId===deviceId());
+  deviceRestrictedSelf=!!a.dibatasiSelf || restrictedDeviceIds.has(deviceId());
+  serverV8Known=!!a.serverV8; })();
+function saveDeviceAdmin(){ saveLS(LS.deviceAdmin,{utamaId:mainDeviceId,
+  dibatasi:[...restrictedDeviceIds], isMain:deviceIsMainSelf,
+  dibatasiSelf:deviceRestrictedSelf, serverV8:serverV8Known}); }
+function isMainDevice(){ return deviceIsMainSelf || (!!mainDeviceId && mainDeviceId===deviceId()); }
 function applyDeviceAdminState(data){
   if(!data || typeof data!=="object") return;
-  if("utamaId" in data) mainDeviceId=String(data.utamaId||"");
-  if(Array.isArray(data.dibatasi)) restrictedDeviceIds=new Set(data.dibatasi.map(String));
+  /* Balasan karyawan v8: hanya isMain/dibatasi (boolean) perangkat ini,
+     tanpa utamaId. utamaId+daftar dibatasi hanya konteks Owner. */
+  if(typeof data.isMain==="boolean"){
+    deviceIsMainSelf=data.isMain;
+    if(data.isMain) mainDeviceId=deviceId();
+    else if(mainDeviceId===deviceId()) mainDeviceId="";
+  }
+  if("utamaId" in data){
+    mainDeviceId=String(data.utamaId||"");
+    deviceIsMainSelf=!!mainDeviceId && mainDeviceId===deviceId();
+  }
+  if(Array.isArray(data.dibatasi)){
+    restrictedDeviceIds=new Set(data.dibatasi.map(String));
+    deviceRestrictedSelf=restrictedDeviceIds.has(deviceId());
+  }else if(typeof data.dibatasi==="boolean"){
+    deviceRestrictedSelf=data.dibatasi;
+    if(data.dibatasi) restrictedDeviceIds.add(deviceId());
+    else restrictedDeviceIds.delete(deviceId());
+  }
   saveDeviceAdmin();
   renderMainDevice();
-  if(restrictedDeviceIds.has(deviceId()) && !isMainDevice()){
+  if(deviceRestrictedSelf && !isMainDevice()){
     if(isOwner){ lockOwner(); }
     const st=document.getElementById("mainDeviceStatus");
     if(st){ st.className="status err"; st.textContent="⛔ Perangkat ini dibatasi oleh HP utama."; }
@@ -2310,16 +2565,17 @@ function renderMainDevice(){
   const btn=document.getElementById("btnClaimMainDevice");
   if(!info) return;
   if(!isOwner){ info.innerHTML=""; if(btn) btn.style.display="none"; return; }
-  if(btn) btn.style.display=mainDeviceId?"none":"";
-  info.innerHTML = !mainDeviceId
-    ? `<div class="empty">Belum ada HP utama. Klaim dari HP Saladin.</div>`
-    : isMainDevice()
-      ? `<div class="status ok">✅ HP ini adalah HP utama.</div>`
-      : `<div class="status">⭐ HP utama adalah perangkat lain. Perangkat ini tidak bisa membatasi perangkat.</div>`;
+  if(btn) btn.style.display=(isMainDevice()||mainDeviceId)?"none":"";
+  info.innerHTML = isMainDevice()
+    ? `<div class="empty">HP ini adalah HP utama.</div>`
+    : mainDeviceId
+      ? `<div class="empty">HP utama adalah perangkat lain. Perangkat ini tidak bisa membatasi perangkat.</div>`
+      : `<div class="empty">Belum ada HP utama (atau belum termuat dari server). Klaim dari HP Saladin.</div>`;
+  if(typeof refreshStatusChecks==="function") refreshStatusChecks();
 }
 function deviceAdminBtnsHTML(d, kind){
   if(!isMainDevice() || d.id===deviceId()) return "";
-  const restricted=restrictedDeviceIds.has(d.id);
+  const restricted=!!d.dibatasi || restrictedDeviceIds.has(d.id);
   return `<div class="device-admin-btns">
     ${restricted
       ? `<button type="button" data-dev-op="bebaskan" data-dev-id="${esc(d.id)}" data-dev-nama="${esc(d.nama)}">✅ Bebaskan</button>`
@@ -2329,8 +2585,8 @@ function deviceAdminBtnsHTML(d, kind){
   </div>`;
 }
 function deviceBadgesHTML(d){
-  return (d.id===mainDeviceId?`<span class="device-main-badge">⭐ HP Utama</span>`:"")
-    + (restrictedDeviceIds.has(d.id)?`<span class="device-restricted-badge">⛔ Dibatasi</span>`:"");
+  return ((d.isMain||d.id===mainDeviceId)?`<span class="device-main-badge">⭐ HP Utama</span>`:"")
+    + ((d.dibatasi||restrictedDeviceIds.has(d.id))?`<span class="device-restricted-badge">⛔ Dibatasi</span>`:"");
 }
 function bindDeviceAdminBtns(el){
   if(!el) return;
@@ -2340,15 +2596,18 @@ async function deviceAdminAction(op,targetId,nama){
   if(!isOwner || !isMainDevice()) return;
   const label={batasi:"Batasi",bebaskan:"Bebaskan",keluarkan:"Keluarkan",jadikan_utama:"Jadikan HP utama"}[op]||op;
   if(!confirm(label+" perangkat "+(nama||targetId)+"?")) return;
+  requirePinAgain(label+" perangkat",()=>deviceAdminActionInner(op,targetId,label));
+}
+async function deviceAdminActionInner(op,targetId,label){
   const st=document.getElementById("mainDeviceStatus");
-  const r=await modalServerCall({action:"device_admin", actorId:deviceId(), targetId, op});
+  const r=await modalServerCall({action:"device_admin", targetId, op}); /* {ownerSession,targetId,op} */
   if(r.ok){
     applyDeviceAdminState(r.data);
     if(Array.isArray(r.data.ownerDevices)) ownerDevicesCache=normalizeOwnerDevices(r.data.ownerDevices,true);
     if(Array.isArray(r.data.employeeDevices)) employeeDevicesCache=normalizeOwnerDevices(r.data.employeeDevices,true);
     renderOwnerDevices(); renderEmployeeDevices(); renderMainDevice();
-    if(st){ st.className="status ok"; st.textContent="✅ "+label+" perangkat berhasil."; }
-  }else if(st){ st.className="status err"; st.textContent="❌ "+(r.error||"Gagal")+" — pastikan server Apps Script template v7 sudah ter-deploy."; }
+    if(st){ st.className="status"; st.textContent=""; } if(typeof refreshStatusChecks==="function") refreshStatusChecks();
+  }else if(st){ st.className="status err"; st.textContent="❌ "+(r.error||"Gagal")+" — pastikan server Apps Script template v8 sudah ter-deploy."; }
 }
 function renderOwnerDevices(){
   const listEl=document.getElementById("ownerDevicesList");
@@ -2369,21 +2628,29 @@ function renderOwnerDevices(){
 }
 function ownerDevicesErrorText(r){
   const err=String((r&&r.error)||"");
+  if(r && (r.errorCode==="sesi_owner_pending"||r.errorCode==="sesi_owner_tidak_valid"))
+    return "⏳ "+err+" Daftar perangkat pending.";
   if(r && r.configured===false) return "⚠️ Daftar perangkat belum aktif: URL/token Apps Script belum diatur di perangkat ini.";
-  if(/tidak dikenal|unknown/i.test(err)) return "⚠️ Server masih versi lama: deploy ulang Apps Script template v7 agar daftar perangkat Owner aktif. Fitur lain tetap jalan.";
-  return "❌ Daftar perangkat gagal dimuat: "+(err||"respons server tidak terkonfirmasi")+" — perbarui Apps Script ke template v7 lalu deploy ulang.";
+  if(/tidak dikenal|unknown/i.test(err)) return "⚠️ Server masih versi lama: deploy ulang Apps Script template v8 agar daftar perangkat Owner aktif. Fitur lain tetap jalan.";
+  return "❌ Daftar perangkat gagal dimuat: "+(err||"respons server tidak terkonfirmasi")+" — perbarui Apps Script ke template v8 lalu deploy ulang.";
 }
-async function registerOwnerDevice(){
+let lastOwnerPingAt=0;
+async function registerOwnerDevice(force){
   if(!isOwner || ownerDevicesBusy) return false;
+  const c=Object.assign({},cfg,loadLS(LS.cfg)||{});
+  if(!c.scriptUrl || !c.scriptToken) return false;
+  if(!force && Date.now()-lastOwnerPingAt<5*60*1000) return false;
   ownerDevicesBusy=true;
   try{
-    const r=await modalServerCall({action:"owner_device_ping", device:currentOwnerDevice()});
+    const r=await modalServerCall({action:"owner_device_ping", device:currentDeviceInfo()});
     const st=document.getElementById("ownerDevicesStatus");
     if(r.ok && Array.isArray(r.data.devices)){
       ownerDevicesCache=normalizeOwnerDevices(r.data.devices, true);
       applyDeviceAdminState(r.data);
+      lastOwnerPingAt=Date.now();
       renderOwnerDevices(); renderEmployeeDevices();
-      if(st){ st.className="status ok"; st.textContent="✅ Perangkat ini tercatat masuk Owner; daftar tersinkron privat."; }
+      if(st){ st.className="status"; st.textContent=""; }
+      if(typeof refreshStatusChecks==="function") refreshStatusChecks();
       return true;
     }
     renderOwnerDevices();
@@ -2402,7 +2669,8 @@ async function pullOwnerDevices(){
       ownerDevicesCache=normalizeOwnerDevices(r.data.devices, true);
       applyDeviceAdminState(r.data);
       renderOwnerDevices(); renderEmployeeDevices();
-      if(st){ st.className="status ok"; st.textContent="✅ Daftar perangkat Owner tersinkron privat."; }
+      if(st){ st.className="status"; st.textContent=""; }
+      if(typeof refreshStatusChecks==="function") refreshStatusChecks();
       return true;
     }
     renderOwnerDevices();
@@ -2440,16 +2708,22 @@ function renderEmployeeDevices(){
 }
 function employeeDevicesErrorText(r){
   const err=String((r&&r.error)||"");
+  if(r && (r.errorCode==="sesi_owner_pending"||r.errorCode==="sesi_owner_tidak_valid"))
+    return "⏳ "+err+" Daftar perangkat pending.";
   if(r && r.configured===false) return "⚠️ Daftar perangkat karyawan belum aktif: URL/token Apps Script belum diatur di perangkat ini.";
-  if(/tidak dikenal|unknown/i.test(err)) return "⚠️ Server masih versi lama: deploy ulang Apps Script template v7 agar daftar perangkat karyawan aktif. Fitur lain tetap jalan.";
-  return "❌ Daftar perangkat karyawan gagal dimuat: "+(err||"respons server tidak terkonfirmasi")+" — perbarui Apps Script ke template v7 lalu deploy ulang.";
+  if(/tidak dikenal|unknown/i.test(err)) return "⚠️ Server masih versi lama: deploy ulang Apps Script template v8 agar daftar perangkat karyawan aktif. Fitur lain tetap jalan.";
+  return "❌ Daftar perangkat karyawan gagal dimuat: "+(err||"respons server tidak terkonfirmasi")+" — perbarui Apps Script ke template v8 lalu deploy ulang.";
 }
 async function registerEmployeeDevice(force){
   if(employeeDevicesBusy) return false;
   if(!force && Date.now()-lastEmployeePingAt<5*60*1000) return false;
   employeeDevicesBusy=true;
   try{
-    const r=await modalServerCall({action:"device_ping", device:currentOwnerDevice()});
+    const reg=await ensureDeviceRegistered();
+    if(!reg.ok) return false;
+    if(reg.legacy){ lastEmployeePingAt=Date.now(); return true; }
+    /* device_ping: balasan karyawan {isMain,dibatasi} tanpa utamaId. */
+    const r=await modalServerCall({action:"device_ping", device:currentDeviceInfo()});
     if(r.ok){ lastEmployeePingAt=Date.now(); applyDeviceAdminState(r.data); return true; }
     return false;
   }finally{ employeeDevicesBusy=false; }
@@ -2465,7 +2739,8 @@ async function pullEmployeeDevices(){
       employeeDevicesCache=normalizeOwnerDevices(r.data.devices, true);
       applyDeviceAdminState(r.data);
       renderEmployeeDevices();
-      if(st){ st.className="status ok"; st.textContent="✅ Daftar perangkat karyawan tersinkron privat."; }
+      if(st){ st.className="status"; st.textContent=""; }
+      if(typeof refreshStatusChecks==="function") refreshStatusChecks();
       return true;
     }
     renderEmployeeDevices();
@@ -2497,17 +2772,19 @@ if(btnClaimMainEl) btnClaimMainEl.onclick=async ()=>{
   if(!isOwner) return;
   if(mainDeviceId){ renderMainDevice(); return; }
   if(!confirm("Jadikan HP ini HP utama? Hanya HP ini yang nanti bisa membatasi/mengeluarkan perangkat lain.")) return;
+  requirePinAgain("Jadikan HP ini HP utama",async ()=>{
   setBtnLoading(btnClaimMainEl,"Mengklaim HP utama…");
-  const r=await modalServerCall({action:"device_claim_main", device:currentOwnerDevice()});
+  const r=await modalServerCall({action:"device_claim_main", device:currentDeviceInfo()});
   const st=document.getElementById("mainDeviceStatus");
   if(r.ok){
     applyDeviceAdminState(r.data);
     if(Array.isArray(r.data.devices)) ownerDevicesCache=normalizeOwnerDevices(r.data.devices,true);
     renderOwnerDevices(); renderEmployeeDevices(); renderMainDevice();
-    if(st){ st.className="status ok"; st.textContent="✅ HP ini sekarang HP utama."; }
-  }else if(st){ st.className="status err"; st.textContent="❌ "+(r.error||"Klaim gagal")+" — pastikan server Apps Script template v7 sudah ter-deploy."; }
+    if(st){ st.className="status"; st.textContent=""; }
+  }else if(st){ st.className="status err"; st.textContent="❌ "+(r.error||"Klaim gagal")+" — pastikan server Apps Script template v8 sudah ter-deploy."; }
   restoreBtn(btnClaimMainEl,"⭐ Jadikan HP Ini HP Utama");
   renderMainDevice();
+  });
 };
 const btnSyncModalEl=document.getElementById("btnSyncModal");
 if(btnSyncModalEl) btnSyncModalEl.onclick=async ()=>{
@@ -2569,10 +2846,12 @@ function applyStockOutTo(p, qty){
 }
 function cartItemsTotal(items){ return (items||[]).reduce((s,c)=>s+(Number(c.qty)||0)*(Number(c.harga)||0),0); }
 function dadakanItem(nama, satuan, harga, qty, modal){
-  return {id:"dadakan-"+String(nama||"").trim().toLowerCase().replace(/\s+/g,"-")+"-"+(Number(harga)||0),
-    nama:String(nama||"").trim(), satuan:satuan||"kg", kategori:"Cumi & Lainnya",
-    harga:Math.max(0,Number(harga)||0), qty:Number(qty)||0,
-    modal:(modal==null||modal==="")?null:Math.max(0,Number(modal)||0), dadakan:true};
+  const slug=String(nama||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)||"barang";
+  const sat=["kg","ekor","pcs"].indexOf(String(satuan||""))>=0?String(satuan):"kg";
+  return {id:"dadakan-"+slug+"-"+sat+"-"+(Number(harga)||0),
+    nama:String(nama||"").trim().slice(0,80), satuan:sat, kategori:"Cumi & Lainnya",
+    harga:Math.min(500000,Math.max(0,Number(harga)||0)), qty:Math.min(20,Math.max(0,Number(qty)||0)),
+    modal:(modal==null||modal==="")?null:Math.min(2000000,Math.max(0,Number(modal)||0)), dadakan:true};
 }
 function filterByRange(items, range, nowTs){
   items=(items||[]).filter(x=>txStatus(x)==="aktif");
@@ -2745,7 +3024,7 @@ function stokHTML(owner, prods, ins, outs){
     <div class="status" id="soStatus"></div>
   </div>`;
   h += `<div class="card panel"><h3>📦 Stok &amp; Harga Jual</h3>` +
-    (ready.length? ready.map(p=>`<div class="listrow"><div><b>${esc(p.nama)}</b>${isLowStock(p)?' <span class="tag" style="background:#fdeaea;color:#b4232a">⚠️ Menipis</span>':""}<small>${esc(p.kategori)} · stok ${p.stok} ${esc(p.satuan)}</small></div>` +
+    (ready.length? ready.map(p=>`<div class="listrow"><div><b>${esc(p.nama)}</b>${isLowStock(p)?' <span class="tag" style="background:#fdeaea;color:#b4232a">⚠️ Menipis</span>':""}<small>${esc(p.kategori)} · stok ${esc(p.stok)} ${esc(p.satuan)}</small>${(typeof canEditProductImage==="function"&&canEditProductImage())?`<button type="button" class="prod-img-btn" data-edit-image="${esc(p.id)}">📷 Ganti Gambar</button>${(typeof customProductImages!=="undefined"&&customProductImages[modalKey(p.nama,p.satuan)]&&!customProductImages[modalKey(p.nama,p.satuan)].pendingDelete)?`<button type="button" class="prod-img-btn" data-delete-image="${esc(p.id)}">🗑️ Hapus Gambar</button>`:""}`:""}</div>` +
       `<div class="amt">${rp(p.harga)}/${esc(p.satuan)}${owner?`<small style="text-align:right">${p.modal==null?"modal belum diketahui":"modal "+rp(p.modal)+"/"+esc(p.satuan)}</small>`:""}</div></div>`).join("")
       : `<div class="empty">Belum ada stok ready.</div>`) + `</div>`;
   if(owner){
@@ -2756,14 +3035,16 @@ function stokHTML(owner, prods, ins, outs){
       ${np.unknown?`<div class="listrow"><div>Produk ready yang modalnya belum diketahui</div><div class="amt">${np.unknown} produk</div></div>`:""}
     </div>`;
   }
-  if(owner && ins && ins.length){
-    h += `<div class="card panel"><h3>Riwayat Stock In</h3>` + ins.slice(-20).reverse().map(r=>
-      `<div class="listrow"><div><b>${esc(r.nama)}</b> +${r.qty} ${esc(r.satuan)}<small>${esc(r.tanggal)} · beli ${rp(r.hargaBeli)}/${esc(r.satuan)} · jual ${rp(r.hargaJual)}/${esc(r.satuan)}${r.catatan?" · "+esc(r.catatan):""}</small></div><div class="amt">${rp(r.qty*r.hargaBeli)}</div></div>`).join("") + `</div>`;
+  const insAktif=(ins||[]).filter(r=>r&&!r.deleted), outsAktif=(outs||[]).filter(r=>r&&!r.deleted);
+  if(insAktif.length){
+    h += `<div class="card panel"><h3>Riwayat Stock In</h3>` + insAktif.slice(-20).reverse().map(r=>
+      `<div class="listrow"><div><b>${esc(r.nama)}</b> +${esc(r.qty)} ${esc(r.satuan)}<small>${esc(r.tanggal)}${owner&&r.hargaBeli!=null?" · beli "+rp(r.hargaBeli)+"/"+esc(r.satuan):""} · jual ${rp(r.hargaJual)}/${esc(r.satuan)}${r.catatan?" · "+esc(r.catatan):""}</small></div>` +
+      `<div class="amt">${owner&&r.hargaBeli!=null?rp(r.qty*r.hargaBeli):""}${owner?`<button type="button" class="stock-edit-btn" data-stock-edit="in" data-stock-id="${esc(r.id)}">Edit</button>`:""}</div></div>`).join("") + `</div>`;
   }
-  if(outs && outs.length){
-    h += `<div class="card panel"><h3>Riwayat Stock Out</h3>` + outs.slice(-20).reverse().map(r=>
-      `<div class="listrow"><div><b>${esc(r.nama)}</b> −${r.qty} ${esc(r.satuan)}<small>${esc(r.tanggal)} · ${esc(r.alasan)}${r.catatan?" · "+esc(r.catatan):""}</small></div>` +
-      (owner && r.modalSnapshot!=null ? `<div class="amt">−${rp(r.qty*r.modalSnapshot)}</div>` : ``) + `</div>`).join("") + `</div>`;
+  if(outsAktif.length){
+    h += `<div class="card panel"><h3>Riwayat Stock Out</h3>` + outsAktif.slice(-20).reverse().map(r=>
+      `<div class="listrow"><div><b>${esc(r.nama)}</b> −${esc(r.qty)} ${esc(r.satuan)}<small>${esc(r.tanggal)} · ${esc(r.alasan)}${r.catatan?" · "+esc(r.catatan):""}</small></div>` +
+      `<div class="amt">${owner && r.modalSnapshot!=null ? "−"+rp(r.qty*r.modalSnapshot) : ""}${owner?`<button type="button" class="stock-edit-btn" data-stock-edit="out" data-stock-id="${esc(r.id)}">Edit</button>`:""}</div></div>`).join("") + `</div>`;
   }
   return h;
 }
@@ -3139,7 +3420,7 @@ function normalizeOwnerDevices(list, owner){
       jenis:String(d.jenis||"").trim().slice(0,80),
       appVersion:String(d.appVersion||"").trim().slice(0,20),
       firstSeen:Number(d.firstSeen!=null?d.firstSeen:d.pertamaMasuk)||lastSeen||0,
-      lastSeen});
+      lastSeen, isMain:!!d.isMain, dibatasi:!!d.dibatasi});
   });
   return [...map.values()].sort((a,b)=>b.lastSeen-a.lastSeen);
 }
@@ -3162,6 +3443,164 @@ function filterEmployeeDevices(employee, owner){
 /* v41: hanya HP utama yang boleh mengelola perangkat lain. */
 function deviceAdminAllowed(actorId, utamaId){
   return !!utamaId && String(actorId||"")===String(utamaId);
+}
+
+/* ===== v42 pure: id aman, struk, diskon, dadakan, sesi, stok event, gambar ===== */
+function validSafeId(id){ return /^[A-Za-z0-9._:-]{1,80}$/.test(String(id||"")); }
+function sanitizeSatuan(s){ const v=String(s||"").trim(); return /^[A-Za-z0-9 .\/-]{1,20}$/.test(v)?v:"kg"; }
+function shortDeviceId(id){
+  const s=String(id||""); let h=5381;
+  for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))>>>0;
+  return h.toString(36).padStart(6,"0").slice(-6);
+}
+function makeTxId(devShort, ts, rand){
+  return "tx-"+String(devShort||"000000").replace(/[^a-z0-9]/gi,"").slice(0,8)
+    +"-"+Number(ts||0).toString(36)+"-"+String(rand||"").replace(/[^a-z0-9]/gi,"").slice(0,16);
+}
+function nextReceiptNo(txs, now){
+  const d=now||new Date();
+  const ymd=String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+  let max=0;
+  (txs||[]).forEach(t=>{
+    const m=String(t&&t.no||"").match(new RegExp("^DF-"+ymd+"-(\\d+)$"));
+    if(m) max=Math.max(max,parseInt(m[1],10));
+  });
+  return "DF-"+ymd+"-"+String(max+1).padStart(3,"0");
+}
+function discountLimitExceeded(subtotal, totalDiscount, owner){
+  if(owner) return false;
+  const sub=Math.max(0,Number(subtotal)||0), disc=Math.max(0,Number(totalDiscount)||0);
+  return sub>0 && disc>sub*0.20+0.5;
+}
+function validateDadakan(nama, satuan, harga, qty, modal){
+  const n=String(nama||"").trim();
+  if(n.length<2||n.length>80) return "Nama barang dadakan harus 2–80 karakter.";
+  if(["kg","ekor","pcs"].indexOf(String(satuan||""))<0) return "Satuan barang dadakan tidak valid.";
+  const h=Number(harga)||0, q=Number(qty)||0;
+  /* Batas server v8 barang dadakan: harga maks Rp500.000, qty maks 20. */
+  if(h<100||h>500000) return "Harga jual barang dadakan harus Rp100–Rp500.000 per satuan.";
+  if(q<=0||q>20) return "Jumlah barang dadakan harus lebih dari 0 dan maks 20.";
+  if(String(satuan)==="kg" && Math.abs(q*4-Math.round(q*4))>0.001)
+    return "Jumlah dadakan per kg harus kelipatan 0,25.";
+  if(String(satuan)!=="kg" && Math.round(q)!==q)
+    return "Jumlah dadakan per ekor/pcs harus bilangan bulat.";
+  if(modal!=null&&modal!==""&&(Number(modal)<0||Number(modal)>2000000)) return "Harga beli barang dadakan tidak wajar.";
+  return "";
+}
+/* Batas server v8 untuk sale: harga maks Rp2.000.000; qty kg maks 100
+   kelipatan 0,25; satuan lain bilangan bulat maks 500; dadakan maks
+   Rp500.000 & qty 20; maks 30 item; subtotal maks Rp50.000.000. */
+function validateSaleCart(items){
+  const list=items||[];
+  if(!list.length) return "Keranjang kosong.";
+  if(list.length>30) return "Maks 30 jenis barang per transaksi. Pisah jadi dua transaksi.";
+  const seen=new Set(); let subtotal=0;
+  for(const c of list){
+    const nama=String(c.nama||"").trim(), satuan=String(c.satuan||"").trim();
+    const qty=Number(c.qty)||0, harga=Number(c.harga)||0;
+    const key=nama.toLowerCase()+"|"+satuan.toLowerCase();
+    if(seen.has(key)) return "Barang dobel dalam satu transaksi: "+nama+". Gabungkan jumlahnya.";
+    seen.add(key);
+    if(harga<=0||harga>2000000||Math.round(harga)!==harga)
+      return "Harga "+nama+" harus Rp1–Rp2.000.000 per "+satuan+".";
+    if(qty<=0) return "Jumlah "+nama+" harus lebih dari 0.";
+    if(/kg/i.test(satuan)){
+      if(qty>100) return "Jumlah "+nama+" maks 100 kg per transaksi.";
+      if(Math.abs(qty*4-Math.round(qty*4))>0.001) return "Jumlah "+nama+" per kg harus kelipatan 0,25.";
+    }else{
+      if(qty>500) return "Jumlah "+nama+" maks 500 "+satuan+" per transaksi.";
+      if(Math.round(qty)!==qty) return "Jumlah "+nama+" per "+satuan+" harus bilangan bulat.";
+    }
+    if(c.dadakan && (harga>500000||qty>20))
+      return "Barang dadakan "+nama+" maks harga Rp500.000 dan jumlah 20.";
+    subtotal+=qty*harga;
+  }
+  if(Math.round(subtotal)>50000000) return "Subtotal maks Rp50.000.000 per transaksi. Pisah transaksinya.";
+  return "";
+}
+/* Batas server v8 riwayat stok: kg maks 500 kelipatan 0,01;
+   satuan lain bilangan bulat maks 1.000. */
+function validateStockQty(qty, satuan){
+  const q=Number(qty)||0, isKg=/kg/i.test(String(satuan||""));
+  if(q<=0) return "Isi jumlah yang wajar (lebih dari 0).";
+  if(isKg){
+    if(q>500) return "Jumlah per kg maks 500 per riwayat stok.";
+    if(Math.abs(q*100-Math.round(q*100))>0.001) return "Jumlah per kg maks 2 angka desimal.";
+  }else{
+    if(q>1000) return "Jumlah maks 1.000 per riwayat stok.";
+    if(Math.round(q)!==q) return "Jumlah per "+satuan+" harus bilangan bulat.";
+  }
+  return "";
+}
+function ownerSessionExpired(session, nowTs){
+  const now=nowTs||Date.now();
+  if(!session||!session.owner) return true;
+  if(Number(session.expiresAt||0)<=now) return true;
+  if(now-(Number(session.lastActiveAt)||0)>30*60*1000) return true;
+  return false;
+}
+function stockEventSignedQty(ev){
+  if(!ev||ev.deleted) return 0;
+  const q=Math.max(0,Number(ev.qty)||0);
+  return ev.kind==="out" ? -q : q;
+}
+function stockEventDelta(oldEv, newEv){
+  return +(stockEventSignedQty(newEv)-stockEventSignedQty(oldEv)).toFixed(2);
+}
+function normalizeStockEvent(e, owner){
+  if(!e||!validSafeId(e.id)) return null;
+  /* Format server v8 {id,rev,ts,type:"in"|"out",nama,satuan,qty,note,
+     status,updatedAt} dipetakan ke riwayat lokal {kind,catatan,deleted}.
+     Harga beli tidak ada di format server (modal lewat modal_save). */
+  const kind=(e.kind==="out"||e.type==="out"||e.type==="keluar")?"out":"in";
+  const nama=String(e.nama||"").trim().slice(0,80); if(!nama) return null;
+  const qty=Number(e.qty)||0; if(qty<=0||qty>10000) return null;
+  const ts=Number(e.ts)||Date.now();
+  const note=String(e.note!=null?e.note:(e.catatan||"")).slice(0,200);
+  const out={id:String(e.id),kind,ts,
+    tanggal:String(e.tanggal||"").slice(0,10)||(function(){ const d=new Date(ts);
+      return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); })(),
+    produkId:validSafeId(e.produkId)?String(e.produkId):"",
+    nama,satuan:sanitizeSatuan(e.satuan),kategori:String(e.kategori||"Cumi & Lainnya").slice(0,40),
+    qty:+qty.toFixed(2),
+    alasan:String(e.alasan!=null?e.alasan:(kind==="out"?note:"")).slice(0,80),
+    catatan:note,
+    oleh:String(e.oleh||"").slice(0,20),deviceId:validSafeId(e.deviceId)?String(e.deviceId):"",
+    rev:Math.max(1,Number(e.rev)||1),updatedAt:Number(e.updatedAt)||ts,
+    deleted:!!e.deleted||e.status==="dihapus",pendingSync:!!e.pendingSync};
+  if(kind==="in"){
+    out.hargaJual=Math.min(10000000,Math.max(0,Number(e.hargaJual)||0));
+    out.hargaBeli=(owner&&e.hargaBeli!=null&&e.hargaBeli!=="")?Math.min(10000000,Math.max(0,Number(e.hargaBeli)||0)):null;
+  }else{
+    out.modalSnapshot=(owner&&e.modalSnapshot!=null&&e.modalSnapshot!=="")?Math.min(10000000,Math.max(0,Number(e.modalSnapshot)||0)):null;
+  }
+  return out;
+}
+function validProductImageDataUrl(s){
+  const v=String(s||"");
+  return v.length<=174800 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v); /* server maks 128 KB biner */
+}
+function normalizeProductImageRow(r){
+  if(!r) return null;
+  const nama=String(r.nama||"").trim().slice(0,80); if(!nama) return null;
+  /* Server v8: images[].dataUrl. Lokal disimpan sebagai image. */
+  const image=String(r.dataUrl||r.image||"");
+  if(!validProductImageDataUrl(image)) return null;
+  return {nama,satuan:sanitizeSatuan(r.satuan),image,
+    updatedAt:Number(r.updatedAt)||Date.now(),pendingSync:!!r.pendingSync,
+    pendingDelete:!!r.pendingDelete};
+}
+function purgeModalFromList(list){
+  return (list||[]).map(x=>{
+    if(!x||typeof x!=="object") return x;
+    const c={...x};
+    if("modal" in c) c.modal=null;
+    if("modalSnapshot" in c) c.modalSnapshot=null;
+    if("hargaBeli" in c) c.hargaBeli=null;
+    if(Array.isArray(c.items)) c.items=c.items.map(i=>{ const j={...i}; if("modal" in j) j.modal=null; return j; });
+    if(c.tx&&Array.isArray(c.tx.items)) c.tx={...c.tx,items:c.tx.items.map(i=>{ const j={...i}; if("modal" in j) j.modal=null; return j; })};
+    return c;
+  });
 }
 /*PURE-END*/
 
@@ -3200,11 +3639,11 @@ async function applyScriptCfgFromPin(pin){
 }
 function renderScriptCfgStatus(){
   const el=document.getElementById("scriptCfgStatus"); if(!el) return;
-  if(!isOwner){ el.textContent=""; return; }
-  el.className="status "+(centralScriptCfg()?"ok":"err");
-  el.textContent=centralScriptCfg()
-    ? "✅ URL+token otomatis aktif (terenkripsi PIN). Perangkat lain cukup masuk Mode Owner sekali."
-    : "⚠️ URL+token otomatis belum dipasang. Ketuk tombol di atas dari HP Owner yang sudah terisi URL+token.";
+  if(!isOwner){ el.textContent=""; el.className="status"; if(typeof refreshStatusChecks==="function") refreshStatusChecks(); return; }
+  if(centralScriptCfg()){ el.className="status"; el.textContent=""; }
+  else { el.className="status err";
+    el.textContent="⚠️ URL+token otomatis belum dipasang. Ketuk tombol di atas dari HP Owner yang sudah terisi URL+token."; }
+  if(typeof refreshStatusChecks==="function") refreshStatusChecks();
 }
 function effectiveOtpUrl(){
   return centralOtpUrl() || (validOtpUrl(cfg.otpUrl) ? String(cfg.otpUrl).trim() : "");
@@ -3247,21 +3686,15 @@ function switchTab(name){
   document.querySelectorAll(".section").forEach(s=>s.classList.toggle("on",s.id==="tab-"+name));
   if(name==="riwayat") renderHistory();
   if(name==="atur"){ renderHGrid(); renderUpdateCfg(); renderUndoRedo(); renderCentralPinInfo(); renderScriptCfgStatus(); fetchCentralPin(); renderMainDevice(); if(isOwner){ pullOwnerDevices().then(()=>pullEmployeeDevices()); } }
-  if(name==="stok") renderStok();
+  if(name==="stok"){ renderStok(); pullStockEvents(); pullProductImages(); }
 }
 function renderCentralPinInfo(){
-  const el=document.getElementById("centralPinInfo"); if(!el) return;
-  el.innerHTML = (centralPinRecord()
-    ? "✅ <b>PIN terpusat aktif</b>"
-    : "⚠️ <b>PIN terpusat belum aktif</b>")
-    + (effectiveOtpUrl()
-      ? "<br>✅ <b>OTP pemulihan aktif</b>"
-      : "<br>⚠️ <b>OTP pemulihan belum aktif</b>")
-    + (centralScriptCfg()
-      ? "<br>✅ <b>URL+token otomatis aktif</b>"
-      : "<br>⚠️ <b>URL+token otomatis belum aktif</b>");
+  const el=document.getElementById("centralPinInfo");
+  if(el){ el.innerHTML=""; el.style.display="none"; }
+  if(typeof refreshStatusChecks==="function") refreshStatusChecks();
 }
 function applyRole(){
+  if(!isOwner && typeof purgeModalLocal==="function") purgeModalLocal();
   document.body.classList.toggle("is-owner",isOwner);
   const tabRiwayat=document.getElementById("tabRiwayatBtn");
   if(tabRiwayat) tabRiwayat.textContent=isOwner?"📊 Laporan":"🧾 Riwayat";
@@ -3301,10 +3734,12 @@ function applyRole(){
   tabsEl.style.setProperty("--tabn",btns.length);
   tabsEl.style.setProperty("--tabi",pill.index);
   tabsEl.dataset.active=pill.active;
+  if(typeof refreshStatusChecks==="function") refreshStatusChecks();
 }
 function lockOwner(){
   setOwnerSession(false);
   modalRowsCache=[];
+  if(typeof purgeModalLocal==="function") purgeModalLocal();
   applyRole();
   switchTab("kasir");
   closeAll();
@@ -3331,7 +3766,7 @@ async function otpServerCall(payload){
   if(!url) return {ok:false, error:"otp_belum_aktif", message:"Server OTP belum dipasang Owner."};
   try{
     const res=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify(payload)});
+      body:JSON.stringify(Object.assign({},payload,{deviceId:deviceId(),deviceSecret:deviceSecret(),appVersion:APP_VERSION}))});
     const text=await res.text();
     let data=null; try{ data=JSON.parse(text); }catch(e){}
     if(data && typeof data==="object") return data;
@@ -3354,7 +3789,8 @@ function showManifestOutput(el, manifest, heading){
     <div class="status" id="pinStatus"></div>
     <button class="btn-primary" id="btnPushManifest" type="button">🚀 Push versi.json ke GitHub</button>
     <button class="btn-line" id="btnCopyManifest" type="button">📋 Salin Isi versi.json (cara manual)</button>`;
-  document.getElementById("btnPushManifest").onclick=async()=>{
+  document.getElementById("btnPushManifest").onclick=()=>{
+    requirePinAgain("Push versi.json ke GitHub",async()=>{
     const st=document.getElementById("pinStatus"), btn=document.getElementById("btnPushManifest");
     if(!validGithubTokenFormat(cfg.githubToken)){
       st.className="status err";
@@ -3369,6 +3805,7 @@ function showManifestOutput(el, manifest, heading){
       ? "✅ versi.json ter-push ke GitHub. Status aktif terbarui sendiri ±1 menit."
       : "❌ Gagal push: "+r.message;
     if(r.ok){ renderCentralPinInfo(); renderScriptCfgStatus(); pollCentralStatus(); }
+    });
   };
   document.getElementById("btnCopyManifest").onclick=async()=>{
     const ta=document.getElementById("manifestOut"), st=document.getElementById("pinStatus");
@@ -3386,11 +3823,38 @@ function centralManifest(ownerPin, ownerRecovery, ownerOtpUrl, ownerScriptCfg){
 function renderPinSheet(mode){
   const el=document.getElementById("pinBody");
   document.getElementById("pinTitle").textContent =
+    mode==="reauth"?"Konfirmasi PIN Owner":
     mode==="change"?"Ganti PIN Owner":mode==="menu"?"Mode Owner":mode==="recover"?"Pulihkan PIN dengan OTP":
     mode==="setrecovery"?"OTP Pemulihan Lupa PIN":mode==="scriptcfg"?"URL+Token Otomatis Semua HP":mode==="publish"?"PIN Terpusat (Semua HP)":
     mode==="nocentral"?"PIN Owner Belum Terpasang":"Masuk Mode Owner";
   if(mode==="loading"){
     el.innerHTML=`<p class="pin-note">⏳ Mengecek PIN terpusat…</p>`;
+    return;
+  }
+  if(mode==="reauth"){
+    const label=(pendingReauth&&pendingReauth.label)||"tindakan sensitif";
+    el.innerHTML=`<p class="pin-note">Masukkan PIN Owner lagi untuk <b>${esc(label)}</b>.</p>
+      ${pinField("pinReauth","PIN Owner")}
+      <div class="status" id="pinStatus"></div>
+      <button class="btn-primary" id="pinSubmit">Konfirmasi</button>
+      <button class="btn-line" id="pinCancel" type="button">Batal</button>`;
+    const submit=async()=>{
+      const st=document.getElementById("pinStatus");
+      const locked=pinLockedMs();
+      if(locked>0){ st.className="status err"; st.textContent="Terlalu banyak PIN salah. Coba lagi "+Math.ceil(locked/1000)+" detik lagi."; return; }
+      await fetchCentralPin();
+      const pinVal=document.getElementById("pinReauth").value;
+      if(await verifyPinRecord(pinVal, effectivePinRecord())){
+        notePinSuccess();
+        const cb=pendingReauth&&pendingReauth.cb; pendingReauth=null;
+        closeAll();
+        await requestOwnerSession(pinVal);
+        if(cb) cb();
+      }else{ notePinFail(); st.className="status err"; st.textContent="PIN salah."; }
+    };
+    document.getElementById("pinSubmit").onclick=submit;
+    document.getElementById("pinReauth").addEventListener("keydown",e=>{ if(e.key==="Enter") submit(); });
+    document.getElementById("pinCancel").onclick=()=>{ pendingReauth=null; closeAll(); };
     return;
   }
   if(mode==="nocentral" || mode==="create"){
@@ -3423,9 +3887,10 @@ function renderPinSheet(mode){
       const pinVal=document.getElementById("pinEnter").value;
       if(await verifyPinRecord(pinVal, effectivePinRecord())){
         notePinSuccess(); await applyScriptCfgFromPin(pinVal);
-        setOwnerSession(true); applyRole(); closeAll();
-        if(cfg.scriptUrl && cfg.scriptToken){ syncTransactions(true); pullModal(true,true); }
-        registerOwnerDevice(); pullEmployeeDevices();
+        setOwnerSession(true,{fresh:true}); applyRole(); closeAll();
+        await requestOwnerSession(pinVal);
+        if(cfg.scriptUrl && cfg.scriptToken){ processQueue(); pullTransactions(true,true); pullModal(true,true); }
+        registerOwnerDevice(true); pullEmployeeDevices(); pullProductImages(true); pullStockEvents(true);
       }else{ notePinFail(); st.className="status err"; st.textContent="PIN salah."; }
     };
     document.getElementById("pinSubmit").onclick=submit;
@@ -3510,7 +3975,8 @@ function renderPinSheet(mode){
           showManifestOutput(el, centralManifest(newPin, centralRecoveryRecord()),
             "PIN baru siap dipasang terpusat.");
         }else{
-          saveLS(LS.pin,newPin); setOwnerSession(true); applyRole(); closeAll(); registerOwnerDevice();
+          saveLS(LS.pin,newPin); setOwnerSession(true,{fresh:true}); applyRole(); closeAll();
+          await requestOwnerSession(a); registerOwnerDevice(true); pullModal(true,true); pullStockEvents(true);
         }
         return;
       }
@@ -3609,17 +4075,28 @@ function renderPinSheet(mode){
     document.getElementById("pinSubmit").onclick=async()=>{
       const st=document.getElementById("pinStatus");
       const a=document.getElementById("pinNew").value, b=document.getElementById("pinConfirm").value;
+      const oldPin=document.getElementById("pinOld").value;
       await fetchCentralPin();
-      if(!(await verifyPinRecord(document.getElementById("pinOld").value, effectivePinRecord()))){
+      if(!(await verifyPinRecord(oldPin, effectivePinRecord()))){
         notePinFail(); st.className="status err"; st.textContent="PIN lama salah."; return; }
       if(!validPinFormat(a)){ st.className="status err"; st.textContent="PIN baru harus 4–8 angka."; return; }
       if(a!==b){ st.className="status err"; st.textContent="PIN baru tidak sama, ulangi."; return; }
       notePinSuccess();
       const newPin=await makeStrongRecord(a);
       if(centralPinRecord()){
+        /* Dari HP utama: verifier server v8 ikut diganti
+           (owner_pin_change + newOwnerPinHash, tanpa PIN plaintext). */
+        let serverNote="";
+        if(isMainDevice()){
+          const pc=await ownerPinChangeServer(oldPin,a);
+          serverNote=pc.ok ? " PIN server v8 sudah diganti, sesi Owner lama dicabut."
+            : " ⚠️ "+(pc.error||"PIN server v8 belum berubah.");
+        }else{
+          serverNote=" ⚠️ PIN server v8 hanya bisa diganti dari HP utama; ulangi ganti PIN dari HP utama agar sesi Owner server memakai PIN baru.";
+        }
         const enc=(cfg.scriptUrl && cfg.scriptToken) ? await encryptScriptCfg(a, cfg.scriptUrl, cfg.scriptToken) : null;
         showManifestOutput(el, centralManifest(newPin, centralRecoveryRecord(), undefined, enc),
-          "PIN baru siap dipasang terpusat."+(enc?" URL+token otomatis dienkripsi ulang dengan PIN baru.":" ⚠️ URL+token otomatis perlu dipasang ulang sesudah PIN baru aktif.")+(pinWeakWarning(a)?" "+pinWeakWarning(a):""));
+          "PIN baru siap dipasang terpusat."+serverNote+(enc?" URL+token otomatis dienkripsi ulang dengan PIN baru.":" ⚠️ URL+token otomatis perlu dipasang ulang sesudah PIN baru aktif.")+(pinWeakWarning(a)?" "+pinWeakWarning(a):""));
       }else{
         saveLS(LS.pin,newPin);
         st.className="status ok"; st.textContent="✅ PIN Owner diganti di HP ini. Pasang PIN Terpusat agar sama di semua HP.";
@@ -3627,11 +4104,10 @@ function renderPinSheet(mode){
       }
     };
   }else{
-    el.innerHTML=`<p class="pin-note">Mode Owner sedang terbuka. Keluar untuk kembali ke Mode Karyawan (modal &amp; laporan tersembunyi lagi).
-      ${centralPinRecord()?"<br>✅ PIN terpusat aktif (satu PIN semua HP).":"<br>⚠️ PIN terpusat belum terpasang."}</p>
-      <button class="btn-line" id="pinPublish">📌 PIN Terpusat (satu PIN semua HP)</button>
+    el.innerHTML=`<p class="pin-note">Mode Owner sedang terbuka. Keluar untuk kembali ke Mode Karyawan (modal &amp; laporan tersembunyi lagi).</p>
+      <button class="btn-line" id="pinPublish">📌 PIN Terpusat (satu PIN semua HP)${centralPinRecord()?" ✅":" ⚠️"}</button>
       <button class="btn-line" id="pinChange">🔑 Ganti PIN</button>
-      <button class="btn-line" id="pinSetRecovery">🛟 OTP Pemulihan Lupa PIN${effectiveOtpUrl()?" ✅":""}</button>
+      <button class="btn-line" id="pinSetRecovery">🛟 OTP Pemulihan Lupa PIN${effectiveOtpUrl()?" ✅":" ⚠️"}</button>
       <button class="btn-primary" id="pinLock">🔒 Keluar Mode Owner</button>`;
     document.getElementById("pinPublish").onclick=()=>renderPinSheet("publish");
     document.getElementById("pinChange").onclick=()=>renderPinSheet("change");
@@ -3656,6 +4132,13 @@ function bindStok(el){
   if(bi) bi.onclick=openStockIn;
   const bo=el.querySelector("#btnOpenStockOut");
   if(bo) bo.onclick=openStockOut;
+  el.querySelectorAll("[data-stock-edit]").forEach(b=>b.onclick=()=>openStockEventEdit(b.dataset.stockEdit,b.dataset.stockId));
+  el.querySelectorAll("[data-edit-image]").forEach(b=>b.onclick=()=>{
+    const p=products.find(x=>x.id===b.dataset.editImage); if(p) pickProductImage(p);
+  });
+  el.querySelectorAll("[data-delete-image]").forEach(b=>b.onclick=()=>{
+    const p=products.find(x=>x.id===b.dataset.deleteImage); if(p) deleteProductImage(p);
+  });
 }
 function pickListHTML(query, selectedId, allowNew){
   const q=String(query||"").trim().toLowerCase();
@@ -3681,16 +4164,20 @@ function openStockIn(){
       <div class="pick-list" id="pickList"></div>
     </div>
     <div id="siBaruWrap" style="display:none">
-      <div class="field"><label>Nama produk baru</label><input id="siNama" placeholder="Misal: Kerang Ijo"></div>
+      <div class="field"><label>Nama produk baru</label><input id="siNama" placeholder="Misal: Kerang Ijo" maxlength="80"></div>
       <div class="formgrid">
         <div class="field"><label>Kategori</label><select id="siKategori"><option>Ikan Laut</option><option>Ikan Tawar</option><option>Udang</option><option>Cumi &amp; Lainnya</option></select></div>
-        <div class="field"><label>Satuan</label><select id="siSatuan"><option value="kg">per kg</option><option value="ekor">per ekor</option></select></div>
+        <div class="field"><label>Satuan</label><select id="siSatuan"><option value="kg">per kg</option><option value="ekor">per ekor</option><option value="pcs">per pcs</option></select></div>
       </div>
+      <div class="field"><label>Foto produk (kamera/galeri, opsional)</label>
+        <input id="siFoto" type="file" accept="image/*" capture="environment">
+        <img id="siFotoPreview" class="foto-preview" alt="Pratinjau foto produk" hidden></div>
     </div>
     <div class="formgrid">
       <div class="field"><label>Jumlah *</label><input id="siQty" type="number" min="0" step="0.25" placeholder="Misal: 5"></div>
-      <div class="field"><label>Harga Beli/Unit ${isOwner?"*":""}</label><input id="siHargaBeli" type="text" inputmode="numeric" data-rp="1" placeholder="Misal: 28.000"></div>
+      ${isOwner?`<div class="field"><label>Harga Beli/Unit *</label><input id="siHargaBeli" type="text" inputmode="numeric" data-rp="1" placeholder="Misal: 28.000"></div>`:""}
     </div>
+    ${isOwner?"":`<p class="pin-note">Mode Karyawan: cukup isi jumlah. Harga beli/modal dan harga jual tidak diubah.</p>`}
     ${isOwner?`<div class="field"><label>Harga jual / satuan (kosongkan = harga beli + Rp 10.000)</label><input id="siHargaJual" type="text" inputmode="numeric" data-rp="1" placeholder="Otomatis"></div>`:""}
     <div class="field"><label>Catatan</label><input id="siCatatan" placeholder="Opsional"></div>
     <div class="status" id="siSheetStatus"></div>
@@ -3698,22 +4185,35 @@ function openStockIn(){
   bindPicker(el, isOwner, id=>{
     el.querySelector("#siBaruWrap").style.display=id==="__baru"?"block":"none";
   });
-  el.querySelector("#btnStockIn").onclick=()=>{
+  let pendingFoto=null;
+  const fotoEl=el.querySelector("#siFoto");
+  if(fotoEl) fotoEl.onchange=async()=>{
+    const f=fotoEl.files&&fotoEl.files[0]; if(!f) return;
+    try{ pendingFoto=await resizeImageFile(f);
+      const pv=el.querySelector("#siFotoPreview"); pv.src=pendingFoto; pv.hidden=false;
+    }catch(e){ const st=el.querySelector("#siSheetStatus"); st.className="status err"; st.textContent="Foto tidak bisa dibaca. Coba foto lain."; }
+  };
+  el.querySelector("#btnStockIn").onclick=async()=>{
     const st=el.querySelector("#siSheetStatus");
     const sel=el.dataset.selected;
     const qty=parseFloat(String(el.querySelector("#siQty").value).replace(",","."));
-    const hbRaw=el.querySelector("#siHargaBeli").value;
-    const hb=parseRpInput(hbRaw);
+    const hbEl=el.querySelector("#siHargaBeli");
+    const hb=isOwner&&hbEl?parseRpInput(hbEl.value):0; /* karyawan: harga beli tidak pernah dibaca/diubah */
     if(!sel){ st.className="status err"; st.textContent="Pilih produk dulu dari daftar."; return; }
-    if(!qty||qty<=0){ st.className="status err"; st.textContent="Isi jumlah masuk."; return; }
-    if(isOwner && hb<=0){ st.className="status err"; st.textContent="Isi harga beli."; return; }
+    if(!qty||qty<=0){ st.className="status err"; st.textContent="Isi jumlah masuk yang wajar."; return; }
+    if(isOwner && (hb<=0||hb>5000000)){ st.className="status err"; st.textContent="Isi harga beli yang wajar (maks Rp5.000.000)."; return; }
+    const satuanIn=sel==="__baru" ? el.querySelector("#siSatuan").value
+      : ((products.find(x=>x.id===sel)||{}).satuan||"kg");
+    const qtyErrIn=validateStockQty(qty,satuanIn);
+    if(qtyErrIn){ st.className="status err"; st.textContent=qtyErrIn; return; }
     let p;
     if(sel==="__baru"){
       if(!isOwner){ st.className="status err"; st.textContent="Produk baru hanya bisa ditambah Owner."; return; }
-      const nama=el.querySelector("#siNama").value.trim();
-      if(!nama){ st.className="status err"; st.textContent="Isi nama produk baru."; return; }
-      p={id:"p"+Date.now(),kategori:el.querySelector("#siKategori").value,nama,
-         satuan:el.querySelector("#siSatuan").value,harga:0,stok:0,modal:null};
+      const nama=el.querySelector("#siNama").value.trim().slice(0,80);
+      if(nama.length<2){ st.className="status err"; st.textContent="Isi nama produk baru (min 2 karakter)."; return; }
+      p={id:"p-"+shortDeviceId(deviceId())+"-"+Date.now().toString(36)+"-"+randomToken(6),
+         kategori:el.querySelector("#siKategori").value,nama,
+         satuan:sanitizeSatuan(el.querySelector("#siSatuan").value),harga:0,stok:0,modal:null};
       products.push(p);
     }else{
       p=products.find(x=>x.id===sel);
@@ -3722,15 +4222,18 @@ function openStockIn(){
     const hjEl=el.querySelector("#siHargaJual");
     if(hb>0) applyStockInTo(p,qty,hb,(isOwner&&hjEl&&hjEl.value.trim()!=="")?parseRpInput(hjEl.value):null);
     else p.stok=+(((Number(p.stok)||0)+qty)).toFixed(2);
-    const rec={id:"si-"+Date.now(),ts:Date.now(),tanggal:todayKey(),produkId:p.id,nama:p.nama,satuan:p.satuan,
-      kategori:p.kategori,qty,hargaBeli:hb,hargaJual:p.harga,catatan:el.querySelector("#siCatatan").value.trim(),
-      oleh:isOwner?"owner":"karyawan"};
+    const rec={id:"si-"+shortDeviceId(deviceId())+"-"+Date.now().toString(36)+"-"+randomToken(8),kind:"in",
+      ts:Date.now(),tanggal:todayKey(),produkId:p.id,nama:p.nama,satuan:p.satuan,
+      kategori:p.kategori,qty,hargaBeli:isOwner?hb:null,hargaJual:p.harga,
+      catatan:el.querySelector("#siCatatan").value.trim().slice(0,200),
+      oleh:isOwner?"owner":"karyawan",deviceId:deviceId(),rev:1,updatedAt:Date.now(),deleted:false,pendingSync:true};
     const hist=loadHist(LS.stockIn); hist.push(rec); saveLS(LS.stockIn,hist);
     saveLS(LS.prod,products);
     if(isOwner && hb>0) saveModalToServer([{nama:p.nama, satuan:p.satuan, modal:hb}]);
+    if(pendingFoto) await saveProductImage(p,pendingFoto);
+    pushStockEvent(rec);
     closeAll(); renderGrid(); renderStok(); if(isOwner) renderHGrid();
-    const st2=document.querySelector("#siStatus");
-    if(st2){ st2.className="status ok"; st2.textContent="✅ Stock in tercatat: "+p.nama+" +"+qty+" "+p.satuan+(isOwner?", harga jual "+rp(p.harga)+"/"+p.satuan:"")+"."; }
+    flashBtnCheck("btnOpenStockIn");
   };
   openSheet("stockInSheet");
 }
@@ -3760,20 +4263,24 @@ function openStockOut(){
     const p=products.find(x=>x.id===el.dataset.selected);
     const qty=parseFloat(String(el.querySelector("#soQty").value).replace(",","."));
     if(!p){ st.className="status err"; st.textContent="Pilih produk dulu dari daftar."; return; }
-    if(!qty||qty<=0){ st.className="status err"; st.textContent="Isi jumlah keluar."; return; }
+    const qtyErrOut=validateStockQty(qty,p.satuan);
+    if(qtyErrOut){ st.className="status err"; st.textContent=qtyErrOut; return; }
     if(qty>(p.stok??0)){ st.className="status err"; st.textContent="Jumlah melebihi stok "+(p.stok??0)+" "+p.satuan+"."; return; }
     const alasanSel=el.querySelector("#soAlasan").value;
     const alasanLain=el.querySelector("#soAlasanLainnya").value.trim();
     if(alasanSel==="lainnya" && !alasanLain){ st.className="status err"; st.textContent="Ketik alasan lainnya dulu."; return; }
-    const rec={id:"so-"+Date.now(),ts:Date.now(),tanggal:todayKey(),produkId:p.id,nama:p.nama,satuan:p.satuan,
-      qty,alasan:(alasanSel==="lainnya"?alasanLain:alasanSel),catatan:el.querySelector("#soCatatan").value.trim(),
-      modalSnapshot:(p.modal==null?null:p.modal)};
+    const rec={id:"so-"+shortDeviceId(deviceId())+"-"+Date.now().toString(36)+"-"+randomToken(8),kind:"out",
+      ts:Date.now(),tanggal:todayKey(),produkId:p.id,nama:p.nama,satuan:p.satuan,kategori:p.kategori,
+      qty,alasan:(alasanSel==="lainnya"?alasanLain:alasanSel).slice(0,80),
+      catatan:el.querySelector("#soCatatan").value.trim().slice(0,200),
+      modalSnapshot:isOwner?(p.modal==null?null:p.modal):null,
+      oleh:isOwner?"owner":"karyawan",deviceId:deviceId(),rev:1,updatedAt:Date.now(),deleted:false,pendingSync:true};
     applyStockOutTo(p,qty);
     const hist=loadHist(LS.stockOut); hist.push(rec); saveLS(LS.stockOut,hist);
     saveLS(LS.prod,products);
+    pushStockEvent(rec);
     closeAll(); renderGrid(); renderStok(); if(isOwner) renderHGrid();
-    const st2=document.querySelector("#soStatus");
-    if(st2){ st2.className="status ok"; st2.textContent="✅ Stock out tercatat: "+p.nama+" −"+qty+" "+p.satuan+" ("+rec.alasan+")."; }
+    flashBtnCheck("btnOpenStockOut");
   };
   openSheet("stockOutSheet");
 }
@@ -3890,10 +4397,13 @@ function openDadakan(){
     const qty=parseFloat(String(el.querySelector("#ddQty").value).replace(",","."));
     const harga=parseRpInput(el.querySelector("#ddHarga").value);
     const st=el.querySelector("#ddStatus");
-    if(!nama||!qty||qty<=0||harga<=0){ st.className="status err"; st.textContent="Isi nama, jumlah, dan harga jual."; return; }
     const modalEl=el.querySelector("#ddModal");
-    const item=dadakanItem(nama,el.querySelector("#ddSatuan").value,harga,qty,modalEl?parseRpInput(modalEl.value):null);
+    const modalVal=isOwner&&modalEl&&modalEl.value.trim()!==""?parseRpInput(modalEl.value):null;
+    const errDadakan=validateDadakan(nama,el.querySelector("#ddSatuan").value,harga,qty,modalVal);
+    if(errDadakan){ st.className="status err"; st.textContent=errDadakan; return; }
+    const item=dadakanItem(nama,el.querySelector("#ddSatuan").value,harga,qty,modalVal);
     const existing=cart.find(c=>c.id===item.id);
+    if(existing && existing.qty+qty>20){ st.className="status err"; st.textContent="Jumlah barang dadakan maks 20."; return; }
     if(existing) existing.qty=+(existing.qty+qty).toFixed(2);
     else cart.push(item);
     renderGrid(); renderCartBar(); closeAll();
@@ -4023,8 +4533,7 @@ function openDeleteTxSheet(id){
   document.getElementById("btnConfirmDeleteTx").onclick=()=>{
     const targetId=deleteTxCandidateId;
     deleteTxCandidateId=null;
-    closeAll();
-    deleteTxById(targetId);
+    requirePinAgain("Hapus transaksi",()=>deleteTxById(targetId));
   };
   openSheet("deleteTxSheet");
 }
@@ -4132,7 +4641,7 @@ function renderUpdateCfg(){
 }
 function setUpdateStatus(kind, text){
   const st=document.getElementById("updateStatus");
-  if(st){ st.className="status "+kind; st.textContent=text; }
+  if(st){ st.className=text?"status "+kind:"status"; st.textContent=text||""; }
 }
 function isNativeApp(){
   return !!(window.DhafiPrint && (typeof window.DhafiPrint.printReceipt==="function"
@@ -4162,7 +4671,7 @@ async function checkAppUpdate(){
       restoreBtn(btn,"⬆️ Cek & Update Aplikasi");
       if(!info.ok){ setUpdateStatus("err","File versi tidak valid ("+info.reason+"). Hubungi Owner."); return; }
       if(!info.hasUpdate){
-        setUpdateStatus("ok","✅ Aplikasi sudah versi terbaru (v"+APP_VERSION_NAME+").");
+        setUpdateStatus("ok",""); flashBtnCheck("btnCheckUpdate");
         return;
       }
       setUpdateStatus("ok","⬆️ Versi baru v"+info.versionName+" tersedia. Mengunduh… Setelah unduhan selesai, buka file APK-nya untuk memasang menimpa versi lama.");
@@ -4188,7 +4697,7 @@ if(btnSaveUpdateCfgEl) btnSaveUpdateCfgEl.onclick=()=>{
   cfg.updateManifestUrl=document.getElementById("updateManifestUrl").value.trim();
   cfg.updateApkUrl=document.getElementById("updateApkUrl").value.trim();
   saveLS(LS.cfg,cfg);
-  setUpdateStatus("ok","✅ Alamat update tersimpan di HP ini.");
+  setUpdateStatus("ok",""); flashBtnCheck("btnSaveUpdateCfg");
 };
 
 
@@ -4294,7 +4803,8 @@ async function fetchOwnIndexHtml(){
 }
 function setPushStatus(kind, text){
   const st=document.getElementById("pushStatus");
-  if(st){ st.className="status "+kind; st.textContent=text; }
+  if(st){ st.className=text?"status "+kind:"status"; st.textContent=text||""; }
+  if(typeof refreshStatusChecks==="function") refreshStatusChecks();
 }
 
 /* v38: ikon layar utama (logo resmi) + manifest, didorong saat Push Update */
@@ -4314,7 +4824,11 @@ function iconPushFiles(){
     {path:"manifest.webmanifest",base64:bytesToBase64(new TextEncoder().encode(webManifestText()))}
   ];
 }
-async function pushUpdateToGitHub(){
+function pushUpdateToGitHub(){
+  if(!isOwner) return;
+  requirePinAgain("Push Update ke GitHub",()=>pushUpdateToGitHubInner());
+}
+async function pushUpdateToGitHubInner(){
   if(!isOwner) return;
   const btn=document.getElementById("btnPushGithub");
   if(!validGithubTokenFormat(cfg.githubToken)){
@@ -4360,7 +4874,7 @@ async function pushUpdateToGitHub(){
     await githubPutFile(cfg.githubToken, "versi.json",
       bytesToBase64(new TextEncoder().encode(JSON.stringify(manifest))),
       "Dhafi Kasir v"+APP_VERSION_NAME+" versi.json");
-    setPushStatus("ok","✅ Update v"+APP_VERSION_NAME+" ter-push ke GitHub. Tunggu Pages ±1 menit; HP karyawan/web tinggal tekan Cek & Update Aplikasi.");
+    setPushStatus("ok","Update v"+APP_VERSION_NAME+" ter-push ke GitHub. Tunggu Pages ±1 menit; HP karyawan/web tinggal tekan Cek & Update Aplikasi.");
   }catch(e){
     setPushStatus("err","❌ Gagal push: "+(e.message||e));
   }finally{
@@ -4372,15 +4886,19 @@ if(btnSaveGithubTokenEl) btnSaveGithubTokenEl.onclick=()=>{
   if(!isOwner) return;
   const v=document.getElementById("githubToken").value.trim();
   if(!validGithubTokenFormat(v)){ setPushStatus("err","❌ Token GitHub belum benar."); return; }
-  cfg.githubToken=v; saveLS(LS.cfg,cfg);
-  setPushStatus("ok","✅ Token GitHub tersimpan hanya di HP ini.");
+  requirePinAgain("Simpan token GitHub",()=>{
+    cfg.githubToken=v; saveLS(LS.cfg,cfg);
+    setPushStatus("ok",""); flashBtnCheck("btnSaveGithubToken");
+  });
 };
 const btnDeleteGithubTokenEl=document.getElementById("btnDeleteGithubToken");
 if(btnDeleteGithubTokenEl) btnDeleteGithubTokenEl.onclick=()=>{
   if(!isOwner) return;
-  delete cfg.githubToken; saveLS(LS.cfg,cfg);
-  document.getElementById("githubToken").value="";
-  setPushStatus("ok","✅ Token GitHub dihapus dari HP ini.");
+  requirePinAgain("Hapus token GitHub",()=>{
+    delete cfg.githubToken; saveLS(LS.cfg,cfg);
+    document.getElementById("githubToken").value="";
+    setPushStatus("ok",""); flashBtnCheck("btnDeleteGithubToken");
+  });
 };
 const btnPushGithubEl=document.getElementById("btnPushGithub");
 if(btnPushGithubEl) btnPushGithubEl.onclick=pushUpdateToGitHub;
@@ -4431,22 +4949,478 @@ if(btnPushGithubEl) btnPushGithubEl.onclick=pushUpdateToGitHub;
     armed=false; startY=null;
     if(!pulling || dy<THRESHOLD || scrollTop()>0){ pulling=false; setInd(0,false); return; }
     pulling=false; refreshing=true; setInd(THRESHOLD,true);
-    try{ await pullSheet(true,true); await pullTransactions(true,true); fetchCentralPin(); }catch(err){}
+    try{ await pullSheet(true,true); await pullTransactions(true,true); await pullProductImages(true);
+      await pullStockEvents(true); if(isOwner) await registerOwnerDevice(true); fetchCentralPin(); }catch(err){}
     refreshing=false; setInd(0,false);
   },{passive:true});
   document.addEventListener("touchcancel",()=>{ armed=false; startY=null; pulling=false; if(!refreshing) setInd(0,false); },{passive:true});
 })();
 
+/* ================= v42: keamanan, gambar produk, stock event, status tombol =================
+   Kontrak server template v8 (semua POST: token+deviceId+deviceSecret;
+   device_register juga membawa keduanya):
+   - device_register {deviceId,deviceSecret,device:{nama,jenis,appVersion}}
+       -> {ok,isMain,dibatasi,existing}; server lama -> fallback device_ping.
+   - device_ping {device} -> {ok,isMain,dibatasi} (tanpa utamaId).
+   - owner_session {ownerPinHash,device}
+       ownerPinHash=SHA-256 hex("dhafi-owner-pin:"+PIN); PIN plaintext
+       TIDAK pernah dikirim. -> {ok,ownerSession,expiresAt,isMain,
+       pinHashEnrolled}; ownerSession hanya di memori (15 menit server).
+   - Aksi Owner membawa ownerSession: modal_list/save, void/restore
+     (hanya {ownerSession,id}), owner_devices/devices, owner_device_ping,
+     device_claim_main, device_admin {targetId,op},
+     product_image_save/delete, stock_event edit/delete,
+     sale bila diskon>20%, owner_pin_change {newOwnerPinHash}.
+   - product_image_save {ownerSession,nama,satuan,dataUrl};
+     product_image_list -> {images:[{nama,satuan,dataUrl,updatedAt}]}.
+   - stock_event {ownerSession?,op,event:{id,rev,ts,type:"in"|"out",
+     nama,satuan,qty,note}}; harga beli tidak dikirim (modal_save Owner).
+   Server lama: fitur v8 pending di HP, tanpa mengirim PIN plaintext. */
+let pendingReauth=null;
+let customProductImages=(function(){
+  const raw=loadLS(LS.productImages)||{}; const out={};
+  Object.values(raw).forEach(r=>{ const n=normalizeProductImageRow(r); if(n) out[modalKey(n.nama,n.satuan)]=n; });
+  return out;
+})();
+function saveCustomProductImages(){ try{ saveLS(LS.productImages,customProductImages); }catch(e){} }
+function canEditProductImage(){ return !!isOwner; } /* server v8: sesi Owner */
+
+function requirePinAgain(label, cb){
+  if(!isOwner) return;
+  pendingReauth={label:String(label||"tindakan sensitif"), cb};
+  renderPinSheet("reauth"); openSheet("pinSheet");
+}
+async function ownerPinHash(pin){
+  /* SHA-256 hex("dhafi-owner-pin:"+PIN) via WebCrypto. Bila WebCrypto
+     tidak tersedia: null -> sesi server pending, PIN plaintext TIDAK
+     pernah dikirim sebagai fallback. */
+  try{
+    const subtle=(typeof crypto!=="undefined" && crypto.subtle) ? crypto.subtle : null;
+    if(!subtle || !subtle.digest) return null;
+    const buf=await subtle.digest("SHA-256",
+      new TextEncoder().encode("dhafi-owner-pin:"+String(pin||"")));
+    return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  }catch(e){ return null; }
+}
+async function requestOwnerSession(pin){
+  const c=Object.assign({},cfg,loadLS(LS.cfg)||{});
+  if(!c.scriptUrl || !c.scriptToken) return false;
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(String(c.scriptUrl).trim()))
+    return false; /* hash PIN hanya ke Apps Script Owner */
+  const hash=await ownerPinHash(pin);
+  if(!hash) return false; /* WebCrypto tidak ada: pending, tanpa PIN plaintext */
+  const r=await modalServerCall({action:"owner_session", ownerPinHash:hash,
+    device:currentDeviceInfo()});
+  if(r.ok && r.data && r.data.ownerSession){
+    serverV8Known=true;
+    ownerServerSession={ownerSession:String(r.data.ownerSession),
+      expiresAt:Number(r.data.expiresAt)||0,
+      isMain:!!r.data.isMain, pinHashEnrolled:!!r.data.pinHashEnrolled};
+    applyDeviceAdminState(r.data);
+    return true;
+  }
+  clearOwnerServerSession();
+  return false; /* server lama/PIN server beda: fitur Owner server pending */
+}
+/* Ganti PIN terpusat dari HP utama: ubah verifier server juga.
+   Sesi Owner lama dicabut server; sesi baru diminta dengan PIN baru. */
+async function ownerPinChangeServer(oldPin, newPin){
+  if(!isMainDevice()) return {ok:false, skipped:true,
+    error:"PIN server v8 hanya diubah dari HP utama."};
+  if(!hasOwnerServerSession()) await requestOwnerSession(oldPin);
+  if(serverV8Known && !hasOwnerServerSession())
+    return {ok:false, error:"Sesi Owner server belum aktif; PIN server belum berubah."};
+  const newHash=await ownerPinHash(newPin);
+  if(!newHash) return {ok:false, error:"WebCrypto tidak tersedia; PIN server belum berubah."};
+  const r=await modalServerCall({action:"owner_pin_change", newOwnerPinHash:newHash});
+  if(r.ok){
+    clearOwnerServerSession(); /* server mencabut semua sesi lama */
+    await requestOwnerSession(newPin);
+    return {ok:true};
+  }
+  return {ok:false, error:r.error||"PIN server belum berubah.", errorCode:r.errorCode||""};
+}
+function purgeModalLocal(){
+  products=purgeModalFromList(products); saveLS(LS.prod,products);
+  saveLS(LS.tx,purgeModalFromList(loadLS(LS.tx)||[]));
+  saveLS(LS.queue,purgeModalFromList(loadQueue()));
+  saveLS(LS.redo,purgeModalFromList(loadLS(LS.redo)||[]));
+  saveLS(LS.orders,purgeModalFromList(loadOrders()));
+  saveLS(LS.stockIn,purgeModalFromList(loadHist(LS.stockIn)));
+  saveLS(LS.stockOut,purgeModalFromList(loadHist(LS.stockOut)));
+  cart=purgeModalFromList(cart);
+  const savedCart=loadLS(LS.cartSave);
+  if(savedCart&&Array.isArray(savedCart.items)){ savedCart.items=purgeModalFromList(savedCart.items); saveLS(LS.cartSave,savedCart); }
+  modalRowsCache=[];
+}
+function touchOwnerActivity(){
+  if(!isOwner) return;
+  const now=Date.now();
+  if(now-(ownerSessionState.lastActiveAt||0)<60000) return;
+  ownerSessionState.lastActiveAt=now;
+  delete ownerSessionState.ownerSession;
+  saveLS(LS.ownerSession,ownerSessionState);
+}
+function checkOwnerSessionExpiry(){
+  if(isOwner && ownerSessionExpired(ownerSessionState,Date.now())){
+    lockOwner();
+    return true;
+  }
+  return false;
+}
+["pointerdown","keydown","touchstart"].forEach(ev=>
+  document.addEventListener(ev,touchOwnerActivity,{passive:true}));
+setInterval(checkOwnerSessionExpiry,30000);
+
+/* ----- centang status di tombol terkait, bukan baris terpisah ----- */
+const BTN_CHECK_BASE={
+  btnCentralPin:"📌 PIN Terpusat (satu PIN semua HP)",
+  btnRecoveryCode:"🛟 OTP Pemulihan Lupa PIN",
+  btnPublishScriptCfg:"🔐 Pasang URL+Token Otomatis Semua HP",
+  btnChangePin:"🔑 Ganti PIN Owner",
+  btnClaimMainDevice:"⭐ Jadikan HP Ini HP Utama",
+  btnRefreshOwnerDevices:"🔄 Muat Daftar Perangkat",
+  btnRefreshEmployeeDevices:"🔄 Muat Daftar Perangkat Karyawan",
+  btnPushGithub:"🚀 Push Update ke GitHub",
+  btnSyncTx:"🔄 Sinkronkan Transaksi Antar-HP",
+  btnSyncModal:"🔄 Sinkronkan Modal",
+  btnRetryQueue:"🔁 Kirim Ulang Antrean Transaksi",
+  btnPullSheet:"⬇️ Tarik Harga & Stok dari Sheet",
+  btnOpenStockIn:"⬇️ Tambah Stock In",
+  btnOpenStockOut:"⬆️ Tambah Stock Out"
+};
+const btnFlashUntil={};
+function setBtnCheck(id, state){
+  const b=document.getElementById(id); if(!b||b.disabled&&b.classList.contains("btn-loading")) return;
+  const base=BTN_CHECK_BASE[id]; if(!base) return;
+  if(Date.now()<(btnFlashUntil[id]||0)){ b.textContent=base+" ✅"; return; }
+  b.textContent=base+(state===true?" ✅":state===false?" ⚠️":"");
+}
+function flashBtnCheck(id){
+  btnFlashUntil[id]=Date.now()+4000;
+  const b=document.getElementById(id);
+  if(b&&BTN_CHECK_BASE[id]) b.textContent=BTN_CHECK_BASE[id]+" ✅";
+  setTimeout(()=>refreshStatusChecks(),4100);
+}
+function refreshStatusChecks(){
+  try{
+    const c=Object.assign({},cfg,loadLS(LS.cfg)||{});
+    const configured=!!(c.scriptUrl&&c.scriptToken);
+    setBtnCheck("btnCentralPin", centralPinRecord()?true:false);
+    setBtnCheck("btnRecoveryCode", effectiveOtpUrl()?true:false);
+    setBtnCheck("btnPublishScriptCfg", centralScriptCfg()?true:false);
+    setBtnCheck("btnChangePin", effectivePinRecord()?true:false);
+    setBtnCheck("btnClaimMainDevice", isMainDevice()?true:null);
+    setBtnCheck("btnRefreshOwnerDevices", isOwner&&configured&&ownerDevicesCache.length?true:null);
+    setBtnCheck("btnRefreshEmployeeDevices", isOwner&&configured?true:null);
+    setBtnCheck("btnPushGithub", true); /* index.html otomatis dari aplikasi ini */
+    const txSt=loadLS(LS.txSync)||{};
+    setBtnCheck("btnSyncTx", configured&&txSt.status==="ok"?true:null);
+    const moSt=loadLS(LS.modalSync)||{};
+    setBtnCheck("btnSyncModal", isOwner&&configured&&moSt.status==="ok"?true:null);
+    setBtnCheck("btnRetryQueue", configured&&!loadQueue().length?true:null);
+    const sy=loadLS(LS.sync)||{};
+    setBtnCheck("btnPullSheet", sy.status==="ok"?true:null);
+    setBtnCheck("btnOpenStockIn", null);
+    setBtnCheck("btnOpenStockOut", null);
+    const h=document.getElementById("mainDeviceHeading");
+    if(h) h.textContent="⭐ HP Utama"+(isMainDevice()?" ✅":mainDeviceId?" (perangkat lain)":"");
+  }catch(e){}
+}
+
+/* ----- gambar produk: resize kecil, simpan HP utama/Owner, tarik semua ----- */
+function resizeImageFile(file){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const steps=[[480,0.72],[360,0.6],[280,0.5],[200,0.45]];
+        let out="";
+        for(const [max,q] of steps){
+          const scale=Math.min(1,max/Math.max(img.naturalWidth||max,img.naturalHeight||max));
+          const cv=document.createElement("canvas");
+          cv.width=Math.max(1,Math.round((img.naturalWidth||max)*scale));
+          cv.height=Math.max(1,Math.round((img.naturalHeight||max)*scale));
+          cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+          out=cv.toDataURL("image/jpeg",q);
+          if(out.length<=170000) break;
+        }
+        URL.revokeObjectURL(url);
+        if(!validProductImageDataUrl(out)) reject(new Error("gambar terlalu besar"));
+        else resolve(out);
+      }catch(e){ URL.revokeObjectURL(url); reject(e); }
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); reject(new Error("gambar tidak terbaca")); };
+    img.src=url;
+  });
+}
+async function saveProductImage(p, dataUrl){
+  if(!canEditProductImage()) return false;
+  const row=normalizeProductImageRow({nama:p.nama,satuan:p.satuan,dataUrl,updatedAt:Date.now(),pendingSync:true});
+  if(!row) return false;
+  customProductImages[modalKey(row.nama,row.satuan)]=row;
+  saveCustomProductImages(); lastGridKey=null; renderGrid(); renderStok();
+  const r=await modalServerCall({action:"product_image_save",nama:row.nama,satuan:row.satuan,
+    dataUrl:row.image});
+  if(r.ok){ row.pendingSync=false;
+    if(r.data&&r.data.updatedAt) row.updatedAt=Number(r.data.updatedAt)||row.updatedAt;
+    saveCustomProductImages(); return true; }
+  return false; /* server lama/sesi pending: foto lokal + pendingSync */
+}
+async function deleteProductImage(p){
+  if(!canEditProductImage()){ alert("Gambar produk hanya bisa dihapus di Mode Owner."); return false; }
+  const k=modalKey(p.nama,p.satuan), row=customProductImages[k];
+  if(!row || row.pendingDelete) return false;
+  if(!confirm("Hapus gambar "+p.nama+"? Gambar bawaan aplikasi akan tampil lagi di semua HP.")) return false;
+  row.pendingDelete=true; row.pendingSync=true; row.updatedAt=Date.now();
+  saveCustomProductImages(); lastGridKey=null; renderGrid(); renderStok();
+  const r=await modalServerCall({action:"product_image_delete",nama:row.nama,satuan:row.satuan});
+  if(r.ok){ delete customProductImages[k]; saveCustomProductImages();
+    lastGridKey=null; renderGrid(); renderStok(); return true; }
+  alert("Gambar "+p.nama+" terhapus di HP ini. Hapus di server pending (server v8/sesi Owner).");
+  return false;
+}
+function pickProductImage(p){
+  if(!canEditProductImage()){ alert("Gambar produk hanya bisa diganti di Mode Owner."); return; }
+  const input=document.getElementById("productImageInput");
+  input.value="";
+  input.onchange=async()=>{
+    const f=input.files&&input.files[0]; if(!f) return;
+    try{
+      const dataUrl=await resizeImageFile(f);
+      const ok=await saveProductImage(p,dataUrl);
+      alert(ok?"Gambar "+p.nama+" tersimpan dan tersinkron ke perangkat lain."
+              :"Gambar "+p.nama+" tersimpan di HP ini. Sinkron gambar menunggu server template v8.");
+    }catch(e){ alert("Foto tidak bisa dibaca. Coba foto lain."); }
+  };
+  input.click();
+}
+let imagePullInFlight=false,lastImagePullAt=0;
+async function pullProductImages(force){
+  if(imagePullInFlight) return false;
+  if(!force&&Date.now()-lastImagePullAt<60000) return false;
+  const c=Object.assign({},cfg,loadLS(LS.cfg)||{});
+  if(!c.scriptUrl||!c.scriptToken) return false;
+  imagePullInFlight=true; lastImagePullAt=Date.now();
+  try{
+    const r=await modalServerCall({action:"product_image_list"});
+    if(!r.ok||!Array.isArray(r.data.images)) return false; /* server lama: diam */
+    let changed=false;
+    r.data.images.forEach(raw=>{
+      const row=normalizeProductImageRow(raw); if(!row) return; /* images[].dataUrl */
+      const k=modalKey(row.nama,row.satuan), ex=customProductImages[k];
+      if(ex && ex.pendingDelete) return; /* jangan hidupkan lagi yang pending hapus */
+      if(!ex||row.updatedAt>=(ex.updatedAt||0)){
+        if(!ex||ex.image!==row.image||ex.updatedAt!==row.updatedAt) changed=true;
+        customProductImages[k]={...row,pendingSync:false,pendingDelete:false};
+      }
+    });
+    /* dorong foto lokal pending + hapus pending (Owner, sesi server) */
+    if(canEditProductImage()){
+      for(const row of Object.values(customProductImages).filter(x=>x.pendingSync)){
+        if(row.pendingDelete){
+          const rd=await modalServerCall({action:"product_image_delete",nama:row.nama,satuan:row.satuan});
+          if(rd.ok){ delete customProductImages[modalKey(row.nama,row.satuan)]; changed=true; }
+        }else{
+          const rr=await modalServerCall({action:"product_image_save",nama:row.nama,satuan:row.satuan,
+            dataUrl:row.image});
+          if(rr.ok) row.pendingSync=false;
+        }
+      }
+    }
+    saveCustomProductImages();
+    if(changed){ lastGridKey=null; renderGrid(); renderStok(); }
+    return true;
+  }finally{ imagePullInFlight=false; }
+}
+
+/* ----- stock event: edit/hapus + sinkron antar perangkat ----- */
+function stockEventListLocal(){
+  return [...loadHist(LS.stockIn).map(e=>({...e,kind:"in"})),
+          ...loadHist(LS.stockOut).map(e=>({...e,kind:"out"}))];
+}
+function saveStockEventLocal(ev){
+  const key=ev.kind==="out"?LS.stockOut:LS.stockIn;
+  const list=loadHist(key); const i=list.findIndex(x=>x.id===ev.id);
+  if(i>=0) list[i]=ev; else list.push(ev);
+  saveLS(key,list);
+}
+function findProductForEvent(ev){
+  return products.find(p=>p.id===ev.produkId)
+      || products.find(p=>p.nama===ev.nama&&p.satuan===ev.satuan);
+}
+function applyStockEventDelta(oldEv,newEv){
+  const delta=stockEventDelta(oldEv,newEv);
+  if(!delta) return true;
+  let p=findProductForEvent(newEv);
+  if(!p){
+    if(delta<=0) return true;
+    p={id:validSafeId(newEv.produkId)?newEv.produkId:"p-"+shortDeviceId(deviceId())+"-"+randomToken(8),
+       kategori:newEv.kategori||"Cumi & Lainnya",nama:newEv.nama,satuan:newEv.satuan,
+       harga:Number(newEv.hargaJual)||0,stok:0,modal:null};
+    products.push(p);
+  }
+  const next=+(((Number(p.stok)||0)+delta)).toFixed(2);
+  if(next<0) return false;
+  p.stok=next;
+  return true;
+}
+async function pushStockEvent(ev){
+  const clean=normalizeStockEvent(ev,isOwner);
+  if(!clean) return false;
+  const isEditOrDelete=clean.deleted || (Number(clean.rev)||1)>1;
+  let payload;
+  if(clean.deleted){
+    payload={action:"stock_event", op:"delete",
+      event:{id:clean.id, rev:clean.rev}, __ownerSessionMode:"required"};
+  }else{
+    if(validateStockQty(clean.qty,clean.satuan)){
+      const key0=clean.kind==="out"?LS.stockOut:LS.stockIn;
+      const list0=loadHist(key0); const cur0=list0.find(x=>x.id===clean.id);
+      if(cur0){ cur0.pendingSync=true; saveLS(key0,list0); }
+      return false; /* di luar batas server: pending, tidak dikirim invalid */
+    }
+    const note=(clean.kind==="out"
+      ? [clean.alasan,clean.catatan].filter((v,i,a)=>v&&a.indexOf(v)===i).join(" — ")
+      : clean.catatan).slice(0,120);
+    /* Harga beli/supplier tidak dikirim; modal lewat modal_save Owner. */
+    payload={action:"stock_event", op:"upsert",
+      event:{id:clean.id, rev:clean.rev, ts:clean.ts, type:clean.kind,
+        nama:clean.nama, satuan:clean.satuan, qty:clean.qty, note},
+      __ownerSessionMode:isEditOrDelete?"required":"never"};
+  }
+  const r=await modalServerCall(payload);
+  const key=clean.kind==="out"?LS.stockOut:LS.stockIn;
+  const list=loadHist(key); const cur=list.find(x=>x.id===clean.id);
+  if(cur){ cur.pendingSync=!r.ok; saveLS(key,list); }
+  return r.ok; /* server lama/sesi pending: lokal tetap jalan, dicoba lagi nanti */
+}
+let stockPullInFlight=false,lastStockPullAt=0;
+async function pullStockEvents(force){
+  if(stockPullInFlight) return false;
+  if(!force&&Date.now()-lastStockPullAt<60000) return false;
+  const c=Object.assign({},cfg,loadLS(LS.cfg)||{});
+  if(!c.scriptUrl||!c.scriptToken) return false;
+  stockPullInFlight=true; lastStockPullAt=Date.now();
+  try{
+    const r=await modalServerCall({action:"stock_event_list",since:Date.now()-90*86400000});
+    if(!r.ok||!Array.isArray(r.data.events)) return false; /* server lama: lokal tetap jalan */
+    let changed=false;
+    const localById=new Map(stockEventListLocal().map(e=>[e.id,e]));
+    for(const raw of r.data.events){
+      const remote=normalizeStockEvent(raw,isOwner); if(!remote) continue;
+      const local=localById.get(remote.id);
+      if(local){ /* pertahankan field lokal yang tidak ada di server */
+        remote.kategori=local.kategori||remote.kategori;
+        remote.produkId=local.produkId||remote.produkId;
+        if(local.hargaJual!=null) remote.hargaJual=local.hargaJual;
+        if(isOwner && local.hargaBeli!=null) remote.hargaBeli=local.hargaBeli;
+        if(isOwner && local.modalSnapshot!=null) remote.modalSnapshot=local.modalSnapshot;
+      }
+      if(local&&local.pendingSync&&(local.rev||1)>=(remote.rev||1)) continue;
+      if(local&&(local.rev||1)>(remote.rev||1)) continue;
+      if(local&&(local.rev||1)===(remote.rev||1)&&(local.updatedAt||0)>=(remote.updatedAt||0)) continue;
+      if(applyStockEventDelta(local?normalizeStockEvent(local,isOwner):null,remote)){
+        saveStockEventLocal({...remote,pendingSync:false}); changed=true;
+      }
+    }
+    if(changed){ saveLS(LS.prod,products); lastGridKey=null; renderGrid(); renderStok(); if(isOwner) renderHGrid(); }
+    for(const ev of stockEventListLocal().filter(e=>e.pendingSync)) await pushStockEvent(ev);
+    return true;
+  }finally{ stockPullInFlight=false; }
+}
+function canEditStockEvent(ev){
+  /* Server v8: edit/delete riwayat stok wajib sesi Owner. */
+  return !!ev && !!isOwner;
+}
+function openStockEventEdit(kind,id){
+  const list=kind==="out"?loadHist(LS.stockOut):loadHist(LS.stockIn);
+  const ev=list.find(x=>x.id===id);
+  if(!ev||ev.deleted) return;
+  if(!canEditStockEvent(ev)){ alert("Edit/hapus riwayat stok hanya bisa di Mode Owner."); return; }
+  document.getElementById("stockEditTitle").textContent=
+    "Edit Stock "+(kind==="out"?"Out":"In")+" — "+ev.nama;
+  const el=document.getElementById("stockEditBody");
+  el.innerHTML=`
+    <div class="formgrid">
+      <div class="field"><label>Jumlah (${esc(ev.satuan)})</label>
+        <input id="seQty" type="number" min="0" step="0.25" value="${esc(ev.qty)}"></div>
+      ${kind==="out"?`<div class="field"><label>Alasan</label>
+        <input id="seAlasan" maxlength="80" value="${esc(ev.alasan||"")}"></div>`:""}
+      ${kind==="in"&&isOwner?`<div class="field"><label>Harga beli / ${esc(ev.satuan)}</label>
+        <input id="seHargaBeli" type="text" inputmode="numeric" data-rp="1" value="${ev.hargaBeli==null?"":fmtRpInput(ev.hargaBeli)}"></div>`:""}
+    </div>
+    <div class="field"><label>Catatan</label>
+      <input id="seCatatan" maxlength="200" value="${esc(ev.catatan||"")}"></div>
+    <div class="status" id="seStatus"></div>
+    <button class="btn-simpan" id="btnSaveStockEdit" type="button">Simpan Perubahan</button>
+    <button class="btn-delete-stock" id="btnDeleteStockEdit" type="button">🗑️ Hapus Riwayat Ini</button>`;
+  el.querySelector("#btnSaveStockEdit").onclick=async()=>{
+    const st=el.querySelector("#seStatus");
+    const qty=parseFloat(String(el.querySelector("#seQty").value).replace(",","."));
+    const qtyErrEdit=validateStockQty(qty,ev.satuan);
+    if(qtyErrEdit){ st.className="status err"; st.textContent=qtyErrEdit; return; }
+    const next={...ev,kind,qty:+qty.toFixed(2),
+      catatan:el.querySelector("#seCatatan").value.trim().slice(0,200),
+      rev:(Number(ev.rev)||1)+1,updatedAt:Date.now(),pendingSync:true};
+    if(kind==="out"){
+      const alasan=el.querySelector("#seAlasan").value.trim().slice(0,80);
+      if(!alasan){ st.className="status err"; st.textContent="Isi alasan Stock Out."; return; }
+      next.alasan=alasan;
+    }
+    if(kind==="in"&&isOwner){
+      const hb=parseRpInput(el.querySelector("#seHargaBeli").value);
+      if(hb<=0||hb>5000000){ st.className="status err"; st.textContent="Isi harga beli yang wajar (maks Rp5.000.000)."; return; }
+      next.hargaBeli=hb;
+    }
+    if(!applyStockEventDelta(normalizeStockEvent(ev,isOwner),normalizeStockEvent(next,isOwner))){
+      st.className="status err"; st.textContent="Stok saat ini tidak cukup untuk perubahan ini (stok sudah terpakai)."; return;
+    }
+    if(kind==="in"&&isOwner&&next.hargaBeli!=null){
+      const p=findProductForEvent(next);
+      if(p){ p.modal=next.hargaBeli; saveModalToServer([{nama:p.nama,satuan:p.satuan,modal:next.hargaBeli}]); }
+    }
+    saveStockEventLocal(next); saveLS(LS.prod,products);
+    pushStockEvent(next);
+    closeAll(); lastGridKey=null; renderGrid(); renderStok(); if(isOwner) renderHGrid();
+  };
+  let armDelete=false;
+  el.querySelector("#btnDeleteStockEdit").onclick=async()=>{
+    const btn=el.querySelector("#btnDeleteStockEdit");
+    if(!armDelete){ armDelete=true; btn.textContent="⚠️ Ketuk lagi untuk menghapus (stok dibalikkan)"; return; }
+    const st=el.querySelector("#seStatus");
+    const next={...ev,kind,deleted:true,rev:(Number(ev.rev)||1)+1,updatedAt:Date.now(),pendingSync:true};
+    if(!applyStockEventDelta(normalizeStockEvent(ev,isOwner),normalizeStockEvent(next,isOwner))){
+      st.className="status err"; st.textContent="Stok saat ini tidak cukup untuk membalikkan Stock In ini (stok sudah terpakai)."; return;
+    }
+    saveStockEventLocal(next); saveLS(LS.prod,products);
+    pushStockEvent(next);
+    closeAll(); lastGridKey=null; renderGrid(); renderStok(); if(isOwner) renderHGrid();
+  };
+  openSheet("stockEditSheet");
+}
+
+
 /* init */
+checkOwnerSessionExpiry();
+if(!isOwner) purgeModalLocal();
 restoreCart();
 renderCats();
 applyRole();
 renderGrid(); renderCartBar(); updateOrdersBtn();
 renderTxSyncStatus();
+refreshStatusChecks();
 processQueue();
 pullTransactions(true,true);
+pullProductImages(true);
+pullStockEvents(true);
 registerEmployeeDevice(true);
-if(isOwner){ registerOwnerDevice().then(()=>pullEmployeeDevices()); }
+if(isOwner && cfg.scriptUrl && cfg.scriptToken){
+  /* v42: perangkat Owner tercatat otomatis saat aplikasi dibuka,
+     bukan hanya saat PIN baru dimasukkan. */
+  registerOwnerDevice(true).then(()=>pullEmployeeDevices());
+}
 
 </script>
 </body>
