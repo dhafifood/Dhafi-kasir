@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b2e4f">
+<meta name="theme-color" content="#04121f">
 <title>Dhafi Kasir — Dhafi Fresh Food</title>
 <style>
 :root{
@@ -560,8 +560,117 @@ body.is-owner .update-owner-fields{display:block}
 .closing-row{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid var(--border);font-size:14.5px}
 .closing-row.big{font-size:17px;font-weight:900;border-bottom:none}
 </style>
+
+<style>
+/* ===== v28: tema gelap premium navy-teal (mockup B) + header contoh 2 ===== */
+:root{--navy:#062033;--navy2:#0b2b42;--teal:#14b8a6;--teal-soft:#0d3a4a;--ink:#e8f3f8;--muted:#93b4c6;--bg:#04121f;--card:#0b2b42;--border:#17405c;--danger:#f87171;--ok:#2dd4bf;--warn-bg:#3a2c10;--warn-ink:#fbbf24;--shadow:0 4px 16px rgba(0,0,0,.35);--sea:#04121f;--sea2:#0e7490;--aqua:#14b8a6;--indigo:#0e7490;--violet:#14b8a6}
+html,body{overflow-x:hidden;max-width:100%}
+body{background:linear-gradient(180deg,#062033 0%,#04121f 260px,#04121f 100%)!important;color:var(--ink);overscroll-behavior-y:none}
+main{background:transparent!important;border-radius:0;margin-top:0;box-shadow:none;padding:14px 14px 18px;max-width:760px}
+header.topbar{background:linear-gradient(160deg,#07304a,#062033 70%)!important;padding:16px 16px 14px;overflow:visible}
+.waves{display:none!important}
+.topbar .row1{align-items:flex-start;gap:10px}
+.brand{gap:11px;min-width:0}
+.brand .logo{width:48px;height:48px;border-radius:13px;flex:0 0 auto}
+.brand b{font-size:21px;color:#fff}
+.brand small{color:#a8c8d8;font-size:12px}
+.head-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto}
+.syncchip{font-size:10.5px;padding:3px 9px;background:rgba(20,184,166,.16)!important;border:1px solid rgba(20,184,166,.4);color:#99f6e4;white-space:nowrap}
+#roleBtn{background:#fff!important;border:none;color:#062033;font-weight:800;font-size:12.5px;padding:7px 14px;border-radius:999px;white-space:nowrap}
+#aturBtn{width:36px;height:36px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff}
+#aturBtn.on{background:#14b8a6;color:#04202b}
+.tabs{margin-top:14px;background:#0b2b42!important;border:1px solid #17405c;box-shadow:none}
+.tabs::before{background:#14b8a6}
+.tabs button{color:#a8c8d8!important}
+.tabs button.on{color:#04202b!important}
+h2{color:var(--muted)}
+.card,.prod,.panel,.update-card,.stock-alert,.fk-panel{background:#0b2b42!important;border:1px solid #17405c!important;color:var(--ink);box-shadow:var(--shadow)!important}
+.prod .nama{color:#fff}
+.prod .harga-line{color:#2dd4bf}
+.prod .stok{background:#0d3a4a;color:#99f6e4}
+.prod .stok.low{background:#451a1a;color:#fca5a5}
+.prod.has{outline:2px solid #14b8a6;background:#0c3349!important}
+.prod .incart{background:#14b8a6;color:#04202b}
+.cats button{background:#0b2b42;border:1px solid #17405c;color:#a8c8d8}
+.cats button.on{background:#14b8a6!important;border-color:#14b8a6;color:#04202b;box-shadow:none}
+.searchrow{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
+.searchbox{flex:1;min-width:0;margin-bottom:0;background:#0b2b42;border:1px solid #17405c;box-shadow:none;border-radius:999px;padding:2px 6px 2px 14px}
+.searchbox input{color:var(--ink)}
+.searchbox input::placeholder{color:#7fa3b8}
+#searchClear{background:#0d3a4a;color:#a8c8d8}
+.tool-mini{position:relative;flex:0 0 auto;width:46px;border-radius:999px;background:#0b2b42;border:1px solid #17405c;color:#2dd4bf;font-size:18px;display:flex;align-items:center;justify-content:center}
+.tool-mini:active{transform:scale(.94)}
+.tool-badge{position:absolute;top:-5px;right:-5px;background:#14b8a6;color:#04202b;font-size:10.5px;font-weight:900;min-width:19px;height:19px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.tool-badge[hidden]{display:none}
+.search-empty{background:#0b2b42;border-color:#17405c;color:var(--muted)}
+.btn-primary{background:#14b8a6!important;color:#04202b!important;box-shadow:none!important}
+.btn-line{border:1.5px solid #1d5a7a!important;color:#99f6e4!important;background:transparent!important}
+.btn-secondary{background:#0b2b42;border:1.5px solid #1d5a7a;color:#99f6e4}
+.btn-danger{background:#451a1a;border-color:#7f2d2d;color:#fca5a5}
+.cartbar{background:#0b2b42!important;border:1px solid #1d5a7a;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+#btnOpenCart{background:#14b8a6;color:#04202b}
+#btnViewCart{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.4);color:#fff}
+.sheet{background:#0a2739!important;color:var(--ink)}
+.sheet .head b{color:#fff}
+.sheet .head button{color:var(--muted)}
+.field label{color:var(--muted)}
+.field input,.field select,.field textarea,.meta-inputs input,.payrow input,.payrow select,.hrow input,.step input,.fk-sheet .field input,.fk-sheet .field select,.fk-panel .field input,.fk-panel .field select{background:#0b2b42!important;border:1px solid #1d5a7a!important;color:var(--ink)!important;min-width:0;max-width:100%}
+.field input::placeholder,.meta-inputs input::placeholder{color:#6d93a9}
+.fk-sheet .field label{color:var(--ink)}
+.fk-sheet .btn-simpan{background:#14b8a6;color:#04202b}
+#btnOpenStockIn{background:#14b8a6;color:#04202b}
+#btnOpenStockOut{background:transparent;border:2px solid #14b8a6;color:#2dd4bf}
+.pick-list{border-color:#17405c}
+.pick-item{background:#0b2b42;color:var(--ink);border-bottom-color:#123650}
+.pick-item.sel{background:#0d3a4a;box-shadow:inset 0 0 0 2px #14b8a6}
+.pick-empty{color:var(--muted)}
+.citem,.listrow,.order-row,.closing-row{border-bottom-color:#123650}
+.citem .nm small,.listrow small,.order-row .t small{color:var(--muted)}
+.step{border-color:#1d5a7a}
+.step button{background:#0d3a4a;color:#2dd4bf}
+.citem .step button{color:#f87171}
+.qty-chips button{background:#0d3a4a;border-color:#1d5a7a;color:#99f6e4}
+.qty-chips button.on{background:#14b8a6;color:#04202b}
+.quickchips button{background:#0d3a4a;border:1px solid #1d5a7a;color:#99f6e4}
+.chiprow button{background:#0b2b42;border-color:#17405c;color:#a8c8d8}
+.chiprow button.on{background:#14b8a6;color:#04202b}
+.sum .val{color:#fff}
+.sum.hero{background:linear-gradient(135deg,#0e7490,#14b8a6)!important;color:#04202b}
+.sum.hero small,.sum.hero .sub{color:#06303a}
+.unit-toggle{background:#0d3a4a;border-color:#1d5a7a}
+.unit-toggle .unit-indicator{background:#14b8a6}
+.unit-toggle .unit-btn{color:#99f6e4}
+.unit-toggle .unit-btn.on{color:#04202b}
+.stock-chip.low{background:#451a1a;color:#fca5a5;border-color:#7f2d2d}
+.stock-chip.out{background:#0d3a4a;color:#93b4c6;border-color:#17405c}
+.stock-alert-title.low{color:#f87171}
+.uang-kurang{background:#451a1a;border-color:#7f2d2d;color:#fca5a5}
+.warnbanner{background:var(--warn-bg);color:var(--warn-ink);border-color:#6b5316}
+.status.ok{color:#2dd4bf}
+.status.err{color:#fca5a5}
+.undo-redo button{background:transparent;border-color:#1d5a7a;color:#99f6e4}
+.update-card p{color:var(--muted)}
+.update-card code{overflow-wrap:anywhere;word-break:break-word}
+.empty{color:var(--muted)}
+/* 11. anti overflow horizontal (bug pengaturan melebar) */
+#tab-atur,.section,main,.card,.panel,.update-card{max-width:100%;min-width:0}
+#tab-atur input,#tab-atur select{width:100%;min-width:0;max-width:100%}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) 74px 74px 58px;gap:6px;align-items:center}
+.hrow .nm{min-width:0;overflow-wrap:anywhere}
+.hrow input{width:100%;min-width:0}
+img{max-width:100%}
+code{overflow-wrap:anywhere}
+/* 5. indikator tarik-untuk-refresh */
+#ptrIndicator{position:fixed;top:10px;left:50%;transform:translate(-50%,-56px);width:44px;height:44px;border-radius:50%;background:#0b2b42;border:1.5px solid #1d5a7a;color:#2dd4bf;display:flex;align-items:center;justify-content:center;font-size:22px;z-index:60;opacity:0;pointer-events:none;box-shadow:0 8px 22px rgba(0,0,0,.45);transition:opacity .2s}
+#ptrIndicator.ready{background:#14b8a6;color:#04202b}
+#ptrIndicator.spin #ptrArrow{display:inline-block;animation:spin .7s linear infinite}
+#qtyCustom{background:#0b2b42!important;border:1px solid #1d5a7a!important;color:var(--ink)!important;min-width:0}
+input,select,textarea{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){#ptrIndicator.spin #ptrArrow{animation-duration:1.4s}}
+</style>
 </head>
 <body>
+<div id="ptrIndicator" aria-hidden="true"><span id="ptrArrow">↻</span></div>
 
 <header class="topbar">
   <div class="row1">
@@ -585,14 +694,14 @@ body.is-owner .update-owner-fields{display:block}
 <main>
   <!-- ================= KASIR ================= -->
   <section id="tab-kasir" class="section on">
-    <div class="searchbox">
-      <span class="search-ico" aria-hidden="true">🔍</span>
-      <input id="searchInput" type="search" placeholder="Cari nama produk…" autocomplete="off" aria-label="Cari nama produk">
-      <button id="searchClear" type="button" aria-label="Hapus pencarian" hidden>×</button>
-    </div>
-    <div class="kasir-tools">
-      <button class="btn-secondary" id="btnDadakan" type="button">➕ Barang Dadakan</button>
-      <button class="btn-secondary" id="btnOrders" type="button">🧾 Pesanan Tersimpan (0)</button>
+    <div class="searchrow">
+      <div class="searchbox">
+        <span class="search-ico" aria-hidden="true">🔍</span>
+        <input id="searchInput" type="search" placeholder="Cari nama produk…" autocomplete="off" aria-label="Cari nama produk">
+        <button id="searchClear" type="button" aria-label="Hapus pencarian" hidden>×</button>
+      </div>
+      <button class="tool-mini" id="btnDadakan" type="button" aria-label="Barang Dadakan" title="Barang Dadakan">➕</button>
+      <button class="tool-mini" id="btnOrders" type="button" aria-label="Pesanan Tersimpan" title="Pesanan Tersimpan">🧾<span class="tool-badge" id="ordersCount" hidden>0</span></button>
     </div>
     <div class="cats" id="catBar"></div>
     <div class="grid" id="prodGrid"></div>
@@ -618,7 +727,7 @@ body.is-owner .update-owner-fields{display:block}
   <section id="tab-atur" class="section">
     <div class="update-card">
       <h3>⬆️ Update Aplikasi</h3>
-      <p>Versi terpasang: <b id="appVersionLabel">Dhafi Kasir v3.4</b>. Tekan tombol di bawah untuk mengecek versi terbaru dan mengunduhnya langsung dari aplikasi.</p>
+      <p>Versi terpasang: <b id="appVersionLabel">Dhafi Kasir v3.5</b>. Tekan tombol di bawah untuk mengecek versi terbaru dan mengunduhnya langsung dari aplikasi.</p>
       <button class="btn-primary" id="btnCheckUpdate" type="button">⬆️ Cek &amp; Update Aplikasi</button>
       <div class="status" id="updateStatus"></div>
       <div class="update-owner-fields">
@@ -631,7 +740,7 @@ body.is-owner .update-owner-fields{display:block}
           <input id="updateApkUrl" placeholder="https://…/Dhafi-Kasir.apk" inputmode="url">
         </div>
         <button class="btn-line" id="btnSaveUpdateCfg" type="button">💾 Simpan Alamat Update</button>
-        <p style="margin-top:8px">File versi JSON berisi <code>{"versionCode":21,"versionName":"3.5","apkUrl":"https://…/Dhafi-Kasir-v3.5.apk"}</code>. Bila alamat tetap belum ada, isi tautan APK terbaru di sini — tombol update akan membuka tautan itu.</p>
+        <p style="margin-top:8px">File versi JSON berisi <code>{"versionCode":22,"versionName":"3.6","apkUrl":"https://dhafifood.github.io/Dhafi-kasir/Dhafi-Kasir.apk"}</code>. Alamat bawaan sudah terpasang; kolom di atas hanya untuk mengganti alamat bila perlu.</p>
       </div>
     </div>
     <div class="warnbanner" id="priceBanner" style="display:none">
@@ -643,6 +752,7 @@ body.is-owner .update-owner-fields{display:block}
     <div class="card" style="padding:14px 16px;margin-bottom:16px">
       <p style="font-size:13px;color:var(--muted);line-height:1.6">Mode Owner terbuka hanya selama aplikasi berjalan. Tutup aplikasi atau tekan Keluar, aplikasi kembali ke Mode Karyawan dan meminta PIN lagi.</p>
       <button class="btn-line" id="btnChangePin" type="button">🔑 Ganti PIN Owner</button>
+      <button class="btn-line" id="btnRecoveryCode" type="button">🛟 Kode Pemulihan Lupa PIN</button>
       <button class="btn-line" id="btnLockOwner" type="button">🔒 Keluar Mode Owner</button>
     </div>
     <h2>Undo / Redo Transaksi</h2>
@@ -801,13 +911,13 @@ function kategoriBenar(nama, kategori){
   return KATEGORI_PRODUK[base] || kategori || "Cumi & Lainnya";
 }
 function perbaikiKategori(list){ list.forEach(p=>{ p.kategori=kategoriBenar(p.nama,p.kategori); }); return list; }
-const APP_VERSION="v27";
-const APP_VERSION_CODE=20;
-const APP_VERSION_NAME="3.4";
-/* Alamat tetap update: isi bila hosting tetap tersedia. Kosong = pakai konfigurasi Owner di tab Atur. */
-const UPDATE_MANIFEST_URL="";
-const UPDATE_APK_URL="";
-const LS = {prod:"df_products_v2", tx:"df_tx_v2", cfg:"df_cfg_v3", queue:"df_tx_queue_v1", sync:"df_sync_v1", pin:"df_owner_pin_v1", orders:"df_orders_v1", cartSave:"df_cart_v1", stockIn:"df_stockin_v1", stockOut:"df_stockout_v1", expenses:"df_expenses_v1", redo:"df_tx_redo_v1"};
+const APP_VERSION="v28";
+const APP_VERSION_CODE=21;
+const APP_VERSION_NAME="3.5";
+/* Alamat tetap update (GitHub Pages): tombol Update langsung jalan di HP karyawan. */
+const UPDATE_MANIFEST_URL="https://dhafifood.github.io/Dhafi-kasir/versi.json";
+const UPDATE_APK_URL="https://dhafifood.github.io/Dhafi-kasir/Dhafi-Kasir.apk";
+const LS = {prod:"df_products_v2", tx:"df_tx_v2", cfg:"df_cfg_v3", queue:"df_tx_queue_v1", sync:"df_sync_v1", pin:"df_owner_pin_v1", orders:"df_orders_v1", cartSave:"df_cart_v1", stockIn:"df_stockin_v1", stockOut:"df_stockout_v1", expenses:"df_expenses_v1", redo:"df_tx_redo_v1", recovery:"df_owner_recovery_v1"};
 
 let products  = loadLS(LS.prod) || DEFAULT_PRODUCTS.slice();
 if(!Array.isArray(products) || !products.length) products = DEFAULT_PRODUCTS.slice();
@@ -827,6 +937,15 @@ let laporanFilter = "hari";
 function loadLS(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
 function saveLS(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
 function rp(n){ return "Rp " + Math.round(n).toLocaleString("id-ID"); }
+/* v28: kolom nominal otomatis berformat titik saat mengetik (200.000) */
+function fmtRpInput(n){ const v=Math.max(0,Math.round(Number(n)||0)); return v?v.toLocaleString("id-ID"):"0"; }
+function parseRpInput(v){ const d=String(v??"").replace(/[^\d]/g,""); return d?parseInt(d,10):0; }
+document.addEventListener("input",e=>{
+  const el=e.target;
+  if(!el || !el.matches || !el.matches("input[data-rp]")) return;
+  const digits=el.value.replace(/[^\d]/g,"").replace(/^0+(?=\d)/,"");
+  el.value=digits?Number(digits).toLocaleString("id-ID"):"";
+});
 function esc(v){ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function todayKey(d){ const x=d||new Date(); return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0"); }
 function stepOf(satuan){ return /kg/i.test(satuan) ? 0.25 : 1; }
@@ -1166,7 +1285,7 @@ function renderCartBody(){
         </div>
       </div>
     </div>`;
-  }).join("") + `${potonganTotal()>0?`<div class="payrow"><span>Subtotal</span><span>${rp(cartTotal())}</span></div><div class="payrow" style="color:var(--ok);font-weight:700"><span>Diskon</span><span>-${rp(potonganTotal())}</span></div>`:""}<div class="cart-total-row"><span>Total Bayar</span><span id="cartSheetTotal"></span></div><div class="cart-actions"><button class="btn-line" onclick="closeAll()">← Kembali Belanja</button><button class="btn-primary" onclick="openPay()">Bayar →</button></div>`;
+  }).join("") + `${potonganTotal()>0?`<div class="payrow"><span>Subtotal</span><span>${rp(cartTotal())}</span></div><div class="payrow" style="color:var(--ok);font-weight:700"><span>Diskon</span><span>-${rp(potonganTotal())}</span></div>`:""}${diskonInfo().pembulatan?`<div class="payrow" style="color:var(--muted);font-weight:700"><span>Pembulatan (ke Rp500)</span><span>${(diskonInfo().pembulatan>0?"+":"−")+rp(Math.abs(diskonInfo().pembulatan))}</span></div>`:""}<div class="cart-total-row"><span>Total Bayar</span><span id="cartSheetTotal"></span></div><div class="cart-actions"><button class="btn-line" onclick="closeAll()">← Kembali Belanja</button><button class="btn-primary" onclick="openPay()">Bayar →</button></div>`;
   bindCartTools(el);
   bindOrderMeta(el);
   el.querySelectorAll("[data-sub-id]").forEach(sp=>{
@@ -1189,15 +1308,16 @@ function renderPay(){
     ${cartToolsHTML()}
     ${cart.map(c=>`<div class="payitem"><input type="checkbox" data-select-item="${c.id}" ${selectedCart.has(c.id)?"checked":""} aria-label="Pilih ${esc(c.nama)}"><div class="payrow"><span>${esc(c.nama)}${c.dadakan?" (dadakan)":""} × ${c.qty} ${esc(c.satuan)}</span><span data-pay-amt="${c.id}"></span></div></div>`).join("")}
     <hr style="border:none;border-top:2px solid var(--border);margin:10px 0">
-    <div class="payrow"><span>Metode bayar</span><select id="inpMethod" style="border:1px solid var(--border);border-radius:10px;padding:9px 10px;font-weight:700;background:#fff"><option>Tunai</option><option>QRIS</option><option>Transfer</option><option>DANA</option></select></div>
+    <div class="payrow"><span>Metode bayar</span><select id="inpMethod" style="border:1px solid var(--border);border-radius:10px;padding:9px 10px;font-weight:700;background:#fff"><option>Tunai</option><option>QRIS</option><option>Transfer</option></select></div>
     <div class="payrow"><span>Referensi (opsional)</span><input id="inpRef" placeholder="No. bukti / nama pengirim" style="width:170px;text-align:left"></div>
     <div class="payrow"><span>Diskon (%)</span><input id="inpDiskonPersen" type="number" min="0" max="100" step="1" value="${diskonPersen||""}" placeholder="0"></div>
-    <div class="payrow"><span>Potongan (Rp)</span><input id="inpPot" type="number" min="0" max="${total}" value="${diskonRp||""}" placeholder="0"></div>
+    <div class="payrow"><span>Potongan (Rp)</span><input id="inpPot" type="text" inputmode="numeric" data-rp="1" value="${diskonRp?fmtRpInput(diskonRp):""}" placeholder="0"></div>
     <div class="payrow"><span>Subtotal</span><span id="paySubtotal"></span></div>
     <div class="payrow" id="diskonRow" style="display:none;color:var(--ok);font-weight:700"><span>Total diskon</span><span id="lblDiskon"></span></div>
+    <div class="payrow" id="pembulatanRow" style="display:none;color:var(--muted);font-weight:700"><span>Pembulatan (ke Rp500)</span><span id="lblPembulatan"></span></div>
     <div class="payrow big"><span>TOTAL BAYAR</span><span id="lblBayar"></span></div>
     <div id="tunaiBox">
-      <div class="payrow"><span>Uang diterima</span><input id="inpTunai" type="number" min="0" placeholder="0"></div>
+      <div class="payrow"><span>Uang diterima</span><input id="inpTunai" type="text" inputmode="numeric" data-rp="1" placeholder="0"></div>
       <div class="quickchips">
         <button data-v="pas">Uang Pas</button>
         <button data-v="10000">Rp10.000</button><button data-v="20000">Rp20.000</button>
@@ -1218,17 +1338,19 @@ function renderPay(){
         inpT=document.getElementById("inpTunai"), inpM=document.getElementById("inpMethod");
   const upd=()=>{
     diskonPersen=Math.min(100,Math.max(0,parseFloat(inpDP.value)||0));
-    diskonRp=Math.max(0,parseFloat(inpP.value)||0);
+    diskonRp=parseRpInput(inpP.value);
     const info=diskonInfo();
     const bayar=info.bayar;
     setNumberFlow(document.getElementById("paySubtotal"), cartTotal(), "paySubtotal");
     document.getElementById("diskonRow").style.display=info.total>0?"flex":"none";
     if(info.total>0) setNumberFlow(document.getElementById("lblDiskon"), info.total, "diskonTotal");
+    document.getElementById("pembulatanRow").style.display=info.pembulatan?"flex":"none";
+    if(info.pembulatan) document.getElementById("lblPembulatan").textContent=(info.pembulatan>0?"+":"−")+rp(Math.abs(info.pembulatan));
     setNumberFlow(document.getElementById("lblBayar"), bayar, "payBayar");
     const isTunai = inpM.value==="Tunai";
     document.getElementById("tunaiBox").style.display = isTunai ? "block" : "none";
     document.getElementById("nonTunaiNote").style.display = isTunai ? "none" : "block";
-    const tunai = parseFloat(inpT.value)||0;
+    const tunai = parseRpInput(inpT.value);
     const ch = calcKembalian(bayar, tunai);
     const lb=document.getElementById("lblKembali");
     if(bayar===0 || tunai) setNumberFlow(lb, ch.kembali, "kembali");
@@ -1248,7 +1370,7 @@ function renderPay(){
     autosaveCart(); renderCartBar();
   };
   inpP.oninput=upd; inpDP.oninput=upd; inpT.oninput=upd; inpM.onchange=upd;
-  document.querySelectorAll(".quickchips button").forEach(b=> b.onclick=()=>{ inpT.value = b.dataset.v==="pas" ? payableTotal() : b.dataset.v; upd(); });
+  document.querySelectorAll(".quickchips button").forEach(b=> b.onclick=()=>{ inpT.value = fmtRpInput(b.dataset.v==="pas" ? payableTotal() : Number(b.dataset.v)); upd(); });
   document.getElementById("btnCheckout").onclick = checkout;
   upd();
 }
@@ -1263,7 +1385,7 @@ function checkout(){
   const method = document.getElementById("inpMethod")?.value||"Tunai";
   const referensi = (document.getElementById("inpRef")?.value||"").trim();
   const isTunai = method==="Tunai";
-  const tunaiInput = parseFloat(document.getElementById("inpTunai")?.value)||0;
+  const tunaiInput = parseRpInput(document.getElementById("inpTunai")?.value);
   if(isTunai && bayar>0 && tunaiInput < bayar) return;
   const tunai = isTunai ? Math.max(tunaiInput,bayar) : bayar;
   const now = new Date();
@@ -1273,7 +1395,7 @@ function checkout(){
   const tx = {id, no, ts:now.getTime(),
               items:cart.map(c=>({nama:c.nama,kategori:c.kategori,satuan:c.satuan,qty:c.qty,harga:c.harga,
                                   modal:(c.modal==null?null:c.modal),dadakan:!!c.dadakan})),
-              subtotal:total, total:bayar, potongan:info.total,
+              subtotal:total, total:bayar, potongan:info.total-info.pembulatan, pembulatan:info.pembulatan,
               diskonPersen:info.persen, diskonPersenRp:info.persenRp, diskonRp:info.potRp,
               namaPembeli:orderMeta.nama||"", catatan:orderMeta.catatan||"",
               tunai, kembali:isTunai?Math.max(0,tunai-bayar):0, method, referensi,
@@ -1309,6 +1431,7 @@ function showReceipt(tx){
       ${tx.diskonPersen?`<tr><td>Diskon ${tx.diskonPersen}%</td><td class="r">-${rp(tx.diskonPersenRp||0)}</td></tr>`:""}
       ${tx.diskonRp?`<tr><td>Potongan</td><td class="r">-${rp(tx.diskonRp)}</td></tr>`:""}
       ${(!tx.diskonPersen && !tx.diskonRp && tx.potongan)?`<tr><td>Potongan</td><td class="r">-${rp(tx.potongan)}</td></tr>`:""}
+      ${tx.pembulatan?`<tr><td>Pembulatan</td><td class="r">${tx.pembulatan>0?"+":"−"}${rp(Math.abs(tx.pembulatan))}</td></tr>`:""}
       <tr><td class="bold">TOTAL</td><td class="r bold">${rp(tx.total)}</td></tr>
       <tr><td>${esc(tx.method||"Tunai")}${tx.referensi?" ("+esc(tx.referensi)+")":""}</td><td class="r">${rp(tx.tunai)}</td></tr>
       ${(tx.method||"Tunai")==="Tunai"?`<tr><td>Kembali</td><td class="r">${rp(tx.kembali)}</td></tr>`:""}
@@ -1343,15 +1466,24 @@ function renderHistory(){
   const extra=document.getElementById("laporanExtra");
   extra.innerHTML=laporanHTML(list, expenses, laporanFilter);
   extra.querySelectorAll("[data-range]").forEach(b=>b.onclick=()=>{ laporanFilter=b.dataset.range; renderHistory(); });
+  const expKatSel=extra.querySelector("#expKategori");
+  if(expKatSel) expKatSel.onchange=()=>{
+    const w=extra.querySelector("#expKategoriLainnyaWrap");
+    if(w) w.style.display=expKatSel.value==="lainnya"?"block":"none";
+    if(expKatSel.value==="lainnya"){ const i=extra.querySelector("#expKategoriLainnya"); if(i) i.focus(); }
+  };
   const addExp=extra.querySelector("#btnAddExp");
   if(addExp) addExp.onclick=()=>{
-    const nominal=parseFloat(extra.querySelector("#expNominal").value)||0;
+    const nominal=parseRpInput(extra.querySelector("#expNominal").value);
     const st=extra.querySelector("#expStatus");
     if(nominal<=0){ st.className="status err"; st.textContent="Isi nominal pengeluaran."; return; }
+    const katSel=extra.querySelector("#expKategori").value;
+    const katLain=(extra.querySelector("#expKategoriLainnya")?.value||"").trim();
+    if(katSel==="lainnya" && !katLain){ st.className="status err"; st.textContent="Ketik nama pengeluarannya dulu."; return; }
     const tanggal=extra.querySelector("#expTanggal").value||todayKey();
     const hist=loadHist(LS.expenses);
     hist.push({id:"exp-"+Date.now(),ts:new Date(tanggal+"T12:00:00").getTime()||Date.now(),tanggal,
-      kategori:extra.querySelector("#expKategori").value,nominal,
+      kategori:(katSel==="lainnya"?katLain:katSel),nominal,
       catatan:extra.querySelector("#expCatatan").value.trim()});
     saveLS(LS.expenses,hist);
     renderHistory();
@@ -1449,16 +1581,16 @@ function renderHGrid(){
   </div>`;
   el.innerHTML = head + products.map(p=>`<div class="hrow">
     <div class="nm">${esc(p.nama)}<small>${esc(p.kategori)} · per ${esc(p.satuan)}</small></div>
-    <input data-h="${p.id}" type="number" min="0" step="500" value="${p.harga}" aria-label="Harga jual ${esc(p.nama)}">
-    <input data-modal="${p.id}" type="number" min="0" step="500" value="${p.modal==null?"":p.modal}" placeholder="–" aria-label="Modal ${esc(p.nama)}">
+    <input data-h="${p.id}" type="text" inputmode="numeric" data-rp="1" value="${fmtRpInput(p.harga)}" aria-label="Harga jual ${esc(p.nama)}">
+    <input data-modal="${p.id}" type="text" inputmode="numeric" data-rp="1" value="${p.modal==null?"":fmtRpInput(p.modal)}" placeholder="–" aria-label="Modal ${esc(p.nama)}">
     <input data-s="${p.id}" type="number" min="0" step="0.5" value="${p.stok}" placeholder="–" aria-label="Stok ${esc(p.nama)}">
   </div>`).join("");
   document.getElementById("priceBanner").style.display = products.every(p=>(p.stok??0)<=0) ? "block" : "none";
 }
 document.getElementById("btnSavePrices").onclick = ()=>{
   if(!isOwner) return;
-  document.querySelectorAll("[data-modal]").forEach(i=>{ const p=products.find(x=>x.id===i.dataset.modal); if(p) p.modal=(i.value===""?null:Math.max(0,parseFloat(i.value)||0)); });
-  document.querySelectorAll("[data-h]").forEach(i=>{ const p=products.find(x=>x.id===i.dataset.h); if(p) p.harga=Math.max(0,parseFloat(i.value)||0); });
+  document.querySelectorAll("[data-modal]").forEach(i=>{ const p=products.find(x=>x.id===i.dataset.modal); if(p) p.modal=(i.value.trim()===""?null:parseRpInput(i.value)); });
+  document.querySelectorAll("[data-h]").forEach(i=>{ const p=products.find(x=>x.id===i.dataset.h); if(p) p.harga=parseRpInput(i.value); });
   document.querySelectorAll("[data-s]").forEach(i=>{ const p=products.find(x=>x.id===i.dataset.s); if(p) p.stok=Math.max(0,parseFloat(i.value)||0); });
   saveLS(LS.prod, products);
   const st=document.getElementById("saveStatus"); st.className="status ok"; st.textContent="✅ Tersimpan di HP ini. Aman dipakai jualan.";
@@ -1489,9 +1621,9 @@ renderSyncChip();
    Keranjang/pesanan berjalan tidak disentuh; modal lokal dipertahankan.
    Offline/gagal saat otomatis: diam, data terakhir tetap dipakai. */
 let pullInFlight=false, lastAutoPullAt=0;
-async function pullSheet(auto){
+async function pullSheet(auto, force){
   if(pullInFlight) return false;
-  if(auto){
+  if(auto && !force){
     if(!navigator.onLine) return false;
     if(Date.now()-lastAutoPullAt<60000) return false; /* rem fokus+visibility dobel */
     lastAutoPullAt=Date.now();
@@ -1669,7 +1801,10 @@ function calcDiskon(subtotal, persen, potRp){
   const persenRp = Math.round(sub * p / 100);
   const rpPart = Math.max(0, Number(potRp)||0);
   const total = Math.min(sub, persenRp + rpPart);
-  return {persen:p, persenRp, potRp:rpPart, total, bayar:Math.max(0, sub-total)};
+  const rawBayar = Math.max(0, sub-total);
+  /* v28: pembulatan total bayar ke kelipatan Rp500 terdekat (nominal kecil <500 tidak dibulatkan) */
+  const bayar = rawBayar>=500 ? Math.round(rawBayar/500)*500 : Math.round(rawBayar);
+  return {persen:p, persenRp, potRp:rpPart, total, bayar, pembulatan:bayar-rawBayar};
 }
 function calcKembalian(bayar, tunai){
   const b = Math.max(0, Number(bayar)||0), t = Math.max(0, Number(tunai)||0);
@@ -1848,8 +1983,9 @@ function laporanHTML(txs, expenses, range){
     : `<div class="empty">Belum ada transaksi pada periode ini.</div>`}</div>
   <div class="card panel"><h3>🧾 Pengeluaran Operasional</h3>
     <div class="formgrid">
-      <div class="field"><label>Kategori</label><select id="expKategori"><option value="bensin">Bensin</option><option value="listrik">Listrik</option><option value="es">Es</option><option value="lainnya">Lainnya</option></select></div>
-      <div class="field"><label>Nominal (Rp)</label><input id="expNominal" type="number" min="0" step="1000" placeholder="Misal: 50000"></div>
+      <div class="field"><label>Kategori</label><select id="expKategori"><option value="Bensin">Bensin</option><option value="Listrik">Listrik</option><option value="Es">Es</option><option value="lainnya">Lainnya</option></select></div>
+      <div class="field" id="expKategoriLainnyaWrap" style="display:none"><label>Nama pengeluaran</label><input id="expKategoriLainnya" placeholder="Ketik nama pengeluaran…"></div>
+      <div class="field"><label>Nominal (Rp)</label><input id="expNominal" type="text" inputmode="numeric" data-rp="1" placeholder="Misal: 50.000"></div>
       <div class="field"><label>Tanggal</label><input id="expTanggal" type="date" value="${todayKey()}"></div>
       <div class="field"><label>Catatan</label><input id="expCatatan" placeholder="Misal: bensin ke Kedungbanteng"></div>
     </div>
@@ -1863,6 +1999,9 @@ function laporanHTML(txs, expenses, range){
 
 /* ================= v23: PERAN & PIN OWNER ================= */
 function pinRecord(){ return loadLS(LS.pin); }
+function recoveryRecord(){ return loadLS(LS.recovery); }
+function normRecovery(code){ return String(code||"").trim().toLowerCase(); }
+function validRecoveryFormat(code){ return normRecovery(code).length>=6; }
 function switchTab(name){
   const btns=[...document.querySelectorAll(".tabs button")].filter(b=>b.style.display!=="none");
   const idx=Math.max(0,btns.findIndex(b=>b.dataset.tab===name));
@@ -1921,10 +2060,13 @@ function validPinFormat(pin){ return /^\d{4,8}$/.test(pin); }
 function renderPinSheet(mode){
   const el=document.getElementById("pinBody");
   document.getElementById("pinTitle").textContent =
-    mode==="create"?"Buat PIN Owner":mode==="change"?"Ganti PIN Owner":mode==="menu"?"Mode Owner":"Masuk Mode Owner";
+    mode==="create"?"Buat PIN Owner":mode==="change"?"Ganti PIN Owner":mode==="menu"?"Mode Owner":mode==="recover"?"Pulihkan PIN Owner":mode==="setrecovery"?"Kode Pemulihan PIN":"Masuk Mode Owner";
   if(mode==="create"){
     el.innerHTML=`<p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin-bottom:12px">PIN ini dibuat oleh Owner dan hanya tersimpan sebagai hash di HP ini. Mode Owner membuka modal, laba, laporan, pengeluaran, dan pengaturan.</p>
       ${pinField("pinNew","PIN baru (4–8 angka)")}${pinField("pinConfirm","Ulangi PIN baru")}
+      <div class="field"><label>Kode pemulihan (min. 6 karakter, buat sendiri &amp; catat di tempat aman)</label><input id="pinRecovery" type="password" autocomplete="off" placeholder="Kode pemulihan lupa PIN"></div>
+      <div class="field"><label>Ulangi kode pemulihan</label><input id="pinRecoveryConfirm" type="password" autocomplete="off" placeholder="Ulangi kode pemulihan"></div>
+      <p style="color:var(--muted);font-size:12.5px;line-height:1.6;margin-bottom:12px">Kode pemulihan dipakai bila PIN lupa. Hanya tersimpan sebagai hash di HP ini, tidak bisa dilihat lagi.</p>
       <div class="status" id="pinStatus"></div>
       <button class="btn-primary" id="pinSubmit">Buat PIN &amp; Masuk Owner</button>`;
     document.getElementById("pinSubmit").onclick=async()=>{
@@ -1932,14 +2074,19 @@ function renderPinSheet(mode){
       const st=document.getElementById("pinStatus");
       if(!validPinFormat(a)){ st.className="status err"; st.textContent="PIN harus 4–8 angka."; return; }
       if(a!==b){ st.className="status err"; st.textContent="PIN tidak sama, ulangi."; return; }
+      const rc=document.getElementById("pinRecovery").value, rc2=document.getElementById("pinRecoveryConfirm").value;
+      if(!validRecoveryFormat(rc)){ st.className="status err"; st.textContent="Kode pemulihan minimal 6 karakter."; return; }
+      if(normRecovery(rc)!==normRecovery(rc2)){ st.className="status err"; st.textContent="Kode pemulihan tidak sama, ulangi."; return; }
       saveLS(LS.pin, await makePinRecord(a));
+      saveLS(LS.recovery, await makePinRecord(normRecovery(rc)));
       isOwner=true; applyRole(); closeAll();
     };
   }else if(mode==="enter"){
     el.innerHTML=`<p style="color:var(--muted);font-size:13.5px;margin-bottom:12px">Masukkan PIN Owner. Tanpa PIN, aplikasi tetap di Mode Karyawan.</p>
       ${pinField("pinEnter","PIN Owner")}
       <div class="status" id="pinStatus"></div>
-      <button class="btn-primary" id="pinSubmit">Masuk Owner</button>`;
+      <button class="btn-primary" id="pinSubmit">Masuk Owner</button>
+      <button class="btn-line" id="pinForgot" type="button">Lupa PIN?</button>`;
     const submit=async()=>{
       const st=document.getElementById("pinStatus");
       if(await verifyPinRecord(document.getElementById("pinEnter").value, pinRecord())){
@@ -1948,6 +2095,46 @@ function renderPinSheet(mode){
     };
     document.getElementById("pinSubmit").onclick=submit;
     document.getElementById("pinEnter").addEventListener("keydown",e=>{ if(e.key==="Enter") submit(); });
+    document.getElementById("pinForgot").onclick=()=>renderPinSheet("recover");
+  }else if(mode==="recover"){
+    if(!recoveryRecord()){
+      el.innerHTML=`<p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin-bottom:12px">Kode pemulihan belum dibuat di HP ini, jadi PIN belum bisa dipulihkan dari sini. Masuk dengan PIN Owner, lalu buat kode pemulihan di menu Owner.</p>
+        <button class="btn-line" id="pinBack" type="button">← Kembali</button>`;
+      document.getElementById("pinBack").onclick=()=>renderPinSheet("enter");
+      return;
+    }
+    el.innerHTML=`<p style="color:var(--muted);font-size:13.5px;margin-bottom:12px">Masukkan kode pemulihan yang dibuat saat pertama pasang, lalu buat PIN baru.</p>
+      <div class="field"><label>Kode pemulihan</label><input id="pinRecoveryEnter" type="password" autocomplete="off" placeholder="Kode pemulihan"></div>
+      ${pinField("pinNew","PIN baru (4–8 angka)")}${pinField("pinConfirm","Ulangi PIN baru")}
+      <div class="status" id="pinStatus"></div>
+      <button class="btn-primary" id="pinSubmit">Pulihkan &amp; Masuk Owner</button>
+      <button class="btn-line" id="pinBack" type="button">← Kembali</button>`;
+    document.getElementById("pinBack").onclick=()=>renderPinSheet("enter");
+    document.getElementById("pinSubmit").onclick=async()=>{
+      const st=document.getElementById("pinStatus");
+      const a=document.getElementById("pinNew").value, b=document.getElementById("pinConfirm").value;
+      if(!(await verifyPinRecord(normRecovery(document.getElementById("pinRecoveryEnter").value), recoveryRecord()))){
+        st.className="status err"; st.textContent="Kode pemulihan salah."; return; }
+      if(!validPinFormat(a)){ st.className="status err"; st.textContent="PIN baru harus 4–8 angka."; return; }
+      if(a!==b){ st.className="status err"; st.textContent="PIN baru tidak sama, ulangi."; return; }
+      saveLS(LS.pin, await makePinRecord(a));
+      isOwner=true; applyRole(); closeAll();
+    };
+  }else if(mode==="setrecovery"){
+    el.innerHTML=`<p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin-bottom:12px">${recoveryRecord()?"Ganti":"Buat"} kode pemulihan lupa PIN. Buat sendiri, catat di tempat aman; hanya tersimpan sebagai hash di HP ini.</p>
+      <div class="field"><label>Kode pemulihan (min. 6 karakter)</label><input id="pinRecovery" type="password" autocomplete="off" placeholder="Kode pemulihan"></div>
+      <div class="field"><label>Ulangi kode pemulihan</label><input id="pinRecoveryConfirm" type="password" autocomplete="off" placeholder="Ulangi kode pemulihan"></div>
+      <div class="status" id="pinStatus"></div>
+      <button class="btn-primary" id="pinSubmit">Simpan Kode Pemulihan</button>`;
+    document.getElementById("pinSubmit").onclick=async()=>{
+      const st=document.getElementById("pinStatus");
+      const rc=document.getElementById("pinRecovery").value, rc2=document.getElementById("pinRecoveryConfirm").value;
+      if(!validRecoveryFormat(rc)){ st.className="status err"; st.textContent="Kode pemulihan minimal 6 karakter."; return; }
+      if(normRecovery(rc)!==normRecovery(rc2)){ st.className="status err"; st.textContent="Kode pemulihan tidak sama, ulangi."; return; }
+      saveLS(LS.recovery, await makePinRecord(normRecovery(rc)));
+      st.className="status ok"; st.textContent="✅ Kode pemulihan tersimpan.";
+      setTimeout(closeAll,700);
+    };
   }else if(mode==="change"){
     el.innerHTML=`${pinField("pinOld","PIN lama")}${pinField("pinNew","PIN baru (4–8 angka)")}${pinField("pinConfirm","Ulangi PIN baru")}
       <div class="status" id="pinStatus"></div>
@@ -1966,8 +2153,10 @@ function renderPinSheet(mode){
   }else{
     el.innerHTML=`<p style="color:var(--muted);font-size:13.5px;margin-bottom:6px">Mode Owner sedang terbuka. Keluar untuk kembali ke Mode Karyawan (modal &amp; laporan tersembunyi lagi).</p>
       <button class="btn-line" id="pinChange">🔑 Ganti PIN</button>
+      <button class="btn-line" id="pinSetRecovery">🛟 ${recoveryRecord()?"Ganti":"Buat"} Kode Pemulihan Lupa PIN</button>
       <button class="btn-primary" id="pinLock">🔒 Keluar Mode Owner</button>`;
     document.getElementById("pinChange").onclick=()=>renderPinSheet("change");
+    document.getElementById("pinSetRecovery").onclick=()=>renderPinSheet("setrecovery");
     document.getElementById("pinLock").onclick=lockOwner;
   }
 }
@@ -1992,7 +2181,7 @@ function bindStok(el){
 function pickListHTML(query, selectedId, allowNew){
   const q=String(query||"").trim().toLowerCase();
   const list=products.filter(p=>!q || p.nama.toLowerCase().includes(q));
-  let h=list.map(p=>`<button type="button" class="pick-item${p.id===selectedId?" sel":""}" data-pick="${esc(p.id)}"><span>${esc(p.nama)} (per ${esc(p.satuan)})</span><small>stok ${p.stok??0}</small></button>`).join("");
+  let h=list.map(p=>`<button type="button" class="pick-item${p.id===selectedId?" sel":""}" data-pick="${esc(p.id)}"><span>${esc(baseName(p.nama))} (per ${esc(p.satuan)})</span><small>stok ${p.stok??0}</small></button>`).join("");
   if(allowNew && (!q || "produk baru".includes(q)))
     h+=`<button type="button" class="pick-item${selectedId==="__baru"?" sel":""}" data-pick="__baru"><span>➕ Produk baru…</span><small></small></button>`;
   return h || `<div class="pick-empty">Tidak ada produk yang cocok.</div>`;
@@ -2021,9 +2210,9 @@ function openStockIn(){
     </div>
     <div class="formgrid">
       <div class="field"><label>Jumlah *</label><input id="siQty" type="number" min="0" step="0.25" placeholder="Misal: 5"></div>
-      <div class="field"><label>Harga Beli/Unit ${isOwner?"*":""}</label><input id="siHargaBeli" type="number" min="0" step="500" placeholder="Misal: 28000"></div>
+      <div class="field"><label>Harga Beli/Unit ${isOwner?"*":""}</label><input id="siHargaBeli" type="text" inputmode="numeric" data-rp="1" placeholder="Misal: 28.000"></div>
     </div>
-    ${isOwner?`<div class="field"><label>Harga jual / satuan (kosongkan = harga beli + Rp 10.000)</label><input id="siHargaJual" type="number" min="0" step="500" placeholder="Otomatis"></div>`:""}
+    ${isOwner?`<div class="field"><label>Harga jual / satuan (kosongkan = harga beli + Rp 10.000)</label><input id="siHargaJual" type="text" inputmode="numeric" data-rp="1" placeholder="Otomatis"></div>`:""}
     <div class="field"><label>Catatan</label><input id="siCatatan" placeholder="Opsional"></div>
     <div class="status" id="siSheetStatus"></div>
     <button class="btn-simpan" id="btnStockIn" type="button">Simpan Stock In</button>`;
@@ -2035,7 +2224,7 @@ function openStockIn(){
     const sel=el.dataset.selected;
     const qty=parseFloat(String(el.querySelector("#siQty").value).replace(",","."));
     const hbRaw=el.querySelector("#siHargaBeli").value;
-    const hb=parseFloat(hbRaw)||0;
+    const hb=parseRpInput(hbRaw);
     if(!sel){ st.className="status err"; st.textContent="Pilih produk dulu dari daftar."; return; }
     if(!qty||qty<=0){ st.className="status err"; st.textContent="Isi jumlah masuk."; return; }
     if(isOwner && hb<=0){ st.className="status err"; st.textContent="Isi harga beli."; return; }
@@ -2052,7 +2241,7 @@ function openStockIn(){
       if(!p){ st.className="status err"; st.textContent="Produk tidak ditemukan."; return; }
     }
     const hjEl=el.querySelector("#siHargaJual");
-    if(hb>0) applyStockInTo(p,qty,hb,(isOwner&&hjEl&&hjEl.value!=="")?Number(hjEl.value):null);
+    if(hb>0) applyStockInTo(p,qty,hb,(isOwner&&hjEl&&hjEl.value.trim()!=="")?parseRpInput(hjEl.value):null);
     else p.stok=+(((Number(p.stok)||0)+qty)).toFixed(2);
     const rec={id:"si-"+Date.now(),ts:Date.now(),tanggal:todayKey(),produkId:p.id,nama:p.nama,satuan:p.satuan,
       kategori:p.kategori,qty,hargaBeli:hb,hargaJual:p.harga,catatan:el.querySelector("#siCatatan").value.trim(),
@@ -2075,12 +2264,17 @@ function openStockOut(){
     </div>
     <div class="formgrid">
       <div class="field"><label>Jumlah *</label><input id="soQty" type="number" min="0" step="0.25" placeholder="Misal: 0,5"></div>
-      <div class="field"><label>Alasan</label><select id="soAlasan"><option value="susut">Susut</option><option value="rusak">Rusak</option><option value="hilang">Hilang</option><option value="lainnya">Lainnya</option></select></div>
+      <div class="field"><label>Alasan</label><select id="soAlasan"><option value="Susut">Susut</option><option value="Rusak">Rusak</option><option value="Hilang">Hilang</option><option value="lainnya">Lainnya</option></select></div>
     </div>
+    <div class="field" id="soAlasanLainnyaWrap" style="display:none"><label>Alasan lainnya</label><input id="soAlasanLainnya" placeholder="Ketik alasannya…"></div>
     <div class="field"><label>Catatan</label><input id="soCatatan" placeholder="Opsional"></div>
     <div class="status" id="soSheetStatus"></div>
     <button class="btn-simpan" id="btnStockOut" type="button">Simpan Stock Out</button>`;
   bindPicker(el, false, ()=>{});
+  el.querySelector("#soAlasan").onchange=e=>{
+    el.querySelector("#soAlasanLainnyaWrap").style.display=e.target.value==="lainnya"?"block":"none";
+    if(e.target.value==="lainnya") el.querySelector("#soAlasanLainnya").focus();
+  };
   el.querySelector("#btnStockOut").onclick=()=>{
     const st=el.querySelector("#soSheetStatus");
     const p=products.find(x=>x.id===el.dataset.selected);
@@ -2088,8 +2282,11 @@ function openStockOut(){
     if(!p){ st.className="status err"; st.textContent="Pilih produk dulu dari daftar."; return; }
     if(!qty||qty<=0){ st.className="status err"; st.textContent="Isi jumlah keluar."; return; }
     if(qty>(p.stok??0)){ st.className="status err"; st.textContent="Jumlah melebihi stok "+(p.stok??0)+" "+p.satuan+"."; return; }
+    const alasanSel=el.querySelector("#soAlasan").value;
+    const alasanLain=el.querySelector("#soAlasanLainnya").value.trim();
+    if(alasanSel==="lainnya" && !alasanLain){ st.className="status err"; st.textContent="Ketik alasan lainnya dulu."; return; }
     const rec={id:"so-"+Date.now(),ts:Date.now(),tanggal:todayKey(),produkId:p.id,nama:p.nama,satuan:p.satuan,
-      qty,alasan:el.querySelector("#soAlasan").value,catatan:el.querySelector("#soCatatan").value.trim(),
+      qty,alasan:(alasanSel==="lainnya"?alasanLain:alasanSel),catatan:el.querySelector("#soCatatan").value.trim(),
       modalSnapshot:(p.modal==null?null:p.modal)};
     applyStockOutTo(p,qty);
     const hist=loadHist(LS.stockOut); hist.push(rec); saveLS(LS.stockOut,hist);
@@ -2105,8 +2302,11 @@ function openStockOut(){
 function loadOrders(){ const v=loadLS(LS.orders); return Array.isArray(v)?v:[]; }
 function saveOrders(list){ saveLS(LS.orders,list); updateOrdersBtn(); }
 function updateOrdersBtn(){
+  const n=loadOrders().length;
+  const badge=document.getElementById("ordersCount");
+  if(badge){ badge.textContent=n; badge.hidden=n===0; }
   const b=document.getElementById("btnOrders");
-  if(b) b.textContent="🧾 Pesanan Tersimpan ("+loadOrders().length+")";
+  if(b) b.setAttribute("aria-label","Pesanan Tersimpan ("+n+")");
 }
 function autosaveCart(){
   saveLS(LS.cartSave,{items:cart,nama:orderMeta.nama,catatan:orderMeta.catatan,
@@ -2200,19 +2400,19 @@ function openDadakan(){
       <div class="field full"><label>Nama barang</label><input id="ddNama" placeholder="Misal: Kerang Ijo"></div>
       <div class="field"><label>Satuan</label><select id="ddSatuan"><option value="kg">per kg</option><option value="ekor">per ekor</option><option value="pcs">per pcs</option></select></div>
       <div class="field"><label>Jumlah</label><input id="ddQty" type="number" min="0" step="0.25" placeholder="Misal: 0,5"></div>
-      <div class="field"><label>Harga jual / satuan (Rp)</label><input id="ddHarga" type="number" min="0" step="500" placeholder="Misal: 30000"></div>
-      ${isOwner?`<div class="field"><label>Harga beli / satuan (opsional)</label><input id="ddModal" type="number" min="0" step="500" placeholder="Untuk hitung laba"></div>`:""}
+      <div class="field"><label>Harga jual / satuan (Rp)</label><input id="ddHarga" type="text" inputmode="numeric" data-rp="1" placeholder="Misal: 30.000"></div>
+      ${isOwner?`<div class="field"><label>Harga beli / satuan (opsional)</label><input id="ddModal" type="text" inputmode="numeric" data-rp="1" placeholder="Untuk hitung laba"></div>`:""}
     </div>
     <div class="status" id="ddStatus"></div>
     <button class="btn-primary" id="btnAddDadakan">Tambah ke Keranjang</button>`;
   el.querySelector("#btnAddDadakan").onclick=()=>{
     const nama=el.querySelector("#ddNama").value.trim();
     const qty=parseFloat(String(el.querySelector("#ddQty").value).replace(",","."));
-    const harga=parseFloat(el.querySelector("#ddHarga").value)||0;
+    const harga=parseRpInput(el.querySelector("#ddHarga").value);
     const st=el.querySelector("#ddStatus");
     if(!nama||!qty||qty<=0||harga<=0){ st.className="status err"; st.textContent="Isi nama, jumlah, dan harga jual."; return; }
     const modalEl=el.querySelector("#ddModal");
-    const item=dadakanItem(nama,el.querySelector("#ddSatuan").value,harga,qty,modalEl?modalEl.value:null);
+    const item=dadakanItem(nama,el.querySelector("#ddSatuan").value,harga,qty,modalEl?parseRpInput(modalEl.value):null);
     const existing=cart.find(c=>c.id===item.id);
     if(existing) existing.qty=+(existing.qty+qty).toFixed(2);
     else cart.push(item);
@@ -2294,6 +2494,8 @@ document.getElementById("btnDadakan").onclick=openDadakan;
 document.getElementById("btnOrders").onclick=()=>{ renderOrders(); openSheet("ordersSheet"); };
 const btnChangePinEl=document.getElementById("btnChangePin");
 if(btnChangePinEl) btnChangePinEl.onclick=()=>{ renderPinSheet("change"); openSheet("pinSheet"); };
+const btnRecoveryEl=document.getElementById("btnRecoveryCode");
+if(btnRecoveryEl) btnRecoveryEl.onclick=()=>{ if(!isOwner) return; renderPinSheet("setrecovery"); openSheet("pinSheet"); };
 const btnLockEl=document.getElementById("btnLockOwner");
 if(btnLockEl) btnLockEl.onclick=lockOwner;
 const btnUndoTxEl=document.getElementById("btnUndoTx");
@@ -2328,8 +2530,8 @@ function renderUpdateCfg(){
   if(lbl) lbl.textContent="Dhafi Kasir v"+APP_VERSION_NAME;
   if(!isOwner) return;
   const m=document.getElementById("updateManifestUrl"), a=document.getElementById("updateApkUrl");
-  if(m) m.value=cfg.updateManifestUrl||"";
-  if(a) a.value=cfg.updateApkUrl||"";
+  if(m) m.value=cfg.updateManifestUrl||UPDATE_MANIFEST_URL;
+  if(a) a.value=cfg.updateApkUrl||UPDATE_APK_URL;
 }
 function setUpdateStatus(kind, text){
   const st=document.getElementById("updateStatus");
@@ -2375,6 +2577,46 @@ if(btnSaveUpdateCfgEl) btnSaveUpdateCfgEl.onclick=()=>{
   saveLS(LS.cfg,cfg);
   setUpdateStatus("ok","✅ Alamat update tersimpan di HP ini.");
 };
+
+/* ===== v28: tarik ke bawah di posisi paling atas untuk refresh (seperti Chrome) ===== */
+(function(){
+  const ind=document.getElementById("ptrIndicator"), arrow=document.getElementById("ptrArrow");
+  if(!ind) return;
+  let startY=null, pulling=false, refreshing=false;
+  const THRESHOLD=72;
+  function sheetOpen(){ return document.querySelector(".sheet.on,#receiptModal.on"); }
+  function setInd(dy, spin){
+    const y=Math.min(dy*0.55,64);
+    ind.style.transform="translate(-50%,"+(y-56)+"px)";
+    ind.style.opacity=dy>8||spin?"1":"0";
+    arrow.style.transform=spin?"":("rotate("+Math.min(dy*2.2,300)+"deg)");
+    ind.classList.toggle("spin",!!spin);
+    ind.classList.toggle("ready",dy>=THRESHOLD&&!spin);
+  }
+  document.addEventListener("touchstart",e=>{
+    if(refreshing || sheetOpen() || window.scrollY>0 || e.touches.length!==1){ startY=null; return; }
+    if(e.target.closest("input,select,textarea,.sheet,#receiptModal")){ startY=null; return; }
+    startY=e.touches[0].clientY; pulling=false;
+  },{passive:true});
+  document.addEventListener("touchmove",e=>{
+    if(startY==null || refreshing) return;
+    const dy=e.touches[0].clientY-startY;
+    if(dy<=0 || window.scrollY>0){ if(pulling){ pulling=false; setInd(0,false); } return; }
+    pulling=true;
+    if(e.cancelable) e.preventDefault();
+    setInd(dy,false);
+  },{passive:false});
+  document.addEventListener("touchend",async e=>{
+    if(startY==null) return;
+    const dy=(e.changedTouches[0]?e.changedTouches[0].clientY:startY)-startY;
+    startY=null;
+    if(!pulling || dy<THRESHOLD){ pulling=false; setInd(0,false); return; }
+    pulling=false; refreshing=true; setInd(THRESHOLD,true);
+    try{ await pullSheet(true,true); }catch(err){}
+    refreshing=false; setInd(0,false);
+  },{passive:true});
+  document.addEventListener("touchcancel",()=>{ startY=null; pulling=false; if(!refreshing) setInd(0,false); },{passive:true});
+})();
 
 /* init */
 restoreCart();
