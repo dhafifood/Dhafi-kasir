@@ -848,6 +848,8 @@ input,select,textarea{color-scheme:dark}
       <button class="btn-line" id="btnRetryQueue" type="button">🔁 Kirim Ulang Antrean Transaksi</button>
       <button class="btn-line" id="btnSyncTx" type="button">🔄 Sinkronkan Transaksi Antar-HP</button>
       <button class="btn-line" id="btnSyncModal" type="button">🔄 Sinkronkan Modal</button>
+      <button class="btn-line" id="btnPublishScriptCfg" type="button">🔐 Pasang URL+Token Otomatis Semua HP</button>
+      <div class="status" id="scriptCfgStatus"></div>
       <div class="status" id="modalSyncStatus"></div>
       <div class="status" id="txSyncStatus"></div>
       <div class="status" id="queueStatus"></div>
@@ -967,8 +969,8 @@ function kategoriBenar(nama, kategori){
   return KATEGORI_PRODUK[base] || kategori || "Cumi & Lainnya";
 }
 function perbaikiKategori(list){ list.forEach(p=>{ p.kategori=kategoriBenar(p.nama,p.kategori); }); return list; }
-const APP_VERSION="v36";
-const APP_VERSION_CODE=27;
+const APP_VERSION="v37";
+const APP_VERSION_CODE=28;
 const APP_VERSION_NAME="1.1";
 /* Alamat tetap update (GitHub Pages): tombol Update langsung jalan di HP karyawan. */
 const UPDATE_MANIFEST_URL="https://dhafifood.github.io/Dhafi-kasir/versi.json";
@@ -2327,6 +2329,45 @@ async function verifyPinRecord(pin, rec){
   }
   return (await hashPin(pin, rec.salt)) === rec.hash;
 }
+/* ===== v37: URL+token Apps Script terenkripsi PIN di versi.json =====
+   Token tidak pernah plaintext di versi.json/kode publik. Kunci AES-GCM
+   diturunkan dari PIN Owner (PBKDF2-SHA256 600rb iterasi, salt+IV acak).
+   Perangkat lain mendekripsi hanya sesudah PIN benar, menyimpan lokal,
+   lalu mode Karyawan tetap sinkron transaksi; modal tetap hanya Owner. */
+const SCRIPT_CFG_ITERATIONS=600000;
+function bytesToB64(bytes){ let b=""; bytes.forEach(x=>b+=String.fromCharCode(x)); return btoa(b); }
+function b64ToBytes(str){ const b=atob(String(str||"")); const a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; }
+async function scriptCfgKey(pin, saltBytes, iterations){
+  const subtle=(typeof crypto!=="undefined" && crypto.subtle) ? crypto.subtle : null;
+  if(!subtle) return null;
+  const base=await subtle.importKey("raw", new TextEncoder().encode(String(pin)), "PBKDF2", false, ["deriveKey"]);
+  return subtle.deriveKey({name:"PBKDF2", salt:saltBytes, iterations:iterations, hash:"SHA-256"},
+    base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+async function encryptScriptCfg(pin, scriptUrl, scriptToken){
+  const subtle=(typeof crypto!=="undefined" && crypto.subtle) ? crypto.subtle : null;
+  if(!subtle) return null;
+  const salt=new Uint8Array(16), iv=new Uint8Array(12);
+  crypto.getRandomValues(salt); crypto.getRandomValues(iv);
+  const key=await scriptCfgKey(pin, salt, SCRIPT_CFG_ITERATIONS);
+  const plain=new TextEncoder().encode(JSON.stringify({scriptUrl:String(scriptUrl||"").trim(), scriptToken:String(scriptToken||"").trim()}));
+  const data=await subtle.encrypt({name:"AES-GCM", iv:iv, additionalData:new TextEncoder().encode("dhafi-kasir-script-cfg-v1")}, key, plain);
+  return {v:1, alg:"PBKDF2-SHA256+AES-GCM", iterations:SCRIPT_CFG_ITERATIONS,
+    salt:bytesToB64(salt), iv:bytesToB64(iv), data:bytesToB64(new Uint8Array(data))};
+}
+async function decryptScriptCfg(pin, rec){
+  if(!validScriptCfgShape(rec)) return null;
+  const subtle=(typeof crypto!=="undefined" && crypto.subtle) ? crypto.subtle : null;
+  if(!subtle) return null;
+  try{
+    const key=await scriptCfgKey(pin, b64ToBytes(rec.salt), Number(rec.iterations));
+    const plain=await subtle.decrypt({name:"AES-GCM", iv:b64ToBytes(rec.iv),
+      additionalData:new TextEncoder().encode("dhafi-kasir-script-cfg-v1")}, key, b64ToBytes(rec.data));
+    const obj=JSON.parse(new TextDecoder().decode(plain));
+    if(!validOtpUrl(obj.scriptUrl) || !String(obj.scriptToken||"").trim()) return null;
+    return {scriptUrl:String(obj.scriptUrl).trim(), scriptToken:String(obj.scriptToken).trim()};
+  }catch(e){ return null; }
+}
 function simpanKeStorage(storage, key, value){ storage.setItem(key, JSON.stringify(value)); }
 function muatDariStorage(storage, key){
   try{ return JSON.parse(storage.getItem(key)); }catch(e){ return null; }
@@ -2427,20 +2468,34 @@ function validOtpUrl(u){
   return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(String(u||"").trim());
 }
 function parseCentralPinManifest(data){
-  if(!data || typeof data!=="object") return {ownerPin:null, ownerRecovery:null, ownerOtpUrl:"", present:false};
+  if(!data || typeof data!=="object") return {ownerPin:null, ownerRecovery:null, ownerOtpUrl:"", ownerScriptCfg:null, present:false};
   return {
     ownerPin: validPinRecordShape(data.ownerPin) ? {salt:data.ownerPin.salt, hash:data.ownerPin.hash} : null,
     ownerRecovery: validPinRecordShape(data.ownerRecovery) ? {salt:data.ownerRecovery.salt, hash:data.ownerRecovery.hash} : null,
     ownerOtpUrl: validOtpUrl(data.ownerOtpUrl) ? String(data.ownerOtpUrl).trim() : "",
+    ownerScriptCfg: validScriptCfgShape(data.ownerScriptCfg) ? data.ownerScriptCfg : null,
     present: Object.prototype.hasOwnProperty.call(data,"ownerPin")
   };
 }
-function buildCentralManifest(base, ownerPin, ownerRecovery, ownerOtpUrl){
+function validScriptCfgShape(rec){
+  return !!(rec && typeof rec==="object" && rec.v===1 && rec.alg==="PBKDF2-SHA256+AES-GCM"
+    && Number(rec.iterations)>=100000 && Number(rec.iterations)<=2000000
+    && typeof rec.salt==="string" && rec.salt.length>=16
+    && typeof rec.iv==="string" && rec.iv.length>=12
+    && typeof rec.data==="string" && rec.data.length>=40);
+}
+function pinWeakWarning(pin){
+  const p=String(pin||"");
+  if(p.length<6) return "⚠️ PIN "+p.length+" angka tergolong lemah: konfigurasi terenkripsi di versi.json publik bisa ditebak offline oleh orang paham teknis meski PBKDF2 memperlambat. Sangat disarankan ganti PIN jadi 6–8 angka yang tidak mudah ditebak sebelum memasang URL+token otomatis.";
+  return "";
+}
+function buildCentralManifest(base, ownerPin, ownerRecovery, ownerOtpUrl, ownerScriptCfg){
   const m={versionCode:Number(base.versionCode), versionName:String(base.versionName),
     apkUrl:String(base.apkUrl),
-    notes:"Dhafi Kasir v"+String(base.versionName)+". PENTING: ownerPin & ownerRecovery adalah hash PIN terpusat; jangan hapus/ubah kecuali lewat aplikasi mode Owner. ownerOtpUrl adalah alamat server OTP Owner.",
+    notes:"Dhafi Kasir v"+String(base.versionName)+". PENTING: ownerPin & ownerRecovery adalah hash PIN terpusat; jangan hapus/ubah kecuali lewat aplikasi mode Owner. ownerOtpUrl adalah alamat server OTP Owner. ownerScriptCfg adalah URL+token Apps Script TERENKRIPSI kunci PIN Owner; jangan hapus/ubah kecuali lewat aplikasi mode Owner.",
     ownerPin: ownerPin||null, ownerRecovery: ownerRecovery||null,
-    ownerOtpUrl: validOtpUrl(ownerOtpUrl) ? String(ownerOtpUrl).trim() : null};
+    ownerOtpUrl: validOtpUrl(ownerOtpUrl) ? String(ownerOtpUrl).trim() : null,
+    ownerScriptCfg: validScriptCfgShape(ownerScriptCfg) ? ownerScriptCfg : null};
   return m;
 }
 /* ===== v30 pure: push GitHub, OTP, undo/redo maks 3 ===== */
@@ -2463,10 +2518,11 @@ function mergeManifestForPush(existing, base){
   const m=Object.assign({}, ex, {
     versionCode:Number(base.versionCode), versionName:String(base.versionName),
     apkUrl:String(base.apkUrl),
-    notes:"Dhafi Kasir v"+String(base.versionName)+". PENTING: ownerPin & ownerRecovery adalah hash PIN terpusat; jangan hapus/ubah kecuali lewat aplikasi mode Owner. ownerOtpUrl adalah alamat server OTP Owner.",
+    notes:"Dhafi Kasir v"+String(base.versionName)+". PENTING: ownerPin & ownerRecovery adalah hash PIN terpusat; jangan hapus/ubah kecuali lewat aplikasi mode Owner. ownerOtpUrl adalah alamat server OTP Owner. ownerScriptCfg adalah URL+token Apps Script TERENKRIPSI kunci PIN Owner; jangan hapus/ubah kecuali lewat aplikasi mode Owner.",
     ownerPin: validPinRecordShape(ex.ownerPin) ? ex.ownerPin : null,
     ownerRecovery: validPinRecordShape(ex.ownerRecovery) ? ex.ownerRecovery : null,
-    ownerOtpUrl: validOtpUrl(ex.ownerOtpUrl) ? String(ex.ownerOtpUrl).trim() : null
+    ownerOtpUrl: validOtpUrl(ex.ownerOtpUrl) ? String(ex.ownerOtpUrl).trim() : null,
+    ownerScriptCfg: validScriptCfgShape(ex.ownerScriptCfg) ? ex.ownerScriptCfg : null
   });
   return m;
 }
@@ -2481,6 +2537,7 @@ function mergeManifestForPin(existing, manifest){
   if(!validPinRecordShape(m.ownerPin)) m.ownerPin = validPinRecordShape(ex.ownerPin) ? ex.ownerPin : null;
   if(!validPinRecordShape(m.ownerRecovery)) m.ownerRecovery = validPinRecordShape(ex.ownerRecovery) ? ex.ownerRecovery : null;
   if(!validOtpUrl(m.ownerOtpUrl)) m.ownerOtpUrl = validOtpUrl(ex.ownerOtpUrl) ? String(ex.ownerOtpUrl).trim() : null;
+  if(!validScriptCfgShape(m.ownerScriptCfg)) m.ownerScriptCfg = validScriptCfgShape(ex.ownerScriptCfg) ? ex.ownerScriptCfg : null;
   return m;
 }
 function validOtpFormat(code){ return /^\d{6}$/.test(String(code||"").trim()); }
@@ -2677,6 +2734,23 @@ function effectiveRecoveryRecord(){ return centralRecoveryRecord() || recoveryRe
 function centralOtpUrl(){
   return (centralPinCache && validOtpUrl(centralPinCache.ownerOtpUrl)) ? centralPinCache.ownerOtpUrl : "";
 }
+function centralScriptCfg(){
+  return (centralPinCache && validScriptCfgShape(centralPinCache.ownerScriptCfg)) ? centralPinCache.ownerScriptCfg : null;
+}
+async function applyScriptCfgFromPin(pin){
+  const rec=centralScriptCfg(); if(!rec) return false;
+  const dec=await decryptScriptCfg(pin, rec); if(!dec) return false;
+  cfg.scriptUrl=dec.scriptUrl; cfg.scriptToken=dec.scriptToken; saveLS(LS.cfg,cfg);
+  return true;
+}
+function renderScriptCfgStatus(){
+  const el=document.getElementById("scriptCfgStatus"); if(!el) return;
+  if(!isOwner){ el.textContent=""; return; }
+  el.className="status "+(centralScriptCfg()?"ok":"err");
+  el.textContent=centralScriptCfg()
+    ? "✅ URL+token otomatis aktif (terenkripsi PIN). Perangkat lain cukup masuk Mode Owner sekali."
+    : "⚠️ URL+token otomatis belum dipasang. Ketuk tombol di atas dari HP Owner yang sudah terisi URL+token.";
+}
 function effectiveOtpUrl(){
   return centralOtpUrl() || (validOtpUrl(cfg.otpUrl) ? String(cfg.otpUrl).trim() : "");
 }
@@ -2685,7 +2759,7 @@ async function fetchCentralPin(){
     const res=await fetch(UPDATE_MANIFEST_URL+(UPDATE_MANIFEST_URL.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});
     if(!res.ok) throw new Error("HTTP "+res.status);
     const parsed=parseCentralPinManifest(await res.json());
-    centralPinCache={ownerPin:parsed.ownerPin, ownerRecovery:parsed.ownerRecovery, ownerOtpUrl:parsed.ownerOtpUrl, fetchedAt:Date.now()};
+    centralPinCache={ownerPin:parsed.ownerPin, ownerRecovery:parsed.ownerRecovery, ownerOtpUrl:parsed.ownerOtpUrl, ownerScriptCfg:parsed.ownerScriptCfg, fetchedAt:Date.now()};
     saveLS(LS.central, centralPinCache);
     centralPinFetched=true;
     return true;
@@ -2723,7 +2797,10 @@ function renderCentralPinInfo(){
     : "⚠️ <b>PIN terpusat belum aktif</b>")
     + (effectiveOtpUrl()
       ? "<br>✅ <b>OTP pemulihan aktif</b>"
-      : "<br>⚠️ <b>OTP pemulihan belum aktif</b>");
+      : "<br>⚠️ <b>OTP pemulihan belum aktif</b>")
+    + (centralScriptCfg()
+      ? "<br>✅ <b>URL+token otomatis aktif</b>"
+      : "<br>⚠️ <b>URL+token otomatis belum aktif</b>");
 }
 function applyRole(){
   document.body.classList.toggle("is-owner",isOwner);
@@ -2746,6 +2823,7 @@ function applyRole(){
   }
   renderStok();
   renderHistory();
+  renderScriptCfgStatus();
   if(isOwner){ renderHGrid(); renderModalSyncStatus(); pullModal(true,true); }
   else renderModalSyncStatus();
   const btns=[...document.querySelectorAll(".tabs button")].filter(b=>b.style.display!=="none");
@@ -2840,16 +2918,17 @@ function showManifestOutput(el, manifest, heading){
     renderCentralPinInfo();
   };
 }
-function centralManifest(ownerPin, ownerRecovery, ownerOtpUrl){
+function centralManifest(ownerPin, ownerRecovery, ownerOtpUrl, ownerScriptCfg){
   return buildCentralManifest(
     {versionCode:APP_VERSION_CODE, versionName:APP_VERSION_NAME, apkUrl:UPDATE_APK_URL},
-    ownerPin, ownerRecovery, ownerOtpUrl!==undefined ? ownerOtpUrl : effectiveOtpUrl());
+    ownerPin, ownerRecovery, ownerOtpUrl!==undefined ? ownerOtpUrl : effectiveOtpUrl(),
+    ownerScriptCfg!==undefined ? ownerScriptCfg : centralScriptCfg());
 }
 function renderPinSheet(mode){
   const el=document.getElementById("pinBody");
   document.getElementById("pinTitle").textContent =
     mode==="change"?"Ganti PIN Owner":mode==="menu"?"Mode Owner":mode==="recover"?"Pulihkan PIN dengan OTP":
-    mode==="setrecovery"?"OTP Pemulihan Lupa PIN":mode==="publish"?"PIN Terpusat (Semua HP)":
+    mode==="setrecovery"?"OTP Pemulihan Lupa PIN":mode==="scriptcfg"?"URL+Token Otomatis Semua HP":mode==="publish"?"PIN Terpusat (Semua HP)":
     mode==="nocentral"?"PIN Owner Belum Terpasang":"Masuk Mode Owner";
   if(mode==="loading"){
     el.innerHTML=`<p class="pin-note">⏳ Mengecek PIN terpusat…</p>`;
@@ -2882,8 +2961,11 @@ function renderPinSheet(mode){
       const locked=pinLockedMs();
       if(locked>0){ st.className="status err"; st.textContent="Terlalu banyak PIN salah. Coba lagi "+Math.ceil(locked/1000)+" detik lagi."; return; }
       await fetchCentralPin();
-      if(await verifyPinRecord(document.getElementById("pinEnter").value, effectivePinRecord())){
-        notePinSuccess(); isOwner=true; applyRole(); closeAll();
+      const pinVal=document.getElementById("pinEnter").value;
+      if(await verifyPinRecord(pinVal, effectivePinRecord())){
+        notePinSuccess(); await applyScriptCfgFromPin(pinVal);
+        isOwner=true; applyRole(); closeAll();
+        if(cfg.scriptUrl && cfg.scriptToken){ syncTransactions(true); pullModal(true,true); }
       }else{ notePinFail(); st.className="status err"; st.textContent="PIN salah."; }
     };
     document.getElementById("pinSubmit").onclick=submit;
@@ -2947,7 +3029,7 @@ function renderPinSheet(mode){
           notePinSuccess();
           await fetchCentralPin();
           el.innerHTML=`<p class="pin-note">✅ <b>PIN Owner berhasil direset lewat OTP.</b>
-            PIN baru dipasang server ke versi.json GitHub dan berlaku di semua HP setelah Pages hidup (±1 menit).
+            PIN baru dipasang server ke versi.json GitHub dan berlaku di semua HP setelah Pages hidup (±1 menit). URL+token otomatis lama terenkripsi PIN lama, jadi pasang ulang dari HP Owner sesudah masuk dengan PIN baru.
             Kembali, lalu masuk dengan PIN baru.</p>
             <button class="btn-primary" id="pinBack" type="button">← Masuk dengan PIN Baru</button>`;
           document.getElementById("pinBack").onclick=()=>renderPinSheet("enter");
@@ -2975,6 +3057,26 @@ function renderPinSheet(mode){
       st.className="status err";
       st.textContent=hasOtp ? "Isi kode OTP 6 angka dari email Owner dulu." : "Isi kode pemulihan lama dulu.";
     };
+  }else if(mode==="scriptcfg"){
+    if(!isOwner){ renderPinSheet("enter"); return; }
+    el.innerHTML=`<p class="pin-note">URL+token Apps Script di HP ini dienkripsi dengan <b>PIN Owner</b> lalu dipasang ke <b>versi.json</b>.
+        Token tidak tampil plaintext. Perangkat lain (iPhone/HP karyawan) cukup masuk <b>Mode Owner sekali</b> dengan PIN yang sama,
+        URL+token terisi otomatis dan tersimpan lokal; sesudah dikunci ke Karyawan sinkron transaksi tetap jalan, modal tetap hanya Owner.</p>
+      ${pinField("pinCurrent","PIN Owner saat ini")}
+      <div class="status" id="pinStatus"></div>
+      <button class="btn-primary" id="pinSubmit">Enkripsi &amp; Buat Isi versi.json</button>`;
+    document.getElementById("pinSubmit").onclick=async()=>{
+      const st=document.getElementById("pinStatus");
+      const cur=document.getElementById("pinCurrent").value;
+      if(!cfg.scriptUrl || !cfg.scriptToken){
+        st.className="status err"; st.textContent="URL/token Apps Script di HP ini masih kosong. Isi dulu di pengaturan."; return; }
+      if(!(await verifyPinRecord(cur, effectivePinRecord()))){
+        st.className="status err"; st.textContent="PIN saat ini salah."; return; }
+      const enc=await encryptScriptCfg(cur, cfg.scriptUrl, cfg.scriptToken);
+      if(!enc){ st.className="status err"; st.textContent="Browser ini tidak mendukung enkripsi WebCrypto."; return; }
+      showManifestOutput(el, centralManifest(centralPinRecord(), effectiveRecoveryRecord(), undefined, enc),
+        "URL+token otomatis siap dipasang terenkripsi PIN."+(pinWeakWarning(cur)?" "+pinWeakWarning(cur):""));
+    };
   }else if(mode==="publish"){
     if(!isOwner){ renderPinSheet("enter"); return; }
     el.innerHTML=`<p class="pin-note">Satu PIN Owner untuk <b>semua HP</b>. Hash PIN disimpan di <b>versi.json GitHub Pages</b>
@@ -2995,8 +3097,9 @@ function renderPinSheet(mode){
         st.className="status err"; st.textContent="Alamat server OTP harus https://script.google.com/macros/s/…/exec"; return; }
       if(otpUrl){ cfg.otpUrl=otpUrl; saveLS(LS.cfg,cfg); }
       const ownerPin=await makeStrongRecord(cur);
-      showManifestOutput(el, centralManifest(ownerPin, effectiveRecoveryRecord(), otpUrl||effectiveOtpUrl()),
-        "PIN terpusat siap dipasang. PIN-nya tetap PIN Owner saat ini.");
+      const enc=(cfg.scriptUrl && cfg.scriptToken) ? await encryptScriptCfg(cur, cfg.scriptUrl, cfg.scriptToken) : centralScriptCfg();
+      showManifestOutput(el, centralManifest(ownerPin, effectiveRecoveryRecord(), otpUrl||effectiveOtpUrl(), enc),
+        "PIN terpusat siap dipasang. PIN-nya tetap PIN Owner saat ini."+(enc?" URL+token otomatis ikut terpasang terenkripsi.":"")+(pinWeakWarning(cur)?" "+pinWeakWarning(cur):""));
     };
   }else if(mode==="setrecovery"){
     if(!isOwner){ renderPinSheet("enter"); return; }
@@ -3054,8 +3157,9 @@ function renderPinSheet(mode){
       notePinSuccess();
       const newPin=await makeStrongRecord(a);
       if(centralPinRecord()){
-        showManifestOutput(el, centralManifest(newPin, centralRecoveryRecord()),
-          "PIN baru siap dipasang terpusat.");
+        const enc=(cfg.scriptUrl && cfg.scriptToken) ? await encryptScriptCfg(a, cfg.scriptUrl, cfg.scriptToken) : null;
+        showManifestOutput(el, centralManifest(newPin, centralRecoveryRecord(), undefined, enc),
+          "PIN baru siap dipasang terpusat."+(enc?" URL+token otomatis dienkripsi ulang dengan PIN baru.":" ⚠️ URL+token otomatis perlu dipasang ulang sesudah PIN baru aktif.")+(pinWeakWarning(a)?" "+pinWeakWarning(a):""));
       }else{
         saveLS(LS.pin,newPin);
         st.className="status ok"; st.textContent="✅ PIN Owner diganti di HP ini. Pasang PIN Terpusat agar sama di semua HP.";
@@ -3472,6 +3576,8 @@ const btnRecoveryEl=document.getElementById("btnRecoveryCode");
 if(btnRecoveryEl) btnRecoveryEl.onclick=()=>{ if(!isOwner) return; renderPinSheet("setrecovery"); openSheet("pinSheet"); };
 const btnCentralPinEl=document.getElementById("btnCentralPin");
 if(btnCentralPinEl) btnCentralPinEl.onclick=()=>{ if(!isOwner) return; renderPinSheet("publish"); openSheet("pinSheet"); };
+const btnPublishScriptCfgEl=document.getElementById("btnPublishScriptCfg");
+if(btnPublishScriptCfgEl) btnPublishScriptCfgEl.onclick=()=>{ if(!isOwner) return; renderPinSheet("scriptcfg"); openSheet("pinSheet"); };
 const btnLockEl=document.getElementById("btnLockOwner");
 if(btnLockEl) btnLockEl.onclick=lockOwner;
 const btnUndoTxEl=document.getElementById("btnUndoTx");
