@@ -668,17 +668,40 @@ code{overflow-wrap:anywhere}
 input,select,textarea{color-scheme:dark}
 @media (prefers-reduced-motion:reduce){#ptrIndicator.spin #ptrArrow{animation-duration:1.4s}}
 </style>
+
+<style>
+/* ===== v30: ikon refresh SVG rapi + push GitHub + OTP ===== */
+#ptrIndicator{width:46px;height:46px;border-width:1px;border-color:rgba(45,212,191,.45);background:rgba(6,32,48,.92);box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14)}
+#ptrArrow{display:flex;align-items:center;justify-content:center;width:24px;height:24px;will-change:transform}
+#ptrArrow svg{width:23px;height:23px;display:block}
+#ptrIndicator.ready{border-color:#14b8a6;box-shadow:0 10px 26px rgba(20,184,166,.45)}
+.push-box{margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.push-box h4{font-size:14px;font-weight:800;margin-bottom:6px}
+.push-box .hint{font-size:12.5px;color:var(--muted);line-height:1.65;margin-bottom:10px}
+.push-box input[type=file]{width:100%;font-size:13px;color:var(--muted);padding:10px;border:1px dashed #1d5a7a;border-radius:12px;background:#0b2b42}
+.otp-code{font-size:22px!important;letter-spacing:8px;text-align:center;font-weight:800}
+/* ===== v29: header rapi, tab pengaturan, PIN terpusat ===== */
+.brand .syncchip{display:inline-flex;margin-top:6px}
+.head-right{gap:7px}
+.tabs::before{transition:transform .5s var(--ease),opacity .25s var(--ease)}
+.tabs[data-active="none"]::before{opacity:0}
+.share-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.share-row button{margin-top:0!important}
+.codebox{width:100%;min-height:110px;background:#0b2b42;border:1px solid #1d5a7a;border-radius:12px;color:#99f6e4;padding:10px;font-size:11px;line-height:1.5;word-break:break-all}
+.pin-note{color:var(--muted);font-size:13px;line-height:1.65;margin-bottom:12px}
+.pin-note b{color:var(--ink)}
+</style>
 </head>
 <body>
-<div id="ptrIndicator" aria-hidden="true"><span id="ptrArrow">↻</span></div>
+<div id="ptrIndicator" aria-hidden="true"><span id="ptrArrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8"/><path d="M20.6 3.4v4h-4"/></svg></span></div>
 
 <header class="topbar">
   <div class="row1">
     <div class="brand">
       <div class="logo">🐟</div>
-      <div><b>Dhafi Kasir</b><small><span id="tanggalTop">—</span></small></div>
+      <div><b>Dhafi Kasir</b><small><span id="tanggalTop">—</span></small><div class="syncchip" id="syncChip">● Offline</div></div>
     </div>
-    <div class="head-right"><div class="syncchip" id="syncChip">● Offline</div><button id="roleBtn" type="button">👤 Karyawan</button><button id="aturBtn" type="button" aria-label="Atur" title="Atur">⚙️</button></div>
+    <div class="head-right"><button id="roleBtn" type="button">👤 Karyawan</button><button id="aturBtn" type="button" aria-label="Atur" title="Atur">⚙️</button></div>
   </div>
   <nav class="tabs" data-active="0">
     <button data-tab="kasir" class="on">🧾 Kasir</button>
@@ -727,7 +750,7 @@ input,select,textarea{color-scheme:dark}
   <section id="tab-atur" class="section">
     <div class="update-card">
       <h3>⬆️ Update Aplikasi</h3>
-      <p>Versi terpasang: <b id="appVersionLabel">Dhafi Kasir v3.5</b>. Tekan tombol di bawah untuk mengecek versi terbaru dan mengunduhnya langsung dari aplikasi.</p>
+      <p>Versi terpasang: <b id="appVersionLabel">Dhafi Kasir v3.8</b>. Tekan tombol di bawah untuk mengecek versi terbaru dan mengunduhnya langsung dari aplikasi.</p>
       <button class="btn-primary" id="btnCheckUpdate" type="button">⬆️ Cek &amp; Update Aplikasi</button>
       <div class="status" id="updateStatus"></div>
       <div class="update-owner-fields">
@@ -740,7 +763,29 @@ input,select,textarea{color-scheme:dark}
           <input id="updateApkUrl" placeholder="https://…/Dhafi-Kasir.apk" inputmode="url">
         </div>
         <button class="btn-line" id="btnSaveUpdateCfg" type="button">💾 Simpan Alamat Update</button>
-        <p style="margin-top:8px">File versi JSON berisi <code>{"versionCode":22,"versionName":"3.6","apkUrl":"https://dhafifood.github.io/Dhafi-kasir/Dhafi-Kasir.apk"}</code>. Alamat bawaan sudah terpasang; kolom di atas hanya untuk mengganti alamat bila perlu.</p>
+        <div class="push-box">
+          <h4>🚀 Push Update ke GitHub (satu tombol)</h4>
+          <p class="hint">Tanpa bolak-balik menimpa file di web GitHub. Aplikasi mendorong <b>Dhafi-Kasir.apk</b>, <b>index.html</b>, lalu <b>versi.json</b> terakhir ke repo <b>dhafifood/Dhafi-kasir</b>. Isi <b>ownerPin</b> di versi.json yang sudah ada <b>dipertahankan</b>. Token dibuat Owner sendiri di GitHub (Settings → Developer settings → Fine-grained tokens → hanya repo Dhafi-kasir → Contents: Read and write), ditempel di sini, tersimpan hanya di HP ini dan hanya dikirim ke api.github.com. Jangan kirim token lewat chat.</p>
+          <div class="field">
+            <label>Token GitHub Owner (rahasia, hanya di HP ini)</label>
+            <input id="githubToken" type="password" placeholder="github_pat_…" autocomplete="off">
+          </div>
+          <div class="share-row">
+            <button class="btn-line" id="btnSaveGithubToken" type="button">💾 Simpan Token</button>
+            <button class="btn-line" id="btnDeleteGithubToken" type="button">🗑️ Hapus Token</button>
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label>File APK versi ini (Dhafi-Kasir.apk) — APK tidak bisa diambil dari aplikasi yang sedang jalan, jadi pilih filenya sekali</label>
+            <input id="pushApkFile" type="file" accept=".apk,application/vnd.android.package-archive">
+          </div>
+          <div class="field">
+            <label>File index.html versi ini (opsional — kosongkan bila aplikasi bisa mengambil halamannya sendiri)</label>
+            <input id="pushIndexFile" type="file" accept=".html,text/html">
+          </div>
+          <button class="btn-primary" id="btnPushGithub" type="button">🚀 Push Update ke GitHub</button>
+          <div class="status" id="pushStatus"></div>
+        </div>
+        <p style="margin-top:8px">File versi JSON berisi <code>{"versionCode":24,"versionName":"3.8","apkUrl":"https://dhafifood.github.io/Dhafi-kasir/Dhafi-Kasir.apk"}</code>. Alamat bawaan sudah terpasang; kolom di atas hanya untuk mengganti alamat bila perlu.</p>
       </div>
     </div>
     <div class="warnbanner" id="priceBanner" style="display:none">
@@ -752,12 +797,14 @@ input,select,textarea{color-scheme:dark}
     <div class="card" style="padding:14px 16px;margin-bottom:16px">
       <p style="font-size:13px;color:var(--muted);line-height:1.6">Mode Owner terbuka hanya selama aplikasi berjalan. Tutup aplikasi atau tekan Keluar, aplikasi kembali ke Mode Karyawan dan meminta PIN lagi.</p>
       <button class="btn-line" id="btnChangePin" type="button">🔑 Ganti PIN Owner</button>
-      <button class="btn-line" id="btnRecoveryCode" type="button">🛟 Kode Pemulihan Lupa PIN</button>
+      <button class="btn-line" id="btnRecoveryCode" type="button">🛟 OTP Pemulihan Lupa PIN</button>
+      <button class="btn-line" id="btnCentralPin" type="button">📌 PIN Terpusat (satu PIN semua HP)</button>
+      <p id="centralPinInfo" style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:10px">PIN terpusat: hash PIN tersimpan di file versi.json GitHub Pages. Semua HP memakai PIN yang sama; karyawan tidak bisa membuat/mengubahnya. Lupa PIN dipulihkan dengan kode OTP yang dibuat &amp; diverifikasi server Apps Script Owner dan dikirim ke email Owner.</p>
       <button class="btn-line" id="btnLockOwner" type="button">🔒 Keluar Mode Owner</button>
     </div>
     <h2>Undo / Redo Transaksi</h2>
     <div class="card" style="padding:14px 16px;margin-bottom:16px">
-      <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:10px"><b>Undo</b> membatalkan transaksi terakhir dan stok kembali. <b>Redo</b> mengulang transaksi yang dibatalkan dan stok berkurang lagi. Transaksi yang sudah terkirim ke Sheet tidak ikut berubah di Sheet.</p>
+      <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:10px"><b>Undo</b> membatalkan transaksi terakhir dan stok kembali, <b>maksimal 3 transaksi</b>. <b>Redo</b> mengulang transaksi yang dibatalkan dan stok berkurang lagi, <b>maksimal 3 transaksi</b>. Transaksi baru mengosongkan redo dan hitungan undo. Transaksi yang sudah terkirim ke Sheet tidak ikut berubah di Sheet.</p>
       <div class="undo-redo">
         <button id="btnUndoTx" type="button">↩️ Undo Transaksi</button>
         <button id="btnRedoTx" type="button">↪️ Redo Transaksi</button>
@@ -911,13 +958,13 @@ function kategoriBenar(nama, kategori){
   return KATEGORI_PRODUK[base] || kategori || "Cumi & Lainnya";
 }
 function perbaikiKategori(list){ list.forEach(p=>{ p.kategori=kategoriBenar(p.nama,p.kategori); }); return list; }
-const APP_VERSION="v28";
-const APP_VERSION_CODE=21;
-const APP_VERSION_NAME="3.5";
+const APP_VERSION="v31";
+const APP_VERSION_CODE=24;
+const APP_VERSION_NAME="3.8";
 /* Alamat tetap update (GitHub Pages): tombol Update langsung jalan di HP karyawan. */
 const UPDATE_MANIFEST_URL="https://dhafifood.github.io/Dhafi-kasir/versi.json";
 const UPDATE_APK_URL="https://dhafifood.github.io/Dhafi-kasir/Dhafi-Kasir.apk";
-const LS = {prod:"df_products_v2", tx:"df_tx_v2", cfg:"df_cfg_v3", queue:"df_tx_queue_v1", sync:"df_sync_v1", pin:"df_owner_pin_v1", orders:"df_orders_v1", cartSave:"df_cart_v1", stockIn:"df_stockin_v1", stockOut:"df_stockout_v1", expenses:"df_expenses_v1", redo:"df_tx_redo_v1", recovery:"df_owner_recovery_v1"};
+const LS = {prod:"df_products_v2", tx:"df_tx_v2", cfg:"df_cfg_v3", queue:"df_tx_queue_v1", sync:"df_sync_v1", pin:"df_owner_pin_v1", orders:"df_orders_v1", cartSave:"df_cart_v1", stockIn:"df_stockin_v1", stockOut:"df_stockout_v1", expenses:"df_expenses_v1", redo:"df_tx_redo_v1", undoCount:"df_tx_undo_count_v1", recovery:"df_owner_recovery_v1", central:"df_owner_pin_central_v1", pinAttempts:"df_owner_pin_attempts_v1"};
 
 let products  = loadLS(LS.prod) || DEFAULT_PRODUCTS.slice();
 if(!Array.isArray(products) || !products.length) products = DEFAULT_PRODUCTS.slice();
@@ -1400,7 +1447,7 @@ function checkout(){
               namaPembeli:orderMeta.nama||"", catatan:orderMeta.catatan||"",
               tunai, kembali:isTunai?Math.max(0,tunai-bayar):0, method, referensi,
               sendStatus:"antre", sendError:""};
-  txs.push(tx); saveLS(LS.tx, txs); saveLS(LS.redo, []);
+  txs.push(tx); saveLS(LS.tx, txs); saveLS(LS.redo, []); saveLS(LS.undoCount, 0);
   products.forEach(p=>{ const c=cart.find(x=>x.id===p.id); if(c && (p.stok??0)>0) p.stok = Math.max(0, +( (p.stok??0) - c.qty ).toFixed(2)); });
   saveLS(LS.prod, products);
   lastReceipt = tx;
@@ -1756,6 +1803,7 @@ function renderQueueStatus(){
 function enqueueTx(tx){
   const q=loadQueue(); if(!q.some(x=>x.id===tx.id)) q.push(tx); saveQueue(q);
   processQueue();
+fetchCentralPin();
 }
 let queueBusy=false;
 async function processQueue(){
@@ -1901,8 +1949,35 @@ async function makePinRecord(pin){
   const salt = Math.random().toString(36).slice(2,10)+Date.now().toString(36);
   return {salt, hash:await hashPin(pin,salt), createdAt:Date.now()};
 }
+async function deriveStrongHash(secret, salt, iterations){
+  const subtle=(typeof crypto!=="undefined" && crypto.subtle) ? crypto.subtle : null;
+  if(!subtle || !subtle.importKey) return null;
+  try{
+    const key=await subtle.importKey("raw", new TextEncoder().encode(String(secret)), "PBKDF2", false, ["deriveBits"]);
+    const bits=await subtle.deriveBits({name:"PBKDF2", salt:new TextEncoder().encode(String(salt)),
+      iterations:iterations, hash:"SHA-256"}, key, 256);
+    return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  }catch(e){ return null; }
+}
+async function makeStrongRecord(secret){
+  let salt="";
+  try{
+    const a=new Uint8Array(16); crypto.getRandomValues(a);
+    salt=[...a].map(b=>b.toString(16).padStart(2,"0")).join("");
+  }catch(e){ salt=Math.random().toString(36).slice(2)+Date.now().toString(36)+Math.random().toString(36).slice(2); }
+  const iterations=210000;
+  const hex=await deriveStrongHash(secret, salt, iterations);
+  if(hex) return {salt, hash:"pbkdf2:"+iterations+":"+hex, createdAt:Date.now()};
+  return {salt, hash:await hashPin(secret,salt), createdAt:Date.now()};
+}
 async function verifyPinRecord(pin, rec){
   if(!rec || !rec.salt || !rec.hash) return false;
+  if(String(rec.hash).startsWith("pbkdf2:")){
+    const parts=String(rec.hash).split(":");
+    const iterations=Math.min(600000, Math.max(10000, parseInt(parts[1],10)||210000));
+    const hex=await deriveStrongHash(pin, rec.salt, iterations);
+    return !!hex && hex===parts[2];
+  }
   return (await hashPin(pin, rec.salt)) === rec.hash;
 }
 function simpanKeStorage(storage, key, value){ storage.setItem(key, JSON.stringify(value)); }
@@ -1995,26 +2070,165 @@ function laporanHTML(txs, expenses, range){
       : `<div class="empty">Belum ada pengeluaran pada periode ini.</div>`}
   </div>`;
 }
+
+/* ===== v29: PIN terpusat + kirim kode pemulihan (pure) ===== */
+function validPinRecordShape(rec){
+  return !!(rec && typeof rec==="object" && typeof rec.salt==="string" && rec.salt.length>=4
+    && typeof rec.hash==="string" && rec.hash.length>=8);
+}
+function validOtpUrl(u){
+  return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(String(u||"").trim());
+}
+function parseCentralPinManifest(data){
+  if(!data || typeof data!=="object") return {ownerPin:null, ownerRecovery:null, ownerOtpUrl:"", present:false};
+  return {
+    ownerPin: validPinRecordShape(data.ownerPin) ? {salt:data.ownerPin.salt, hash:data.ownerPin.hash} : null,
+    ownerRecovery: validPinRecordShape(data.ownerRecovery) ? {salt:data.ownerRecovery.salt, hash:data.ownerRecovery.hash} : null,
+    ownerOtpUrl: validOtpUrl(data.ownerOtpUrl) ? String(data.ownerOtpUrl).trim() : "",
+    present: Object.prototype.hasOwnProperty.call(data,"ownerPin")
+  };
+}
+function buildCentralManifest(base, ownerPin, ownerRecovery, ownerOtpUrl){
+  const m={versionCode:Number(base.versionCode), versionName:String(base.versionName),
+    apkUrl:String(base.apkUrl),
+    notes:"Dhafi Kasir v"+String(base.versionName)+". PENTING: ownerPin & ownerRecovery adalah hash PIN terpusat; jangan hapus/ubah kecuali lewat aplikasi mode Owner. ownerOtpUrl adalah alamat server OTP Owner.",
+    ownerPin: ownerPin||null, ownerRecovery: ownerRecovery||null,
+    ownerOtpUrl: validOtpUrl(ownerOtpUrl) ? String(ownerOtpUrl).trim() : null};
+  return m;
+}
+/* ===== v30 pure: push GitHub, OTP, undo/redo maks 3 ===== */
+const GITHUB_REPO="dhafifood/Dhafi-kasir";
+const UNDO_MAX=3;
+function githubContentsUrl(path){
+  return "https://api.github.com/repos/"+GITHUB_REPO+"/contents/"+String(path).split("/").map(encodeURIComponent).join("/");
+}
+function validGithubTokenFormat(t){
+  const v=String(t||"").trim();
+  return v.length>=20 && !/\s/.test(v);
+}
+function parseIndexVersionCode(text){
+  const m=String(text||"").match(/APP_VERSION_CODE\s*=\s*(\d+)/);
+  return m ? parseInt(m[1],10) : null;
+}
+function mergeManifestForPush(existing, base){
+  /* Push update: versi naik ke base, ownerPin/ownerRecovery/ownerOtpUrl lama dipertahankan. */
+  const ex=(existing && typeof existing==="object") ? existing : {};
+  const m=Object.assign({}, ex, {
+    versionCode:Number(base.versionCode), versionName:String(base.versionName),
+    apkUrl:String(base.apkUrl),
+    notes:"Dhafi Kasir v"+String(base.versionName)+". PENTING: ownerPin & ownerRecovery adalah hash PIN terpusat; jangan hapus/ubah kecuali lewat aplikasi mode Owner. ownerOtpUrl adalah alamat server OTP Owner.",
+    ownerPin: validPinRecordShape(ex.ownerPin) ? ex.ownerPin : null,
+    ownerRecovery: validPinRecordShape(ex.ownerRecovery) ? ex.ownerRecovery : null,
+    ownerOtpUrl: validOtpUrl(ex.ownerOtpUrl) ? String(ex.ownerOtpUrl).trim() : null
+  });
+  return m;
+}
+function mergeManifestForPin(existing, manifest){
+  /* Pasang PIN/OTP dari aplikasi: jangan turunkan versi yang sudah lebih baru di repo. */
+  const ex=(existing && typeof existing==="object") ? existing : {};
+  const m=Object.assign({}, ex, manifest);
+  if(Number(ex.versionCode||0) > Number(manifest.versionCode||0)){
+    m.versionCode=Number(ex.versionCode); m.versionName=String(ex.versionName||m.versionName);
+    m.apkUrl=String(ex.apkUrl||m.apkUrl);
+  }
+  if(!validPinRecordShape(m.ownerPin)) m.ownerPin = validPinRecordShape(ex.ownerPin) ? ex.ownerPin : null;
+  if(!validPinRecordShape(m.ownerRecovery)) m.ownerRecovery = validPinRecordShape(ex.ownerRecovery) ? ex.ownerRecovery : null;
+  if(!validOtpUrl(m.ownerOtpUrl)) m.ownerOtpUrl = validOtpUrl(ex.ownerOtpUrl) ? String(ex.ownerOtpUrl).trim() : null;
+  return m;
+}
+function validOtpFormat(code){ return /^\d{6}$/.test(String(code||"").trim()); }
+function otpRequestPayload(){ return {action:"otp_request"}; }
+function otpResetPayload(code, ownerPin){
+  return {action:"otp_reset", code:String(code||"").trim(),
+    ownerPin:{salt:String(ownerPin&&ownerPin.salt||""), hash:String(ownerPin&&ownerPin.hash||"")}};
+}
+function capStack(list, max){
+  const a=Array.isArray(list)?list:[];
+  return a.slice(-Math.max(0,Number(max)||0));
+}
+function undoAllowed(undoCount){ return (Number(undoCount)||0) < UNDO_MAX; }
+function redoAllowed(redoList){ return Array.isArray(redoList) && redoList.length>0; }
+function ptrScrollTop(winY, docY, bodyY){
+  return Math.max(Number(winY)||0, Number(docY)||0, Number(bodyY)||0);
+}
+function ptrShouldArm(scrollTop, sheetIsOpen){ return !sheetIsOpen && (Number(scrollTop)||0)<=0; }
+function tabPillState(names, current){
+  const idx=(names||[]).indexOf(current);
+  return idx<0 ? {index:0, active:"none", visible:false} : {index:idx, active:String(idx), visible:true};
+}
 /*PURE-END*/
 
-/* ================= v23: PERAN & PIN OWNER ================= */
+/* ================= v23+v29: PERAN & PIN OWNER TERPUSAT =================
+   PIN terpusat: hash (PBKDF2) tersimpan di versi.json GitHub Pages
+   (ownerPin + ownerRecovery). Aplikasi hanya MEMBACA file itu; menulisnya
+   hanya bisa lewat repo GitHub Owner, jadi karyawan tidak bisa membuat
+   atau mengubah PIN. Ganti PIN / pulihkan PIN = aplikasi membuat isi
+   versi.json baru (setelah PIN lama / kode pemulihan benar), Owner
+   menempelkannya ke repo. PIN asli tidak pernah ditanam di kode. */
 function pinRecord(){ return loadLS(LS.pin); }
 function recoveryRecord(){ return loadLS(LS.recovery); }
 function normRecovery(code){ return String(code||"").trim().toLowerCase(); }
 function validRecoveryFormat(code){ return normRecovery(code).length>=6; }
+let centralPinCache = loadLS(LS.central); /* {ownerPin,ownerRecovery,fetchedAt} */
+let centralPinFetched = false;
+function centralPinRecord(){
+  return (centralPinCache && validPinRecordShape(centralPinCache.ownerPin)) ? centralPinCache.ownerPin : null;
+}
+function centralRecoveryRecord(){
+  return (centralPinCache && validPinRecordShape(centralPinCache.ownerRecovery)) ? centralPinCache.ownerRecovery : null;
+}
+function effectivePinRecord(){ return centralPinRecord() || pinRecord(); }
+function effectiveRecoveryRecord(){ return centralRecoveryRecord() || recoveryRecord(); }
+function centralOtpUrl(){
+  return (centralPinCache && validOtpUrl(centralPinCache.ownerOtpUrl)) ? centralPinCache.ownerOtpUrl : "";
+}
+function effectiveOtpUrl(){
+  return centralOtpUrl() || (validOtpUrl(cfg.otpUrl) ? String(cfg.otpUrl).trim() : "");
+}
+async function fetchCentralPin(){
+  try{
+    const res=await fetch(UPDATE_MANIFEST_URL+(UPDATE_MANIFEST_URL.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const parsed=parseCentralPinManifest(await res.json());
+    centralPinCache={ownerPin:parsed.ownerPin, ownerRecovery:parsed.ownerRecovery, ownerOtpUrl:parsed.ownerOtpUrl, fetchedAt:Date.now()};
+    saveLS(LS.central, centralPinCache);
+    centralPinFetched=true;
+    return true;
+  }catch(e){ return false; }
+}
+function pinLockState(){
+  const a=loadLS(LS.pinAttempts)||{fails:0,until:0};
+  return a;
+}
+function pinLockedMs(){ return Math.max(0,(pinLockState().until||0)-Date.now()); }
+function notePinFail(){
+  const a=pinLockState(); a.fails=(a.fails||0)+1;
+  if(a.fails>=5){ a.until=Date.now()+60000; a.fails=0; }
+  saveLS(LS.pinAttempts,a);
+}
+function notePinSuccess(){ saveLS(LS.pinAttempts,{fails:0,until:0}); }
 function switchTab(name){
   const btns=[...document.querySelectorAll(".tabs button")].filter(b=>b.style.display!=="none");
-  const idx=Math.max(0,btns.findIndex(b=>b.dataset.tab===name));
+  const pill=tabPillState(btns.map(b=>b.dataset.tab), name);
   const tabsEl=document.querySelector(".tabs");
   tabsEl.style.setProperty("--tabn",btns.length);
-  tabsEl.style.setProperty("--tabi",idx);
-  tabsEl.dataset.active=idx;
+  tabsEl.style.setProperty("--tabi",pill.index);
+  tabsEl.dataset.active=pill.active; /* "none" di pengaturan: tidak ada tab menyala */
   document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x.dataset.tab===name));
   const aturBtn=document.getElementById("aturBtn"); if(aturBtn) aturBtn.classList.toggle("on",name==="atur");
   document.querySelectorAll(".section").forEach(s=>s.classList.toggle("on",s.id==="tab-"+name));
   if(name==="riwayat") renderHistory();
-  if(name==="atur"){ renderHGrid(); renderUpdateCfg(); renderUndoRedo(); }
+  if(name==="atur"){ renderHGrid(); renderUpdateCfg(); renderUndoRedo(); renderCentralPinInfo(); }
   if(name==="stok") renderStok();
+}
+function renderCentralPinInfo(){
+  const el=document.getElementById("centralPinInfo"); if(!el) return;
+  el.innerHTML = (centralPinRecord()
+    ? "✅ <b>PIN terpusat aktif.</b> Satu PIN yang sama untuk semua HP. Hash-nya ada di versi.json GitHub Pages; karyawan tidak bisa membuat/mengubah PIN. Ganti PIN hanya dengan PIN lama, lalu push versi.json baru ke GitHub dari aplikasi."
+    : "⚠️ <b>PIN terpusat belum terpasang.</b> Masuk Mode Owner di HP Owner, tekan <b>PIN Terpusat</b>, lalu push isi versi.json yang dibuat aplikasi ke GitHub dari aplikasi. HP baru/karyawan tidak bisa membuat PIN sendiri.")
+    + (effectiveOtpUrl()
+      ? "<br>✅ <b>OTP pemulihan aktif.</b> Lupa PIN: kode OTP dibuat &amp; diverifikasi server Apps Script Owner, dikirim ke email Owner."
+      : "<br>⚠️ <b>OTP pemulihan belum aktif.</b> Tekan <b>OTP Pemulihan Lupa PIN</b> untuk memasang alamat server Apps Script Owner.");
 }
 function applyRole(){
   document.body.classList.toggle("is-owner",isOwner);
@@ -2024,14 +2238,15 @@ function applyRole(){
   if(btnCopy) btnCopy.style.display=isOwner?"":"none";
   const roleBtn=document.getElementById("roleBtn");
   if(roleBtn) roleBtn.textContent=isOwner?"🔓 Owner":"👤 Karyawan";
-  /* Pengaturan sensitif hanya terisi saat Owner; dikosongkan saat terkunci. */
   const setVal=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; };
   if(isOwner){
     setVal("sheetId",cfg.sheetId||""); setVal("sheetName",cfg.sheetName||"Produk");
     setVal("scriptUrl",cfg.scriptUrl||""); setVal("scriptToken",cfg.scriptToken||"");
+    setVal("githubToken",cfg.githubToken||"");
     renderQueueStatus();
   }else{
     setVal("sheetId",""); setVal("sheetName",""); setVal("scriptUrl",""); setVal("scriptToken","");
+    setVal("githubToken","");
     ["hGrid"].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=""; });
   }
   renderStok();
@@ -2039,9 +2254,11 @@ function applyRole(){
   if(isOwner) renderHGrid();
   const btns=[...document.querySelectorAll(".tabs button")].filter(b=>b.style.display!=="none");
   const cur=document.querySelector(".tabs button.on");
+  const pill=tabPillState(btns.map(b=>b.dataset.tab), cur?cur.dataset.tab:"atur");
   const tabsEl=document.querySelector(".tabs");
   tabsEl.style.setProperty("--tabn",btns.length);
-  tabsEl.style.setProperty("--tabi",Math.max(0,btns.findIndex(b=>b===cur)));
+  tabsEl.style.setProperty("--tabi",pill.index);
+  tabsEl.dataset.active=pill.active;
 }
 function lockOwner(){
   isOwner=false;
@@ -2049,112 +2266,313 @@ function lockOwner(){
   switchTab("kasir");
   closeAll();
 }
-function openPinSheet(){
-  renderPinSheet(!pinRecord() ? "create" : (isOwner ? "menu" : "enter"));
-  openSheet("pinSheet");
+async function openPinSheet(){
+  if(isOwner){ renderPinSheet("menu"); openSheet("pinSheet"); fetchCentralPin(); return; }
+  renderPinSheet("loading"); openSheet("pinSheet");
+  await fetchCentralPin();
+  if(isOwner) return;
+  renderPinSheet(effectivePinRecord() ? "enter" : "nocentral");
 }
 function pinField(id,label){
   return `<div class="field"><label>${label}</label><input id="${id}" class="pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••"></div>`;
 }
 function validPinFormat(pin){ return /^\d{4,8}$/.test(pin); }
+/* ===== v30: OTP pemulihan PIN lewat server Apps Script Owner =====
+   OTP dibuat & diverifikasi server (Apps Script di akun Google Owner),
+   dikirim ke email Owner yang tetap di server — bukan tujuan dari aplikasi,
+   jadi karyawan tidak bisa mengalihkan OTP ke nomor/emailnya.
+   WA otomatis tidak bisa gratis tanpa layanan gateway berbayar; jalur
+   gratis yang aman adalah email Owner. */
+async function otpServerCall(payload){
+  const url=effectiveOtpUrl();
+  if(!url) return {ok:false, error:"otp_belum_aktif", message:"Server OTP belum dipasang Owner."};
+  try{
+    const res=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload)});
+    const text=await res.text();
+    let data=null; try{ data=JSON.parse(text); }catch(e){}
+    if(data && typeof data==="object") return data;
+    return {ok:false, error:"respons_tidak_valid", message:"Server OTP tidak memberi jawaban yang bisa dibaca (HTTP "+res.status+")."};
+  }catch(e){
+    return {ok:false, error:"jaringan", message:"Gagal menghubungi server OTP. Periksa internet, lalu coba lagi."};
+  }
+}
+async function requestOwnerOtp(){
+  return otpServerCall(otpRequestPayload());
+}
+function showManifestOutput(el, manifest, heading){
+  const text=JSON.stringify(manifest);
+  el.innerHTML=`<p class="pin-note"><b>${esc(heading)}</b><br>
+    Langkah terakhir oleh Owner: salin isi di bawah, buka repo GitHub <b>dhafifood/Dhafi-kasir</b>,
+    ketuk <b>versi.json</b> → edit (pensil) → hapus isi lama → tempel → <b>Commit changes</b>.
+    Setelah GitHub Pages hidup (±1 menit), PIN terpusat berlaku di semua HP.
+    Sampai langkah itu selesai, PIN lama masih yang berlaku.</p>
+    <textarea class="codebox" id="manifestOut" readonly>${esc(text)}</textarea>
+    <div class="status" id="pinStatus"></div>
+    <button class="btn-primary" id="btnPushManifest" type="button">🚀 Push versi.json ke GitHub</button>
+    <button class="btn-line" id="btnCopyManifest" type="button">📋 Salin Isi versi.json (cara manual)</button>
+    <button class="btn-line" id="btnCheckCentral" type="button">🔎 Cek PIN Terpusat Sudah Aktif?</button>`;
+  document.getElementById("btnPushManifest").onclick=async()=>{
+    const st=document.getElementById("pinStatus"), btn=document.getElementById("btnPushManifest");
+    if(!validGithubTokenFormat(cfg.githubToken)){
+      st.className="status err";
+      st.textContent="Token GitHub belum disimpan. Simpan dulu di Atur → Update Aplikasi → Push Update ke GitHub, atau pakai cara manual salin-tempel.";
+      return;
+    }
+    setBtnLoading(btn,"Mendorong versi.json ke GitHub…");
+    const r=await pushManifestToGitHub(manifest);
+    restoreBtn(btn,"🚀 Push versi.json ke GitHub");
+    st.className="status "+(r.ok?"ok":"err");
+    st.textContent=r.ok
+      ? "✅ versi.json ter-push ke GitHub. Tunggu Pages ±1 menit, lalu tekan Cek PIN Terpusat Sudah Aktif."
+      : "❌ Gagal push: "+r.message;
+    if(r.ok) renderCentralPinInfo();
+  };
+  document.getElementById("btnCopyManifest").onclick=async()=>{
+    const ta=document.getElementById("manifestOut"), st=document.getElementById("pinStatus");
+    try{ await navigator.clipboard.writeText(ta.value); }
+    catch(e){ ta.select(); document.execCommand("copy"); }
+    st.className="status ok"; st.textContent="✅ Tersalin. Tempel ke versi.json di repo GitHub.";
+  };
+  document.getElementById("btnCheckCentral").onclick=async()=>{
+    const st=document.getElementById("pinStatus");
+    st.className="status err"; st.textContent="⏳ Mengecek…";
+    const ok=await fetchCentralPin();
+    if(ok && centralPinRecord()){ st.className="status ok"; st.textContent="✅ PIN terpusat sudah aktif dari versi.json."; }
+    else{ st.className="status err"; st.textContent="Belum aktif. Pastikan versi.json sudah di-commit dan tunggu Pages ±1 menit."; }
+    renderCentralPinInfo();
+  };
+}
+function centralManifest(ownerPin, ownerRecovery, ownerOtpUrl){
+  return buildCentralManifest(
+    {versionCode:APP_VERSION_CODE, versionName:APP_VERSION_NAME, apkUrl:UPDATE_APK_URL},
+    ownerPin, ownerRecovery, ownerOtpUrl!==undefined ? ownerOtpUrl : effectiveOtpUrl());
+}
 function renderPinSheet(mode){
   const el=document.getElementById("pinBody");
   document.getElementById("pinTitle").textContent =
-    mode==="create"?"Buat PIN Owner":mode==="change"?"Ganti PIN Owner":mode==="menu"?"Mode Owner":mode==="recover"?"Pulihkan PIN Owner":mode==="setrecovery"?"Kode Pemulihan PIN":"Masuk Mode Owner";
-  if(mode==="create"){
-    el.innerHTML=`<p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin-bottom:12px">PIN ini dibuat oleh Owner dan hanya tersimpan sebagai hash di HP ini. Mode Owner membuka modal, laba, laporan, pengeluaran, dan pengaturan.</p>
-      ${pinField("pinNew","PIN baru (4–8 angka)")}${pinField("pinConfirm","Ulangi PIN baru")}
-      <div class="field"><label>Kode pemulihan (min. 6 karakter, buat sendiri &amp; catat di tempat aman)</label><input id="pinRecovery" type="password" autocomplete="off" placeholder="Kode pemulihan lupa PIN"></div>
-      <div class="field"><label>Ulangi kode pemulihan</label><input id="pinRecoveryConfirm" type="password" autocomplete="off" placeholder="Ulangi kode pemulihan"></div>
-      <p style="color:var(--muted);font-size:12.5px;line-height:1.6;margin-bottom:12px">Kode pemulihan dipakai bila PIN lupa. Hanya tersimpan sebagai hash di HP ini, tidak bisa dilihat lagi.</p>
+    mode==="change"?"Ganti PIN Owner":mode==="menu"?"Mode Owner":mode==="recover"?"Pulihkan PIN dengan OTP":
+    mode==="setrecovery"?"OTP Pemulihan Lupa PIN":mode==="publish"?"PIN Terpusat (Semua HP)":
+    mode==="nocentral"?"PIN Owner Belum Terpasang":"Masuk Mode Owner";
+  if(mode==="loading"){
+    el.innerHTML=`<p class="pin-note">⏳ Mengecek PIN terpusat…</p>`;
+    return;
+  }
+  if(mode==="nocentral" || mode==="create"){
+    el.innerHTML=`<p class="pin-note"><b>PIN Owner terpusat belum terpasang</b>, jadi Mode Owner belum bisa dibuka dari HP ini.
+      HP karyawan memang tidak bisa membuat PIN sendiri.</p>
+      <p class="pin-note">Owner: masuk Mode Owner di HP Owner yang sudah punya PIN, tekan <b>PIN Terpusat</b>,
+      lalu push isi versi.json yang dibuat aplikasi ke repo GitHub <b>dhafifood/Dhafi-kasir</b>.
+      Sesudah itu semua HP memakai satu PIN yang sama.</p>
       <div class="status" id="pinStatus"></div>
-      <button class="btn-primary" id="pinSubmit">Buat PIN &amp; Masuk Owner</button>`;
-    document.getElementById("pinSubmit").onclick=async()=>{
-      const a=document.getElementById("pinNew").value, b=document.getElementById("pinConfirm").value;
+      <button class="btn-line" id="pinRetry" type="button">🔎 Cek Lagi</button>`;
+    document.getElementById("pinRetry").onclick=async()=>{
       const st=document.getElementById("pinStatus");
-      if(!validPinFormat(a)){ st.className="status err"; st.textContent="PIN harus 4–8 angka."; return; }
-      if(a!==b){ st.className="status err"; st.textContent="PIN tidak sama, ulangi."; return; }
-      const rc=document.getElementById("pinRecovery").value, rc2=document.getElementById("pinRecoveryConfirm").value;
-      if(!validRecoveryFormat(rc)){ st.className="status err"; st.textContent="Kode pemulihan minimal 6 karakter."; return; }
-      if(normRecovery(rc)!==normRecovery(rc2)){ st.className="status err"; st.textContent="Kode pemulihan tidak sama, ulangi."; return; }
-      saveLS(LS.pin, await makePinRecord(a));
-      saveLS(LS.recovery, await makePinRecord(normRecovery(rc)));
-      isOwner=true; applyRole(); closeAll();
+      st.className="status err"; st.textContent="⏳ Mengecek…";
+      await fetchCentralPin();
+      renderPinSheet(effectivePinRecord() ? "enter" : "nocentral");
     };
-  }else if(mode==="enter"){
-    el.innerHTML=`<p style="color:var(--muted);font-size:13.5px;margin-bottom:12px">Masukkan PIN Owner. Tanpa PIN, aplikasi tetap di Mode Karyawan.</p>
+    return;
+  }
+  if(mode==="enter"){
+    el.innerHTML=`<p class="pin-note">Masukkan PIN Owner${centralPinRecord()?" terpusat (sama di semua HP)":""}. Tanpa PIN, aplikasi tetap di Mode Karyawan.</p>
       ${pinField("pinEnter","PIN Owner")}
       <div class="status" id="pinStatus"></div>
       <button class="btn-primary" id="pinSubmit">Masuk Owner</button>
       <button class="btn-line" id="pinForgot" type="button">Lupa PIN?</button>`;
     const submit=async()=>{
       const st=document.getElementById("pinStatus");
-      if(await verifyPinRecord(document.getElementById("pinEnter").value, pinRecord())){
-        isOwner=true; applyRole(); closeAll();
-      }else{ st.className="status err"; st.textContent="PIN salah."; }
+      const locked=pinLockedMs();
+      if(locked>0){ st.className="status err"; st.textContent="Terlalu banyak PIN salah. Coba lagi "+Math.ceil(locked/1000)+" detik lagi."; return; }
+      await fetchCentralPin();
+      if(await verifyPinRecord(document.getElementById("pinEnter").value, effectivePinRecord())){
+        notePinSuccess(); isOwner=true; applyRole(); closeAll();
+      }else{ notePinFail(); st.className="status err"; st.textContent="PIN salah."; }
     };
     document.getElementById("pinSubmit").onclick=submit;
     document.getElementById("pinEnter").addEventListener("keydown",e=>{ if(e.key==="Enter") submit(); });
-    document.getElementById("pinForgot").onclick=()=>renderPinSheet("recover");
+    document.getElementById("pinForgot").onclick=async()=>{ await fetchCentralPin(); renderPinSheet("recover"); };
   }else if(mode==="recover"){
-    if(!recoveryRecord()){
-      el.innerHTML=`<p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin-bottom:12px">Kode pemulihan belum dibuat di HP ini, jadi PIN belum bisa dipulihkan dari sini. Masuk dengan PIN Owner, lalu buat kode pemulihan di menu Owner.</p>
+    const hasOtp=!!effectiveOtpUrl(), hasLegacy=!!effectiveRecoveryRecord();
+    if(!hasOtp && !hasLegacy){
+      el.innerHTML=`<p class="pin-note"><b>OTP pemulihan belum aktif</b>, jadi PIN belum bisa dipulihkan dari sini.
+        Owner memasangnya lewat menu Owner → <b>OTP Pemulihan Lupa PIN</b> (server Apps Script di akun Google Owner).</p>
         <button class="btn-line" id="pinBack" type="button">← Kembali</button>`;
       document.getElementById("pinBack").onclick=()=>renderPinSheet("enter");
       return;
     }
-    el.innerHTML=`<p style="color:var(--muted);font-size:13.5px;margin-bottom:12px">Masukkan kode pemulihan yang dibuat saat pertama pasang, lalu buat PIN baru.</p>
-      <div class="field"><label>Kode pemulihan</label><input id="pinRecoveryEnter" type="password" autocomplete="off" placeholder="Kode pemulihan"></div>
+    el.innerHTML=`<p class="pin-note">Kode <b>OTP 6 angka</b> dibuat &amp; diverifikasi <b>server Owner</b> dan dikirim ke <b>email Owner</b> yang tetap di server.
+        Berlaku 10 menit, maksimal 5 kali salah. Karyawan tidak bisa mengalihkan OTP ke email/nomornya.</p>
+      ${hasOtp?`<button class="btn-line" id="btnSendOtp" type="button">✉️ Kirim Kode OTP ke Email Owner</button>
+      <div class="field" style="margin-top:12px"><label>Kode OTP dari email Owner</label>
+        <input id="pinOtpEnter" class="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></div>`:""}
+      ${hasLegacy?`<div class="field"><label>${hasOtp?"Atau kode pemulihan lama (cadangan)":"Kode pemulihan lama"}</label>
+        <input id="pinRecoveryEnter" type="password" autocomplete="off" placeholder="Kode pemulihan lama"></div>`:""}
       ${pinField("pinNew","PIN baru (4–8 angka)")}${pinField("pinConfirm","Ulangi PIN baru")}
       <div class="status" id="pinStatus"></div>
-      <button class="btn-primary" id="pinSubmit">Pulihkan &amp; Masuk Owner</button>
+      <button class="btn-primary" id="pinSubmit">Reset PIN</button>
       <button class="btn-line" id="pinBack" type="button">← Kembali</button>`;
     document.getElementById("pinBack").onclick=()=>renderPinSheet("enter");
+    const btnOtp=document.getElementById("btnSendOtp");
+    if(btnOtp) btnOtp.onclick=async()=>{
+      const st=document.getElementById("pinStatus");
+      setBtnLoading(btnOtp,"Mengirim OTP…");
+      const r=await requestOwnerOtp();
+      if(r.ok){
+        st.className="status ok";
+        st.textContent="✅ OTP terkirim ke email Owner"+(r.hint?" ("+r.hint+")":"")+". Berlaku 10 menit.";
+        let sisa=60;
+        btnOtp.textContent="Kirim ulang OTP ("+sisa+" dtk)";
+        const iv=setInterval(()=>{
+          sisa--;
+          if(sisa<=0){ clearInterval(iv); restoreBtn(btnOtp,"✉️ Kirim Kode OTP ke Email Owner"); }
+          else btnOtp.textContent="Kirim ulang OTP ("+sisa+" dtk)";
+        },1000);
+      }else{
+        restoreBtn(btnOtp,"✉️ Kirim Kode OTP ke Email Owner");
+        st.className="status err"; st.textContent="❌ "+(r.message||"Gagal mengirim OTP.");
+      }
+    };
     document.getElementById("pinSubmit").onclick=async()=>{
       const st=document.getElementById("pinStatus");
       const a=document.getElementById("pinNew").value, b=document.getElementById("pinConfirm").value;
-      if(!(await verifyPinRecord(normRecovery(document.getElementById("pinRecoveryEnter").value), recoveryRecord()))){
-        st.className="status err"; st.textContent="Kode pemulihan salah."; return; }
       if(!validPinFormat(a)){ st.className="status err"; st.textContent="PIN baru harus 4–8 angka."; return; }
       if(a!==b){ st.className="status err"; st.textContent="PIN baru tidak sama, ulangi."; return; }
-      saveLS(LS.pin, await makePinRecord(a));
-      isOwner=true; applyRole(); closeAll();
+      const otpEl=document.getElementById("pinOtpEnter");
+      const otp=otpEl?otpEl.value.trim():"";
+      if(hasOtp && validOtpFormat(otp)){
+        const btn=document.getElementById("pinSubmit");
+        setBtnLoading(btn,"Memverifikasi OTP di server…");
+        const newPin=await makeStrongRecord(a);
+        const r=await otpServerCall(otpResetPayload(otp, newPin));
+        restoreBtn(btn,"Reset PIN");
+        if(r.ok){
+          notePinSuccess();
+          await fetchCentralPin();
+          el.innerHTML=`<p class="pin-note">✅ <b>PIN Owner berhasil direset lewat OTP.</b>
+            PIN baru dipasang server ke versi.json GitHub dan berlaku di semua HP setelah Pages hidup (±1 menit).
+            Kembali, lalu masuk dengan PIN baru.</p>
+            <button class="btn-primary" id="pinBack" type="button">← Masuk dengan PIN Baru</button>`;
+          document.getElementById("pinBack").onclick=()=>renderPinSheet("enter");
+        }else{
+          st.className="status err"; st.textContent="❌ "+(r.message||"OTP tidak diterima server.");
+        }
+        return;
+      }
+      const legacyEl=document.getElementById("pinRecoveryEnter");
+      if(hasLegacy && legacyEl && legacyEl.value){
+        const locked=pinLockedMs();
+        if(locked>0){ st.className="status err"; st.textContent="Terlalu banyak percobaan salah. Coba lagi "+Math.ceil(locked/1000)+" detik lagi."; return; }
+        if(!(await verifyPinRecord(normRecovery(legacyEl.value), effectiveRecoveryRecord()))){
+          notePinFail(); st.className="status err"; st.textContent="Kode pemulihan lama salah."; return; }
+        notePinSuccess();
+        const newPin=await makeStrongRecord(a);
+        if(centralPinRecord()){
+          showManifestOutput(el, centralManifest(newPin, centralRecoveryRecord()),
+            "PIN baru siap dipasang terpusat.");
+        }else{
+          saveLS(LS.pin,newPin); isOwner=true; applyRole(); closeAll();
+        }
+        return;
+      }
+      st.className="status err";
+      st.textContent=hasOtp ? "Isi kode OTP 6 angka dari email Owner dulu." : "Isi kode pemulihan lama dulu.";
     };
-  }else if(mode==="setrecovery"){
-    el.innerHTML=`<p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin-bottom:12px">${recoveryRecord()?"Ganti":"Buat"} kode pemulihan lupa PIN. Buat sendiri, catat di tempat aman; hanya tersimpan sebagai hash di HP ini.</p>
-      <div class="field"><label>Kode pemulihan (min. 6 karakter)</label><input id="pinRecovery" type="password" autocomplete="off" placeholder="Kode pemulihan"></div>
-      <div class="field"><label>Ulangi kode pemulihan</label><input id="pinRecoveryConfirm" type="password" autocomplete="off" placeholder="Ulangi kode pemulihan"></div>
+  }else if(mode==="publish"){
+    if(!isOwner){ renderPinSheet("enter"); return; }
+    el.innerHTML=`<p class="pin-note">Satu PIN Owner untuk <b>semua HP</b>. Hash PIN disimpan di <b>versi.json GitHub Pages</b>
+        yang hanya bisa diubah dari repo GitHub Owner. Karyawan tidak tahu PIN-nya dan tidak bisa membuat/mengubahnya.
+        Lupa PIN dipulihkan dengan <b>OTP email Owner</b> lewat server Apps Script.</p>
+      ${pinField("pinCurrent","PIN Owner saat ini")}
+      <div class="field"><label>Alamat server OTP Apps Script (…/exec, bila sudah dibuat)</label>
+        <input id="pinOtpUrl" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(effectiveOtpUrl())}"></div>
       <div class="status" id="pinStatus"></div>
-      <button class="btn-primary" id="pinSubmit">Simpan Kode Pemulihan</button>`;
+      <button class="btn-primary" id="pinSubmit">Buat Isi versi.json Terpusat</button>`;
     document.getElementById("pinSubmit").onclick=async()=>{
       const st=document.getElementById("pinStatus");
-      const rc=document.getElementById("pinRecovery").value, rc2=document.getElementById("pinRecoveryConfirm").value;
-      if(!validRecoveryFormat(rc)){ st.className="status err"; st.textContent="Kode pemulihan minimal 6 karakter."; return; }
-      if(normRecovery(rc)!==normRecovery(rc2)){ st.className="status err"; st.textContent="Kode pemulihan tidak sama, ulangi."; return; }
-      saveLS(LS.recovery, await makePinRecord(normRecovery(rc)));
-      st.className="status ok"; st.textContent="✅ Kode pemulihan tersimpan.";
-      setTimeout(closeAll,700);
+      const cur=document.getElementById("pinCurrent").value;
+      if(!(await verifyPinRecord(cur, effectivePinRecord()))){
+        st.className="status err"; st.textContent="PIN saat ini salah."; return; }
+      const otpUrl=document.getElementById("pinOtpUrl").value.trim();
+      if(otpUrl && !validOtpUrl(otpUrl)){
+        st.className="status err"; st.textContent="Alamat server OTP harus https://script.google.com/macros/s/…/exec"; return; }
+      if(otpUrl){ cfg.otpUrl=otpUrl; saveLS(LS.cfg,cfg); }
+      const ownerPin=await makeStrongRecord(cur);
+      showManifestOutput(el, centralManifest(ownerPin, effectiveRecoveryRecord(), otpUrl||effectiveOtpUrl()),
+        "PIN terpusat siap dipasang. PIN-nya tetap PIN Owner saat ini.");
+    };
+  }else if(mode==="setrecovery"){
+    if(!isOwner){ renderPinSheet("enter"); return; }
+    el.innerHTML=`<p class="pin-note"><b>OTP lupa PIN</b> dibuat &amp; diverifikasi <b>server Apps Script di akun Google Owner</b>,
+        lalu dikirim ke <b>email Owner yang tetap di server</b>. Aplikasi/karyawan tidak bisa mengubah tujuannya.
+        OTP WA otomatis tidak bisa gratis tanpa layanan gateway berbayar, jadi jalur amannya email Owner.</p>
+      <p class="pin-note">Aktivasi sekali oleh Owner: buat proyek Apps Script dari file template
+        <b>apps-script-dhafi-kasir-otp.gs.txt</b>, isi Script Properties <b>OWNER_EMAIL</b> &amp; <b>GITHUB_TOKEN</b> sendiri
+        (jangan lewat chat), deploy sebagai Web App (Execute as: Me, Access: Anyone), lalu tempel alamat …/exec di bawah.</p>
+      <div class="field"><label>Alamat server OTP Apps Script (…/exec)</label>
+        <input id="pinOtpUrl" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(effectiveOtpUrl())}"></div>
+      <div class="status" id="pinStatus"></div>
+      <button class="btn-primary" id="pinSubmit">Simpan &amp; Pasang Alamat OTP</button>
+      <button class="btn-line" id="btnTestOtp" type="button">✉️ Tes Kirim OTP ke Email Owner</button>`;
+    const saveOtpUrl=()=>{
+      const st=document.getElementById("pinStatus");
+      const otpUrl=document.getElementById("pinOtpUrl").value.trim();
+      if(!validOtpUrl(otpUrl)){
+        st.className="status err"; st.textContent="Alamat harus https://script.google.com/macros/s/…/exec"; return null; }
+      cfg.otpUrl=otpUrl; saveLS(LS.cfg,cfg);
+      return otpUrl;
+    };
+    document.getElementById("btnTestOtp").onclick=async()=>{
+      const st=document.getElementById("pinStatus");
+      if(!saveOtpUrl()) return;
+      const btn=document.getElementById("btnTestOtp");
+      setBtnLoading(btn,"Mengirim OTP tes…");
+      const r=await requestOwnerOtp();
+      restoreBtn(btn,"✉️ Tes Kirim OTP ke Email Owner");
+      st.className="status "+(r.ok?"ok":"err");
+      st.textContent=r.ok
+        ? "✅ OTP tes terkirim ke email Owner"+(r.hint?" ("+r.hint+")":"")+". Cek inbox/spam."
+        : "❌ "+(r.message||"Gagal mengirim OTP tes.");
+    };
+    document.getElementById("pinSubmit").onclick=async()=>{
+      const otpUrl=saveOtpUrl(); if(!otpUrl) return;
+      showManifestOutput(el, centralManifest(centralPinRecord(), effectiveRecoveryRecord(), otpUrl),
+        "Alamat server OTP siap dipasang terpusat agar semua HP bisa minta OTP.");
     };
   }else if(mode==="change"){
-    el.innerHTML=`${pinField("pinOld","PIN lama")}${pinField("pinNew","PIN baru (4–8 angka)")}${pinField("pinConfirm","Ulangi PIN baru")}
+    if(!isOwner && !effectivePinRecord()){ renderPinSheet("nocentral"); return; }
+    el.innerHTML=`<p class="pin-note">Ganti PIN hanya bisa dengan <b>PIN lama</b>.
+        ${centralPinRecord()?"PIN baru berlaku di semua HP setelah versi.json di-push Owner ke GitHub dari aplikasi.":""}</p>
+      ${pinField("pinOld","PIN lama")}${pinField("pinNew","PIN baru (4–8 angka)")}${pinField("pinConfirm","Ulangi PIN baru")}
       <div class="status" id="pinStatus"></div>
       <button class="btn-primary" id="pinSubmit">Simpan PIN Baru</button>`;
     document.getElementById("pinSubmit").onclick=async()=>{
       const st=document.getElementById("pinStatus");
       const a=document.getElementById("pinNew").value, b=document.getElementById("pinConfirm").value;
-      if(!(await verifyPinRecord(document.getElementById("pinOld").value, pinRecord()))){
-        st.className="status err"; st.textContent="PIN lama salah."; return; }
+      await fetchCentralPin();
+      if(!(await verifyPinRecord(document.getElementById("pinOld").value, effectivePinRecord()))){
+        notePinFail(); st.className="status err"; st.textContent="PIN lama salah."; return; }
       if(!validPinFormat(a)){ st.className="status err"; st.textContent="PIN baru harus 4–8 angka."; return; }
       if(a!==b){ st.className="status err"; st.textContent="PIN baru tidak sama, ulangi."; return; }
-      saveLS(LS.pin, await makePinRecord(a));
-      st.className="status ok"; st.textContent="✅ PIN Owner diganti.";
-      setTimeout(closeAll,700);
+      notePinSuccess();
+      const newPin=await makeStrongRecord(a);
+      if(centralPinRecord()){
+        showManifestOutput(el, centralManifest(newPin, centralRecoveryRecord()),
+          "PIN baru siap dipasang terpusat.");
+      }else{
+        saveLS(LS.pin,newPin);
+        st.className="status ok"; st.textContent="✅ PIN Owner diganti di HP ini. Pasang PIN Terpusat agar sama di semua HP.";
+        setTimeout(closeAll,900);
+      }
     };
   }else{
-    el.innerHTML=`<p style="color:var(--muted);font-size:13.5px;margin-bottom:6px">Mode Owner sedang terbuka. Keluar untuk kembali ke Mode Karyawan (modal &amp; laporan tersembunyi lagi).</p>
+    el.innerHTML=`<p class="pin-note">Mode Owner sedang terbuka. Keluar untuk kembali ke Mode Karyawan (modal &amp; laporan tersembunyi lagi).
+      ${centralPinRecord()?"<br>✅ PIN terpusat aktif (satu PIN semua HP).":"<br>⚠️ PIN terpusat belum terpasang."}</p>
+      <button class="btn-line" id="pinPublish">📌 PIN Terpusat (satu PIN semua HP)</button>
       <button class="btn-line" id="pinChange">🔑 Ganti PIN</button>
-      <button class="btn-line" id="pinSetRecovery">🛟 ${recoveryRecord()?"Ganti":"Buat"} Kode Pemulihan Lupa PIN</button>
+      <button class="btn-line" id="pinSetRecovery">🛟 OTP Pemulihan Lupa PIN${effectiveOtpUrl()?" ✅":""}</button>
       <button class="btn-primary" id="pinLock">🔒 Keluar Mode Owner</button>`;
+    document.getElementById("pinPublish").onclick=()=>renderPinSheet("publish");
     document.getElementById("pinChange").onclick=()=>renderPinSheet("change");
     document.getElementById("pinSetRecovery").onclick=()=>renderPinSheet("setrecovery");
     document.getElementById("pinLock").onclick=lockOwner;
@@ -2439,7 +2857,8 @@ function metaInputsHTML(){
 
 
 /* ===== v27: undo/redo transaksi (Owner) ===== */
-function loadRedo(){ const v=loadLS(LS.redo); return Array.isArray(v)?v:[]; }
+function loadRedo(){ const v=loadLS(LS.redo); return capStack(Array.isArray(v)?v:[], UNDO_MAX); }
+function undoCount(){ return Math.min(UNDO_MAX, Math.max(0, Number(loadLS(LS.undoCount))||0)); }
 function txStockDelta(tx, sign){
   (tx.items||[]).forEach(i=>{
     if(i.dadakan) return;
@@ -2448,10 +2867,17 @@ function txStockDelta(tx, sign){
   });
 }
 function renderUndoRedo(){
-  const txs=loadLS(LS.tx)||[], redo=loadRedo();
+  const txs=loadLS(LS.tx)||[], redo=loadRedo(), uc=undoCount();
   const bu=document.getElementById("btnUndoTx"), br=document.getElementById("btnRedoTx");
-  if(bu){ bu.disabled=!txs.length; bu.textContent=txs.length?("↩️ Undo "+txs[txs.length-1].no):"↩️ Undo Transaksi"; }
-  if(br){ br.disabled=!redo.length; br.textContent=redo.length?("↪️ Redo "+redo[redo.length-1].no):"↪️ Redo Transaksi"; }
+  if(bu){
+    bu.disabled=!txs.length || !undoAllowed(uc);
+    bu.textContent=!undoAllowed(uc) ? "↩️ Undo (maks 3 tercapai)"
+      : txs.length ? ("↩️ Undo "+txs[txs.length-1].no+" ("+uc+"/"+UNDO_MAX+")") : "↩️ Undo Transaksi";
+  }
+  if(br){
+    br.disabled=!redoAllowed(redo);
+    br.textContent=redo.length?("↪️ Redo "+redo[redo.length-1].no+" ("+redo.length+"/"+UNDO_MAX+")"):"↪️ Redo Transaksi";
+  }
 }
 function afterUndoRedo(msg){
   saveLS(LS.prod,products);
@@ -2464,12 +2890,18 @@ function undoTx(){
   if(!isOwner) return;
   const txs=loadLS(LS.tx)||[];
   if(!txs.length) return;
+  if(!undoAllowed(undoCount())){
+    const st=document.getElementById("undoStatus");
+    if(st){ st.className="status err"; st.textContent="Undo maksimal 3 transaksi. Redo atau buat transaksi baru untuk mengosongkan hitungan."; }
+    renderUndoRedo(); return;
+  }
   const tx=txs[txs.length-1];
   const sent=tx.sendStatus==="terkirim";
   if(!confirm("Undo transaksi "+tx.no+" ("+rp(tx.total)+")? Stok barangnya kembali."
     +(sent?"\n\n⚠️ Transaksi ini sudah terkirim ke Sheet; undo tidak mengubah Sheet.":""))) return;
   txs.pop(); saveLS(LS.tx,txs);
-  const redo=loadRedo(); redo.push(tx); saveLS(LS.redo,redo);
+  saveLS(LS.undoCount, undoCount()+1);
+  const redo=capStack([...loadRedo(), tx], UNDO_MAX); saveLS(LS.redo,redo);
   saveQueue(loadQueue().filter(q=>q.id!==tx.id));
   txStockDelta(tx,+1);
   if(lastReceipt && lastReceipt.id===tx.id) lastReceipt=null;
@@ -2481,7 +2913,8 @@ function redoTx(){
   if(!redo.length) return;
   const tx=redo[redo.length-1];
   if(!confirm("Redo transaksi "+tx.no+" ("+rp(tx.total)+")? Stok berkurang lagi.")) return;
-  redo.pop(); saveLS(LS.redo,redo);
+  redo.pop(); saveLS(LS.redo,capStack(redo,UNDO_MAX));
+  saveLS(LS.undoCount, Math.max(0, undoCount()-1));
   const txs=loadLS(LS.tx)||[]; txs.push(tx); saveLS(LS.tx,txs);
   txStockDelta(tx,-1);
   if(tx.sendStatus!=="terkirim") enqueueTx(tx);
@@ -2493,9 +2926,11 @@ document.getElementById("roleBtn").onclick=openPinSheet;
 document.getElementById("btnDadakan").onclick=openDadakan;
 document.getElementById("btnOrders").onclick=()=>{ renderOrders(); openSheet("ordersSheet"); };
 const btnChangePinEl=document.getElementById("btnChangePin");
-if(btnChangePinEl) btnChangePinEl.onclick=()=>{ renderPinSheet("change"); openSheet("pinSheet"); };
+if(btnChangePinEl) btnChangePinEl.onclick=()=>{ if(!isOwner) return; renderPinSheet("change"); openSheet("pinSheet"); };
 const btnRecoveryEl=document.getElementById("btnRecoveryCode");
 if(btnRecoveryEl) btnRecoveryEl.onclick=()=>{ if(!isOwner) return; renderPinSheet("setrecovery"); openSheet("pinSheet"); };
+const btnCentralPinEl=document.getElementById("btnCentralPin");
+if(btnCentralPinEl) btnCentralPinEl.onclick=()=>{ if(!isOwner) return; renderPinSheet("publish"); openSheet("pinSheet"); };
 const btnLockEl=document.getElementById("btnLockOwner");
 if(btnLockEl) btnLockEl.onclick=lockOwner;
 const btnUndoTxEl=document.getElementById("btnUndoTx");
@@ -2532,6 +2967,8 @@ function renderUpdateCfg(){
   const m=document.getElementById("updateManifestUrl"), a=document.getElementById("updateApkUrl");
   if(m) m.value=cfg.updateManifestUrl||UPDATE_MANIFEST_URL;
   if(a) a.value=cfg.updateApkUrl||UPDATE_APK_URL;
+  const gt=document.getElementById("githubToken");
+  if(gt) gt.value=cfg.githubToken||"";
 }
 function setUpdateStatus(kind, text){
   const st=document.getElementById("updateStatus");
@@ -2578,13 +3015,165 @@ if(btnSaveUpdateCfgEl) btnSaveUpdateCfgEl.onclick=()=>{
   setUpdateStatus("ok","✅ Alamat update tersimpan di HP ini.");
 };
 
-/* ===== v28: tarik ke bawah di posisi paling atas untuk refresh (seperti Chrome) ===== */
+
+/* ===== v30: push update ke GitHub dari aplikasi Owner =====
+   Token fine-grained Owner tersimpan hanya di HP ini (localStorage cfg),
+   hanya dikirim ke api.github.com, tidak ditanam di kode & tidak lewat chat.
+   Urutan push: APK, index.html, versi.json terakhir. ownerPin lama dipertahankan. */
+function githubHeaders(token){
+  return {"Authorization":"Bearer "+token, "Accept":"application/vnd.github+json",
+    "X-GitHub-Api-Version":"2022-11-28", "Content-Type":"application/json"};
+}
+function bytesToBase64(bytes){
+  let bin="";
+  const CH=0x8000;
+  for(let i=0;i<bytes.length;i+=CH) bin+=String.fromCharCode.apply(null, bytes.subarray(i,i+CH));
+  return btoa(bin);
+}
+function base64ToText(b64){
+  const bin=atob(String(b64||"").replace(/\s/g,""));
+  const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+async function githubGetFile(token, path){
+  const res=await fetch(githubContentsUrl(path)+"?ref=main",{headers:githubHeaders(token),cache:"no-store"});
+  if(res.status===404) return null;
+  if(!res.ok) throw new Error("GitHub GET "+path+" gagal (HTTP "+res.status+"). Periksa token & izin Contents.");
+  return res.json();
+}
+async function githubPutFile(token, path, base64, message){
+  const existing=await githubGetFile(token, path);
+  const body={message, content:base64, branch:"main"};
+  if(existing && existing.sha) body.sha=existing.sha;
+  const res=await fetch(githubContentsUrl(path),{method:"PUT",headers:githubHeaders(token),
+    body:JSON.stringify(body)});
+  if(!res.ok){
+    let detail="";
+    try{ const d=await res.json(); detail=d && d.message ? " "+d.message : ""; }catch(e){}
+    throw new Error("GitHub PUT "+path+" gagal (HTTP "+res.status+")."+detail);
+  }
+  return res.json();
+}
+async function githubExistingManifest(token){
+  const f=await githubGetFile(token, "versi.json");
+  if(!f || !f.content) return null;
+  return JSON.parse(base64ToText(f.content));
+}
+async function pushManifestToGitHub(manifest){
+  try{
+    if(!validGithubTokenFormat(cfg.githubToken))
+      return {ok:false, message:"Token GitHub belum disimpan di HP Owner."};
+    const existing=await githubExistingManifest(cfg.githubToken);
+    const merged=mergeManifestForPin(existing, manifest);
+    const text=JSON.stringify(merged);
+    await githubPutFile(cfg.githubToken, "versi.json",
+      bytesToBase64(new TextEncoder().encode(text)),
+      "Dhafi Kasir: pasang PIN terpusat/OTP v"+APP_VERSION_NAME);
+    return {ok:true};
+  }catch(e){ return {ok:false, message:e.message||String(e)}; }
+}
+function fetchOwnIndexHtml(){
+  return new Promise((resolve)=>{
+    const done=(t)=>resolve(t && parseIndexVersionCode(t)===APP_VERSION_CODE ? t : null);
+    fetch(location.href,{cache:"no-store"}).then(r=>r.ok?r.text():null).then(done).catch(()=>{
+      try{
+        const xhr=new XMLHttpRequest();
+        xhr.open("GET", location.href, true);
+        xhr.onload=()=>done(xhr.responseText||null);
+        xhr.onerror=()=>resolve(null);
+        xhr.send();
+      }catch(e){ resolve(null); }
+    });
+  });
+}
+function setPushStatus(kind, text){
+  const st=document.getElementById("pushStatus");
+  if(st){ st.className="status "+kind; st.textContent=text; }
+}
+async function pushUpdateToGitHub(){
+  if(!isOwner) return;
+  const btn=document.getElementById("btnPushGithub");
+  if(!validGithubTokenFormat(cfg.githubToken)){
+    setPushStatus("err","❌ Token GitHub belum disimpan. Buat token fine-grained (repo Dhafi-kasir saja, Contents: Read and write), tempel di atas, lalu Simpan Token.");
+    return;
+  }
+  const apkInput=document.getElementById("pushApkFile");
+  const apkFile=apkInput && apkInput.files && apkInput.files[0];
+  if(!apkFile){
+    setPushStatus("err","❌ Pilih dulu file APK versi ini (Dhafi-Kasir.apk). APK tidak bisa diambil dari aplikasi yang sedang jalan.");
+    return;
+  }
+  if(!confirm("Push Dhafi Kasir v"+APP_VERSION_NAME+" ke GitHub "+GITHUB_REPO+"?\n\nFile: Dhafi-Kasir.apk, index.html, versi.json (terakhir). ownerPin lama dipertahankan."))
+    return;
+  setBtnLoading(btn,"Mendorong update ke GitHub…");
+  try{
+    setPushStatus("err","⏳ Membaca versi.json di repo (mempertahankan ownerPin)…");
+    const existing=await githubExistingManifest(cfg.githubToken);
+    if(existing && Number(existing.versionCode||0)>APP_VERSION_CODE)
+      throw new Error("Repo sudah berisi versi lebih baru (v"+existing.versionName+"). Batalkan agar tidak turun versi.");
+    const indexInput=document.getElementById("pushIndexFile");
+    const indexFile=indexInput && indexInput.files && indexInput.files[0];
+    let indexText=null;
+    if(indexFile) indexText=await indexFile.text();
+    else{
+      setPushStatus("err","⏳ Mengambil index.html versi ini dari aplikasi…");
+      indexText=await fetchOwnIndexHtml();
+    }
+    if(!indexText || parseIndexVersionCode(indexText)!==APP_VERSION_CODE)
+      throw new Error("index.html v"+APP_VERSION_NAME+" tidak bisa diambil dari aplikasi ini. Pilih file index.html versi ini pada kolom di atas, lalu push lagi.");
+    const apkBytes=new Uint8Array(await apkFile.arrayBuffer());
+    if(apkBytes.length<100000 || apkBytes[0]!==0x50 || apkBytes[1]!==0x4b)
+      throw new Error("File yang dipilih bukan APK yang valid.");
+    setPushStatus("err","⏳ 1/3 Mendorong Dhafi-Kasir.apk…");
+    await githubPutFile(cfg.githubToken, "Dhafi-Kasir.apk", bytesToBase64(apkBytes),
+      "Dhafi Kasir v"+APP_VERSION_NAME+" APK");
+    setPushStatus("err","⏳ 2/3 Mendorong index.html…");
+    await githubPutFile(cfg.githubToken, "index.html",
+      bytesToBase64(new TextEncoder().encode(indexText)),
+      "Dhafi Kasir v"+APP_VERSION_NAME+" web");
+    setPushStatus("err","⏳ 3/3 Mendorong versi.json (ownerPin dipertahankan)…");
+    const manifest=mergeManifestForPush(existing,
+      {versionCode:APP_VERSION_CODE, versionName:APP_VERSION_NAME, apkUrl:UPDATE_APK_URL});
+    await githubPutFile(cfg.githubToken, "versi.json",
+      bytesToBase64(new TextEncoder().encode(JSON.stringify(manifest))),
+      "Dhafi Kasir v"+APP_VERSION_NAME+" versi.json");
+    setPushStatus("ok","✅ Update v"+APP_VERSION_NAME+" ter-push ke GitHub. Tunggu Pages ±1 menit; HP karyawan/web tinggal tekan Cek & Update Aplikasi.");
+  }catch(e){
+    setPushStatus("err","❌ Gagal push: "+(e.message||e));
+  }finally{
+    restoreBtn(btn,"🚀 Push Update ke GitHub");
+  }
+}
+const btnSaveGithubTokenEl=document.getElementById("btnSaveGithubToken");
+if(btnSaveGithubTokenEl) btnSaveGithubTokenEl.onclick=()=>{
+  if(!isOwner) return;
+  const v=document.getElementById("githubToken").value.trim();
+  if(!validGithubTokenFormat(v)){ setPushStatus("err","❌ Token GitHub belum benar."); return; }
+  cfg.githubToken=v; saveLS(LS.cfg,cfg);
+  setPushStatus("ok","✅ Token GitHub tersimpan hanya di HP ini.");
+};
+const btnDeleteGithubTokenEl=document.getElementById("btnDeleteGithubToken");
+if(btnDeleteGithubTokenEl) btnDeleteGithubTokenEl.onclick=()=>{
+  if(!isOwner) return;
+  delete cfg.githubToken; saveLS(LS.cfg,cfg);
+  document.getElementById("githubToken").value="";
+  setPushStatus("ok","✅ Token GitHub dihapus dari HP ini.");
+};
+const btnPushGithubEl=document.getElementById("btnPushGithub");
+if(btnPushGithubEl) btnPushGithubEl.onclick=pushUpdateToGitHub;
+
+/* ===== v29: tarik refresh hanya bila sudah mentok paling atas lalu ditarik lagi ===== */
 (function(){
   const ind=document.getElementById("ptrIndicator"), arrow=document.getElementById("ptrArrow");
   if(!ind) return;
-  let startY=null, pulling=false, refreshing=false;
-  const THRESHOLD=72;
+  let startY=null, startX=null, pulling=false, refreshing=false, armed=false;
+  const THRESHOLD=84;
   function sheetOpen(){ return document.querySelector(".sheet.on,#receiptModal.on"); }
+  function scrollTop(){
+    return ptrScrollTop(window.scrollY, document.documentElement?document.documentElement.scrollTop:0,
+      document.body?document.body.scrollTop:0);
+  }
   function setInd(dy, spin){
     const y=Math.min(dy*0.55,64);
     ind.style.transform="translate(-50%,"+(y-56)+"px)";
@@ -2594,28 +3183,36 @@ if(btnSaveUpdateCfgEl) btnSaveUpdateCfgEl.onclick=()=>{
     ind.classList.toggle("ready",dy>=THRESHOLD&&!spin);
   }
   document.addEventListener("touchstart",e=>{
-    if(refreshing || sheetOpen() || window.scrollY>0 || e.touches.length!==1){ startY=null; return; }
+    armed=false; pulling=false;
+    if(refreshing || e.touches.length!==1){ startY=null; return; }
     if(e.target.closest("input,select,textarea,.sheet,#receiptModal")){ startY=null; return; }
-    startY=e.touches[0].clientY; pulling=false;
+    /* Hanya sentuhan BARU yang dimulai saat halaman SUDAH mentok di atas yang boleh refresh.
+       Scroll ke atas dalam sentuhan yang sama tidak pernah mengaktifkan refresh. */
+    if(!ptrShouldArm(scrollTop(), !!sheetOpen())){ startY=null; return; }
+    armed=true;
+    startY=e.touches[0].clientY; startX=e.touches[0].clientX;
   },{passive:true});
   document.addEventListener("touchmove",e=>{
-    if(startY==null || refreshing) return;
+    if(!armed || startY==null || refreshing) return;
     const dy=e.touches[0].clientY-startY;
-    if(dy<=0 || window.scrollY>0){ if(pulling){ pulling=false; setInd(0,false); } return; }
+    const dx=e.touches[0].clientX-startX;
+    if(scrollTop()>0 || dy<=0 || Math.abs(dx)>Math.abs(dy)){
+      armed=false; pulling=false; setInd(0,false); return;
+    }
     pulling=true;
     if(e.cancelable) e.preventDefault();
     setInd(dy,false);
   },{passive:false});
   document.addEventListener("touchend",async e=>{
-    if(startY==null) return;
+    if(!armed || startY==null){ armed=false; return; }
     const dy=(e.changedTouches[0]?e.changedTouches[0].clientY:startY)-startY;
-    startY=null;
-    if(!pulling || dy<THRESHOLD){ pulling=false; setInd(0,false); return; }
+    armed=false; startY=null;
+    if(!pulling || dy<THRESHOLD || scrollTop()>0){ pulling=false; setInd(0,false); return; }
     pulling=false; refreshing=true; setInd(THRESHOLD,true);
-    try{ await pullSheet(true,true); }catch(err){}
+    try{ await pullSheet(true,true); fetchCentralPin(); }catch(err){}
     refreshing=false; setInd(0,false);
   },{passive:true});
-  document.addEventListener("touchcancel",()=>{ startY=null; pulling=false; if(!refreshing) setInd(0,false); },{passive:true});
+  document.addEventListener("touchcancel",()=>{ armed=false; startY=null; pulling=false; if(!refreshing) setInd(0,false); },{passive:true});
 })();
 
 /* init */
